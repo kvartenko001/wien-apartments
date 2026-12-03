@@ -406,12 +406,18 @@ function paintNow() {
   let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
   // выбран дом — светится только он; ничего не выбрано — все наши дома
   const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected));
-  const hit = new Set(), next = [];
+  const hit = new Set(), next = [], cand = [];
   for (const f of feats) {
     const g = f.geometry; if (!g || !/Polygon/.test(g.type)) continue;
     const c = ringCentroid(geomParts(g)[0][0]);
-    const b = show.find(b => inGeom(c, shell(b.footprint, 3)) || inGeom([b.lng, b.lat], g) || inGeom(ringCentroid(geomParts(b.footprint)[0][0]), g));
-    if (!b) continue;
+    const b = show.find(b => inGeom(c, shell(b.footprint, 2)));
+    if (b) cand.push([f, b]);
+  }
+  // низкие пристройки/цоколи у высоких домов не красим — портят силуэт
+  const maxH = {}; for (const [f, b] of cand) maxH[b.id] = Math.max(maxH[b.id] || 0, +f.properties?.height || 0);
+  for (const [f, b] of cand) {
+    const h = +f.properties?.height || 0;
+    if (maxH[b.id] > 30 && h < maxH[b.id] * 0.35) continue;
     hit.add(b.id); next.push(f);
     try { map.setFeatureState(f, { select: b.id === S.selected, highlight: b.id !== S.selected }); } catch {}
   }
