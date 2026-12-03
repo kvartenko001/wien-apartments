@@ -1178,11 +1178,23 @@ function ffCount() {
 /* вопрос задаётся при каждом входе в приложение, отдельно для аренды и покупки (в памяти, не в настройках) */
 S.asked = {};
 const askPending = () => !S.asked[S.mode];
-function askDone() { S.asked[S.mode] = true; S.askN = null; renderFeed(); pushMarket(); }
-function runNum(el, to) { // цифра «набегает» с нуля
-  const t0 = performance.now(), dur = 1100;
-  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('ru-RU'); if (k < 1 && S.askN === to) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+function askDone() { S.asked[S.mode] = true; renderFeed(); pushMarket(); }
+/* Счётчик в окне вопроса: сразу 0 → плавно бежит, пока грузятся данные → как только известно точное число, быстро добегает до него */
+const CNT = { cur: 0, final: null, mode: null, raf: 0 };
+function cntStart(n) {
+  if (CNT.mode !== S.mode || (!n && CNT.final != null)) { CNT.cur = 0; CNT.final = null; CNT.mode = S.mode; $('feedAskN').textContent = '0'; }
+  if (n) { CNT.final = n; localSet('cnt_' + S.mode, String(n)); }
+  if (CNT.raf) return;
+  const est = () => (+localGet('cnt_' + CNT.mode, '0') || 3000) * 0.85;
+  const step = () => {
+    CNT.raf = 0;
+    if ($('feedAsk').hidden) return;
+    if (CNT.final != null) { CNT.cur += (CNT.final - CNT.cur) * 0.16; if (Math.abs(CNT.final - CNT.cur) < 1) CNT.cur = CNT.final; }
+    else CNT.cur += Math.max(0, est() - CNT.cur) * 0.006;
+    $('feedAskN').textContent = Math.round(CNT.cur).toLocaleString('ru-RU');
+    if (CNT.cur !== CNT.final) CNT.raf = requestAnimationFrame(step);
+  };
+  CNT.raf = requestAnimationFrame(step);
 }
 function renderFeed() {
   if (!S.ff) S.ff = DEF_FF();
@@ -1195,7 +1207,7 @@ function renderFeed() {
     $('feedAskT').textContent = S.mode === 'buy' ? 'Покупка: что показать?' : 'Аренда: что показать?';
     $('feedAskW').textContent = S.mode === 'buy' ? 'квартир сейчас в продаже' : 'предложений аренды сейчас';
     $('feedAskMine').hidden = !mine; if (mine) $('feedAskMine').textContent = `Продолжить с моими фильтрами · ${view.length}`;
-    if (n && S.askN !== n) { S.askN = n; runNum($('feedAskN'), n); } }
+    cntStart(n); }
   $('feedCnt').textContent = view.length || '';
   $('favCnt').textContent = favs.length || '';
   $('feedFiltN').textContent = ffCount() || '';
