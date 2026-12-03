@@ -7,5 +7,5 @@ md=["# 19. Полный гид по функциям Grätzl\n","Источни�
 for k in order:
     v=G[k]; t=re.sub(r'<b>(.*?)</b>',lambda m:'**'+m.group(1)+'**',v['text'])
     m=re.match(r'\*\*(.*?)\*\*',t); title=m.group(1); body=t[m.end():].strip()
-    md.append(f"\n## {title}\n"+(f"Картинка: `assets/tg/{v['photo']}`\n\n" if v.get('photo') else "\n")+body+"\n")
+    md.append(f"\n## {title}\n"+(f"Картинка: `assets/tg/{v['photo'].split('?')[0]}`\n\n" if v.get('photo') else "\n")+body+"\n")
 open('docs/19-feature-guide.md','w').write(''.join(md)+"\n"+tail)
