@@ -2020,7 +2020,7 @@ function syncLayerToggles() {
   map.setConfigProperty('basemap', 'show3dObjects', $('l3d').checked);
   map.setConfigProperty('basemap', 'showPointOfInterestLabels', $('lPoiLabels').checked);
   map.setConfigProperty('basemap', 'colorGreenspace', $('lGreen').checked ? GREEN_ON : THEMES[S.theme].colorGreenspace);
-  vis(['mk-dot'], $('lMarket').checked); if ($('lMarket').checked) pushMarket();
+  pushMarket();
   pushOsm(); pushMp(); pushNewTram(); pushBike(); pushHeat(); pushDstat();
   vis(['sun-ring', 'sun-line', 'sun-label'], $('lSun').checked); if ($('lSun').checked) pushSun();
   const per = $('noiseNight').checked ? 'night' : 'day';
