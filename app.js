@@ -5,6 +5,7 @@
 (() => {
 const CFG = window.APP_CONFIG;
 const AMBER = '#ffb300';
+const NEON = '#ffd23a'; // янтарный «неон» для подсветки домов в 3D
 const GREY = '#6b7280';
 const BUILDINGS_TARGET = { featuresetId: 'buildings', importId: 'basemap' };
 const DESKTOP = () => innerWidth >= 900;
@@ -343,9 +344,9 @@ map.on('style.load', async () => {
     paint: { 'line-color': col, 'line-blur': 4, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.55, 14, 0.5, 14.8, 0], 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 6, 14.8, 12] } });
   map.addSource('fp3d', { type: 'geojson', data: fc([]) });
   map.addLayer({ id: 'fp-3d', type: 'fill-extrusion', source: 'fp3d', slot: 'top', minzoom: 13.8,
-    paint: { 'fill-extrusion-color': ['case', ['get', 'sel'], '#ffc940', col], 'fill-extrusion-height': ['+', ['get', 'h'], 1.5],
+    paint: { 'fill-extrusion-color': ['case', ['get', 'sel'], NEON, col], 'fill-extrusion-height': ['+', ['get', 'h'], 1.5],
              'fill-extrusion-base': 0, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.8, 0, 14.6, 1],
-             'fill-extrusion-emissive-strength': 0.8, 'fill-extrusion-vertical-gradient': true } });
+             'fill-extrusion-emissive-strength': 1, 'fill-extrusion-vertical-gradient': false } });
   map.addLayer({ id: 'fp-sel', type: 'line', source: 'fp', slot: 'top', filter: ['get', 'sel'], maxzoom: 14.8,
     paint: { 'line-color': '#fff', 'line-width': 2 } });
 
@@ -399,11 +400,12 @@ function paintNow() {
   const clear = () => { for (const f of painted) try { map.removeFeatureState(f); } catch {} painted = []; };
   if (map.getZoom() < 14 || !$('l3d')?.checked) { clear(); map.setFilter('fp-3d', null); return; }
   try { // свои цвета вместо синего по умолчанию (ставим, пока карта их не приняла)
-    if (map.getConfigProperty('basemap', 'colorBuildingSelect') !== '#ffc940') map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940');
-    if (map.getConfigProperty('basemap', 'colorBuildingHighlight') !== AMBER) map.setConfigProperty('basemap', 'colorBuildingHighlight', AMBER);
+    if (map.getConfigProperty('basemap', 'colorBuildingSelect') !== NEON) map.setConfigProperty('basemap', 'colorBuildingSelect', NEON);
+    if (map.getConfigProperty('basemap', 'colorBuildingHighlight') !== NEON) map.setConfigProperty('basemap', 'colorBuildingHighlight', NEON);
   } catch {}
   let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
-  const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail));
+  // выбран дом — светится только он; ничего не выбрано — все наши дома
+  const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected));
   const hit = new Set(), next = [];
   for (const f of feats) {
     const g = f.geometry; if (!g || !/Polygon/.test(g.type)) continue;
@@ -416,7 +418,8 @@ function paintNow() {
   for (const f of painted) if (!next.some(n => n.id === f.id)) try { map.removeFeatureState(f); } catch {}
   painted = next;
   // где дом нашёлся в модели карты — свою упрощённую коробку не рисуем
-  map.setFilter('fp-3d', hit.size ? ['!', ['in', ['get', 'id'], ['literal', [...hit]]]] : null);
+  const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;
+  map.setFilter('fp-3d', hit.size ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', [...hit]]]]] : (S.selected ? base : null));
 }
 
 function pushMapData() {
