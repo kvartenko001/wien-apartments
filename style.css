@@ -533,3 +533,32 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
 .lview:not(.full) .lv-txt{max-height:260px;overflow-y:auto}
 
 .rc-box>small.rc-src{opacity:.5;font-size:11.5px;margin-top:-4px}
+
+/* ===== ТОЛЬКО ТЕЛЕФОН (до 899px). Десктоп этими правилами не затрагивается. ===== */
+@media (max-width:899px){
+  .sheet{height:52vh}
+  .sheet.max{height:88vh}
+  .tabs{padding:0 8px 6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+  .tabs button{padding:8px 10px;font-size:14px}
+  .listseg{margin-bottom:8px}.listseg button{padding:9px 4px;font-size:13px;white-space:nowrap}
+  .feedbar{flex-wrap:nowrap;gap:6px}
+  .feedbar .fbtn{padding:9px 10px;font-size:13px;white-space:nowrap;flex:none}
+  .feedbar select{flex:1;min-width:0;padding:8px 6px;font-size:13px}
+  #feedRefresh{font-size:0;padding:9px 12px}#feedRefresh::before{content:"↻";font-size:16px}
+  /* пока задан вопрос «что показать?» — ничего лишнего над ним */
+  #feedBox:has(#feedAsk:not([hidden])) .feedbar{display:none}
+  .feedask{padding:14px;margin:4px 0;gap:8px}
+  .feedask b#feedAskT{font-size:17px}
+  .feedask button{padding:15px 14px;font-size:16px}
+  .asknum b{font-size:30px}
+  /* карточки объявления/дома: почти на весь экран, крупные кнопки */
+  .detail{max-height:86vh!important;border-radius:18px 18px 0 0;left:0!important;right:0!important;bottom:0!important}
+  .lv-btns{display:flex;flex-wrap:wrap;gap:8px}.lv-btns .lvb{padding:11px 14px;font-size:14px}
+  .gal img{height:210px;max-width:86vw}
+  .rc-ms button{padding:10px 0;font-size:13px}
+  .rc-tr{height:30px}.rc-tr input[type=range]{height:30px}
+  .rc-tr input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:3px}
+  .ffapply{padding:17px;font-size:16px}
+  .fpanel{left:0!important;right:0!important;bottom:0!important;top:auto!important;max-height:88vh;width:auto!important;border-radius:18px 18px 0 0}
+  input,select,textarea{font-size:16px} /* iOS не зумит страницу при фокусе */
+}
