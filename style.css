@@ -486,3 +486,14 @@ body:not(.buy) .only-buy{display:none}
 .asknum{font-size:13px;opacity:.85;margin:-2px 2px 4px}
 .asknum b{font-size:26px;font-weight:800;color:#ffb300;font-variant-numeric:tabular-nums;margin-right:6px}
 .ffapply{position:sticky;bottom:0;display:block;width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#ffb300;color:#111;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 -8px 16px rgba(0,0,0,.35)}
+
+.only-rent{display:none!important}
+body:not(.buy) #tabs button[data-tab="calc"]{display:none}
+.rc-box{margin:12px 0;padding:14px;border:1px solid rgba(255,179,0,.45);border-radius:14px;background:rgba(255,179,0,.07);display:flex;flex-direction:column;gap:10px}
+.rc-box.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}
+.rc-box>b{font-size:15px}.rc-box>small{opacity:.7;margin-top:-6px}
+.rc-sl{display:flex;flex-direction:column;gap:4px;font-size:13px}.rc-sl span{display:flex;justify-content:space-between}.rc-sl b{color:#ffb300}
+.rc-sl input{width:100%;accent-color:#ffb300}
+.rc-res{display:flex;flex-direction:column;gap:6px;font-size:13px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+.rc-res div{display:flex;justify-content:space-between;gap:12px}.rc-res span{opacity:.8}
+.rc-res .tot{font-size:15px}.rc-res .tot span{opacity:1;font-weight:600}.rc-res .tot b{color:#ffb300;font-size:18px}

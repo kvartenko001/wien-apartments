@@ -42,7 +42,7 @@ const S = {
     budget: CFG.BUDGET_DEFAULT, basis: 'gross', rooms: 2, area: 45,
     amen: new Set(['has_lift']), districts: new Set(), status: new Set(), hideFail: false
   },
-  c: { months: 36, furn: 10000, rec: 40, eq: +localGet('c_eq', 20), rate: +localGet('c_rate2', 3.75), years: +localGet('c_years', 30), income: +localGet('c_income', 0) },
+  c: { months: +localGet('c_months', 36), furn: +localGet('c_furn', 10000), rec: +localGet('c_rec', 40), eq: +localGet('c_eq', 20), rate: +localGet('c_rate2', 3.75), years: +localGet('c_years', 30), income: +localGet('c_income', 0) },
   rates: [],
   stats: {},
   market: [], favs: new Set(), osm: [], listView: 'ours'
@@ -1323,7 +1323,7 @@ async function openListing(x) {
     ${d.lift === true ? '<div class="amen"><span>Лифт упомянут</span></div>' : ''}
     ${(d.facts || []).length ? `<dl class="rows lv-facts">${d.facts.map(f => `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join('')}</dl>` : ''}
     ${(d.equipment || []).length ? `<div class="amen">${d.equipment.map(e => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
-    ${(x.deal_type || S.mode) === 'buy' ? buyBlock(x) : ''}
+    ${(x.deal_type || S.mode) === 'buy' ? buyBlock(x) : rentBlock(x, d)}
     ${d.description ? `<div class="lv-desc">${esc(d.description).replace(/\n/g, '<br>')}</div>` : ''}
     ${(d.extra || []).map(t => `<div class="lv-desc sub">${esc(t).replace(/\n/g, '<br>')}</div>`).join('')}
     ${d.contact ? `<div class="src">Контакт: ${esc(d.contact)}</div>` : ''}`;
@@ -1389,8 +1389,40 @@ function bindBuy(x) {
   bb.querySelector('#mInc').onchange = e => { set('income', +e.target.value || 0); redo(); };
   bb.querySelectorAll('tr[data-rate]').forEach(tr => tr.onclick = () => { set('rate', +tr.dataset.rate); redo(); });
 }
+/* ---------- аренда: мебель и реальная цена в месяц ---------- */
+function furnState(x, d) { // 'yes' | 'no' | null (не написано)
+  const t = [x.title, d?.title, d?.description, ...(d?.equipment || []), ...(d?.facts || []).map(f => f.k + ' ' + f.v), ...(d?.extra || [])].join(' ').toLowerCase();
+  if (/unm[öo]bliert|nicht m[öo]bliert|ohne m[öo]bel|unfurnished/.test(t)) return 'no';
+  if (/teilm[öo]bliert/.test(t)) return 'part';
+  if (/m[öo]bliert|m[öo]blierung|inkl\.? m[öo]bel|mit m[öo]bel|furnished|voll ausgestattet/.test(t)) return 'yes';
+  return null;
+}
+function rentCalcHtml(x) {
+  const c = S.c, lost = c.furn * (1 - c.rec / 100), per = lost / c.months, price = +x.price || 0;
+  return `<div class="rc-res"><div><span>Аренда по объявлению</span><b>${eur(price)}</b></div>
+    <div><span>Мебель: вложишь ${eur(c.furn)}, вернёшь ${eur(c.furn - lost)} → теряешь ${eur(lost)} за ${c.months} мес</span><b>+${eur(Math.round(per))}/мес</b></div>
+    <div class="tot"><span>Реальная цена с учётом мебели</span><b>${eur(Math.round(price + per))}/мес</b></div></div>`;
+}
+function rentBlock(x, d) {
+  const f = furnState(x, d), c = S.c;
+  if (f === 'yes') return `<div class="rc-box ok"><b>🛋 Квартира с мебелью</b><small>Вложений в обустройство нет — цена в объявлении и есть реальная.</small></div>`;
+  const head = f === 'no' ? '<b>Мебели нет</b><small>Посчитай, во сколько аренда выйдет с учётом обустройства.</small>'
+    : f === 'part' ? '<b>Мебель частично</b><small>Поставь свою сумму на то, чего не хватает.</small>'
+    : '<b>Про мебель в объявлении не написано</b><small>Проверь по фото. Если пусто — посчитай с обустройством.</small>';
+  const sl = (id, k, min, max, step, label, fmt) => `<label class="rc-sl"><span>${label} <b id="${id}V">${fmt(c[k])}</b></span><input type="range" id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${c[k]}"></label>`;
+  return `<div class="rc-box" id="rcBox">${head}
+    ${sl('rcM', 'months', 12, 60, 1, 'Сколько проживём', v => v + ' мес')}
+    ${sl('rcF', 'furn', 0, 20000, 500, 'Обустройство', eur)}
+    ${sl('rcR', 'rec', 0, 100, 5, 'Вернётся при переезде', v => v + ' %')}
+    <div id="rcRes">${rentCalcHtml(x)}</div></div>`;
+}
+function bindRent(x) {
+  const box = $('rcBox'); if (!box) return;
+  const fm = { months: v => v + ' мес', furn: eur, rec: v => v + ' %' };
+  box.querySelectorAll('input[type=range]').forEach(el => el.oninput = () => { const k = el.dataset.k; S.c[k] = +el.value; localSet('c_' + k, S.c[k]); $(el.id + 'V').textContent = fm[k](S.c[k]); $('rcRes').innerHTML = rentCalcHtml(x); });
+}
 function bindLv(x, b) {
-  bindBuy(x);
+  bindBuy(x); bindRent(x);
   const st = $('lviewBody').querySelector('.star'); if (st) st.onclick = () => toggleFav(x.mid);
   if ($('lvMap')) $('lvMap').onclick = () => { if (!$('lMarket').checked) { $('lMarket').checked = true; syncLayerToggles(); }
     map.flyTo({ center: [x.lng, x.lat], zoom: 16.5, pitch: 50, padding: detailPad(), duration: 1500 }); };
