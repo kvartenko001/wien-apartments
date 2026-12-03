@@ -82,7 +82,6 @@ function applyTheme(t) {
   document.body.classList.remove('theme-a', 'theme-b'); document.body.classList.add('theme-' + t);
   for (const [k, v] of Object.entries(THEMES[t])) map.setConfigProperty('basemap', k, v);
   if ($('lGreen').checked) map.setConfigProperty('basemap', 'colorGreenspace', GREEN_ON);
-  try { map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940'); map.setConfigProperty('basemap', 'colorBuildingHighlight', '#e0a000'); } catch {}
 }
 
 /* отступы камеры: дом центрируется в свободной части экрана, а не под панелями */
@@ -393,6 +392,7 @@ function paintNow() {
   if (!map.getLayer('fp-3d')) return;
   const clear = () => { for (const f of painted) try { map.removeFeatureState(f); } catch {} painted = []; };
   if (map.getZoom() < 14 || !$('l3d')?.checked) { clear(); map.setFilter('fp-3d', null); return; }
+  if (!S.bColor) try { map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940'); map.setConfigProperty('basemap', 'colorBuildingHighlight', AMBER); S.bColor = true; } catch {}
   let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
   const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail));
   const hit = new Set(), next = [];
