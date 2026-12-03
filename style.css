@@ -552,7 +552,13 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
   .feedask button{padding:15px 14px;font-size:16px}
   .asknum b{font-size:30px}
   /* карточки объявления/дома: почти на весь экран, крупные кнопки */
-  .detail{max-height:86vh!important;border-radius:18px 18px 0 0;left:0!important;right:0!important;bottom:0!important}
+  /* карточка ДОМА — на пол-экрана, чтобы дом был виден на карте; тянется вверх кнопкой-ручкой */
+  .detail{max-height:48vh!important;border-radius:18px 18px 0 0;left:0!important;right:0!important;bottom:0!important;padding-top:26px;transition:max-height .25s ease}
+  .detail.tall{max-height:88vh!important}
+  /* карточка ОБЪЯВЛЕНИЯ — для чтения, высокая */
+  .detail.lview{max-height:86vh!important}
+  .dgrab{display:block;position:sticky;top:-26px;margin:-26px auto 0;width:100%;height:26px;border:0;background:var(--panel-solid);z-index:3;cursor:pointer}
+  .dgrab::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:9px auto 0}
   .lv-btns{display:flex;flex-wrap:wrap;gap:8px}.lv-btns .lvb{padding:11px 14px;font-size:14px}
   .gal img{height:210px;max-width:86vw}
   .rc-ms button{padding:10px 0;font-size:13px}
@@ -562,3 +568,5 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
   .fpanel{left:0!important;right:0!important;bottom:0!important;top:auto!important;max-height:88vh;width:auto!important;border-radius:18px 18px 0 0}
   input,select,textarea{font-size:16px} /* iOS не зумит страницу при фокусе */
 }
+
+@media (min-width:900px){.dgrab{display:none}}

@@ -90,7 +90,7 @@ function basePad() {
   return DESKTOP() ? { left: 404, right: 0, top: 60, bottom: 0 } : { left: 0, right: 0, top: 60, bottom: Math.round(innerHeight * 0.42) };
 }
 function detailPad() {
-  return DESKTOP() ? { left: 404, right: 424, top: 60, bottom: 20 } : { left: 0, right: 0, top: 60, bottom: Math.round(innerHeight * 0.52) };
+  return DESKTOP() ? { left: 404, right: 424, top: 60, bottom: 20 } : { left: 0, right: 0, top: 60, bottom: Math.round(innerHeight * 0.50) };
 }
 
 const T = { // стили транспорта
@@ -682,6 +682,7 @@ $('detailClose').onclick = closeDetail;
 
 function renderDetail(id) {
   const b = S.buildings.find(x => x.id === id); if (!b) return;
+  if (S.detailFor !== id) { S.detailFor = id; $('detail').classList.remove('tall'); $('detail').scrollTop = 0; }
   const am = AMEN.map(([k, t]) => `<span class="${b[k] ? '' : 'no'}">${t}</span>`).join('');
   const ls = buildingListings(b).sort((x, y) => (+x.rent_gross || 9e9) - (+y.rent_gross || 9e9));
   const cards = ls.map(listingCard).join('');
@@ -2182,6 +2183,7 @@ $('grab').onclick = () => {
   else if (s.classList.contains('max')) { s.classList.remove('max'); s.classList.add('min'); }
   else s.classList.add('max');
 };
+$('detailGrab').onclick = () => $('detail').classList.toggle('tall');
 $('themeBtn').onclick = () => { const t = THEME_ORDER[(THEME_ORDER.indexOf(S.theme) + 1) % THEME_ORDER.length]; applyTheme(t); toast('Тема: ' + THEME_NAMES[t], 1400); };
 $('modeSeg').onclick = e => {
   const m = e.target.closest('[data-mode]')?.dataset.mode; if (!m) return;
