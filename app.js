@@ -1180,17 +1180,23 @@ S.asked = {};
 const askPending = () => !S.asked[S.mode];
 function askDone() { S.asked[S.mode] = true; renderFeed(); pushMarket(); }
 /* Счётчик в окне вопроса: сразу 0 → плавно бежит, пока грузятся данные → как только известно точное число, быстро добегает до него */
-const CNT = { cur: 0, final: null, mode: null, raf: 0 };
+const CNT = { cur: 0, final: null, mode: null, raf: 0, t0: 0, tF: 0, cF: 0 };
 function cntStart(n) {
-  if (CNT.mode !== S.mode || (!n && CNT.final != null)) { CNT.cur = 0; CNT.final = null; CNT.mode = S.mode; $('feedAskN').textContent = '0'; }
-  if (n) { CNT.final = n; localSet('cnt_' + S.mode, String(n)); }
+  const now = performance.now();
+  if (CNT.mode !== S.mode || (!n && CNT.final != null)) { Object.assign(CNT, { cur: 0, final: null, mode: S.mode, t0: now, tF: 0 }); $('feedAskN').textContent = '0'; }
+  if (n && CNT.final !== n) { CNT.final = n; CNT.tF = 0; localSet('cnt_' + S.mode, String(n)); }
   if (CNT.raf) return;
-  const est = () => (+localGet('cnt_' + CNT.mode, '0') || 3000) * 0.85;
-  const step = () => {
+  const HOLD = 1000, est = () => (+localGet('cnt_' + CNT.mode, '0') || 3000) * 0.8;
+  const step = t => {
     CNT.raf = 0;
     if ($('feedAsk').hidden) return;
-    if (CNT.final != null) { CNT.cur += (CNT.final - CNT.cur) * 0.16; if (Math.abs(CNT.final - CNT.cur) < 1) CNT.cur = CNT.final; }
-    else CNT.cur += Math.max(0, est() - CNT.cur) * 0.006;
+    if (t - CNT.t0 >= HOLD) { // первую секунду стоит 0
+      if (CNT.final != null) { // число известно: разгон и добег за ~2 с
+        if (!CNT.tF) { CNT.tF = t; CNT.cF = CNT.cur; }
+        const k = Math.min(1, (t - CNT.tF) / 2000), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        CNT.cur = CNT.cF + (CNT.final - CNT.cF) * e;
+      } else CNT.cur += Math.max(0, est() - CNT.cur) * 0.004; // данные ещё грузятся: медленно бежит
+    }
     $('feedAskN').textContent = Math.round(CNT.cur).toLocaleString('ru-RU');
     if (CNT.cur !== CNT.final) CNT.raf = requestAnimationFrame(step);
   };
