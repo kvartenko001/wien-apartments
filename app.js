@@ -1994,8 +1994,9 @@ $('grab').onclick = () => {
 };
 $('themeBtn').onclick = () => { const t = THEME_ORDER[(THEME_ORDER.indexOf(S.theme) + 1) % THEME_ORDER.length]; applyTheme(t); toast('Тема: ' + THEME_NAMES[t], 1400); };
 $('modeSeg').onclick = e => {
-  const m = e.target.dataset.mode; if (!m) return;
-  if (m === S.mode) return;
+  const m = e.target.closest('[data-mode]')?.dataset.mode; if (!m) return;
+  const openFeed = () => { document.querySelector('#tabs button[data-tab="list"]')?.click(); document.querySelector('#listSeg button[data-v="feed"]')?.click(); };
+  if (m === S.mode) { openFeed(); return; }
   S.mode = m; seg('modeSeg', m, 'mode');
   S.ff = readFF() || DEF_FF(); S.feedLim = 60; $('lview').hidden = true;
   if (!$('feedPanel').hidden) renderFFPanel();
@@ -2003,7 +2004,7 @@ $('modeSeg').onclick = e => {
   toast(m === 'buy' ? 'Покупка: загружаю квартиры на продажу…' : 'Аренда', 1800);
   S.market = []; S.mkGroups = []; applyFilters();
   // при смене режима сразу открываем ленту этого режима
-  document.querySelector('#listSeg button[data-v="feed"]')?.click();
+  openFeed();
   loadMarket().then(() => m === 'buy' && toast(`Продажа: ${S.market.length} объявлений. Допущения ипотеки — во вкладке «Расчёт».`, 3500));
 };
 addEventListener('resize', () => map.setPadding(S.selected ? detailPad() : basePad()));
