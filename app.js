@@ -1116,6 +1116,19 @@ function renderFeed() {
   $('feedCnt').textContent = view.length || '';
   $('favCnt').textContent = favs.length || '';
   $('feedFiltN').textContent = ffCount() || '';
+  if ($('ffWhy')) {
+    const names = { pmin: 'цена от', pmax: 'цена до', area: 'площадь', rooms: 'комнаты', d: 'районы', src: 'сайты', isNew: 'только новые', drop: 'подешевели', priv: 'частники', ours: 'наши дома', lift: 'лифт', below: 'дешевле района', proj: 'новостройки' };
+    const cut = [];
+    for (const k of Object.keys(names)) {
+      const v = S.ff[k]; if (!v || (v instanceof Set && !v.size)) continue;
+      const save = S.ff[k]; S.ff[k] = v instanceof Set ? new Set() : (typeof v === 'boolean' ? false : null);
+      const n = all.filter(passFF).length; S.ff[k] = save;
+      if (n > view.length) cut.push([names[k], n - view.length]);
+    }
+    cut.sort((a, b) => b[1] - a[1]);
+    $('ffWhy').innerHTML = cut.length ? 'Больше всего отсекают: ' + cut.slice(0, 4).map(([k, n]) => `<b>${k}</b> (+${n}, если убрать)`).join(', ') : '';
+    $('ffApply').textContent = `Показать ${view.length} ${S.mode === 'buy' ? 'квартир' : 'объявлений'}`;
+  }
   if ($('ffCount')) $('ffCount').textContent = `Показано ${view.length} из ${all.length} объявлений в базе (все 23 района, ${S.mode === 'buy' ? 'продажа до 1,5 млн €, от 30 м²' : 'аренда до 2200 €, от 38 м²'}).`;
   if (S.listView === 'ours') return;
   let arr = S.listView === 'fav' ? favs : view;
@@ -1125,6 +1138,7 @@ function renderFeed() {
     : (a, b) => new Date(b.first_seen) - new Date(a.first_seen));
   const lim = S.feedLim || 60;
   $('feedHint').textContent = S.listView === 'fav' ? (arr.length ? '' : 'Пока пусто — жми ★ на объявлениях в ленте или в карточке дома.') : S.mode === 'buy' ? `${view.length} квартир на продажу. «% к району» — цена за м² против медианы района; кредит и доходность — по допущениям во вкладке «Расчёт».` : `${view.length} объявлений. Зелёная полоска — новое, «подходит» — под ваши требования.`;
+  pushMarket();
   $('feed').innerHTML = arr.slice(0, lim).map(feedCard).join('') + (arr.length > lim ? `<button class="more" id="feedMore">ещё ${Math.min(60, arr.length - lim)} из ${arr.length - lim}</button>` : '');
   const more = $('feedMore'); if (more) more.onclick = () => { S.feedLim = lim + 60; renderFeed(); };
 }
@@ -1145,6 +1159,7 @@ function renderFFPanel() {
 const FF_CB = [['ffNew', 'isNew'], ['ffDrop', 'drop'], ['ffPrivate', 'priv'], ['ffOurs', 'ours'], ['ffLift', 'lift'], ['ffProj', 'proj'], ['ffBelow', 'below']];
 function ffChanged() { saveFF(); S.feedLim = 60; renderFeed(); pushMarket(); }
 $('feedFiltBtn').onclick = () => { if (!S.ff) S.ff = DEF_FF(); renderFFPanel(); $('feedPanel').hidden = !$('feedPanel').hidden; $('lview').hidden = true; };
+$('ffApply').onclick = () => { $('feedPanel').hidden = true; };
 $('feedPanelClose').onclick = () => $('feedPanel').hidden = true;
 for (const [id, k] of [['ffPmin', 'pmin'], ['ffPmax', 'pmax'], ['ffArea', 'area'], ['ffRooms', 'rooms']])
   $(id).oninput = () => { S.ff[k] = +$(id).value || null; ffChanged(); };
@@ -1297,13 +1312,16 @@ $('listSeg').onclick = e => {
   $('listSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('oursBox').hidden = v !== 'ours'; $('feedBox').hidden = v === 'ours';
   $('feedFiltBtn').hidden = v === 'fav';
-  renderFeed();
+  renderFeed(); pushMarket();
 };
 $('feedSort').onchange = renderFeed;
 function pushMarket() {
   if (!map.getSource('mk')) return;
-  const now = Date.now();
-  map.getSource('mk').setData(fc((S.mkGroups || []).filter(x => x.lat).map(x => ({ type: 'Feature',
+  const now = Date.now(), inFeed = S.listView !== 'ours';
+  vis(['mk-dot'], inFeed || $('lMarket').checked);
+  // на карте ровно то, что в ленте (с её фильтрами); в «Избранном» — только избранное
+  const src = !S.ff ? (S.mkGroups || []) : S.listView === 'fav' ? (S.mkGroups || []).filter(isFav) : (S.mkGroups || []).filter(passFF);
+  map.getSource('mk').setData(fc(src.filter(x => x.lat).map(x => ({ type: 'Feature',
     properties: { id: x.mid, fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
     geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }))));
 }

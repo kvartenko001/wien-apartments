@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
-<link href="style.css?v=1796314767" rel="stylesheet">
+<link href="style.css?v=1796315077" rel="stylesheet">
 </head>
 <body class="theme-a">
 
@@ -262,13 +262,15 @@
   <label class="check"><input type="checkbox" id="ffDrop"> Цена снижалась</label>
   <label class="check"><input type="checkbox" id="ffPrivate"> Только от частника (без маклера)</label>
   <label class="check"><input type="checkbox" id="ffOurs"> Только в наших домах</label>
-  <label class="check"><input type="checkbox" id="ffLift"> Лифт упомянут <small>(в заголовке или наш дом с лифтом)</small></label>
+  <label class="check"><input type="checkbox" id="ffLift"> Лифт упомянут <small>(в заголовке или наш дом с лифтом — сильно режет: в заголовках лифт пишут редко)</small></label>
   <label class="check"><input type="checkbox" id="ffBelow"> Дешевле медианы района <small>(€/м² минимум на 5% ниже)</small></label>
   <div id="ffBuyOnly" hidden>
     <label class="check"><input type="checkbox" id="ffProj"> Только новостройки <small>(проекты застройщиков)</small></label>
   </div>
   <div class="fp-btns"><button id="ffReq">Как в требованиях</button><button id="ffReset">Сбросить всё</button></div>
   <div class="src" id="ffCount"></div>
+  <div id="ffWhy" class="src"></div>
+  <button class="ffapply" id="ffApply">Показать</button>
 </aside>
 <button class="routefocus" id="routeFocus" hidden>Показан только маршрут · вернуть все линии ✕</button>
 <aside class="detail lview" id="lview" hidden>
@@ -317,6 +319,6 @@
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=1794563009"></script>
-<script src="app.js?v=1796314767"></script>
+<script src="app.js?v=1796315077"></script>
 </body>
 </html>
