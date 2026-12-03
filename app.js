@@ -418,7 +418,9 @@ function paintNow() {
   for (const [f, b] of cand) {
     const h = +f.properties?.height || 0;
     if (maxH[b.id] > 30 && h < maxH[b.id] * 0.35) continue;
-    hit.add(b.id); next.push(f);
+    // дом в карте — отдельная детальная модель (Marina Tower и т.п.), а в базовых зданиях только низ: свою коробку оставляем
+    if ((+b.height_m || 0) <= maxH[b.id] * 1.3) hit.add(b.id);
+    next.push(f);
     try { map.setFeatureState(f, { select: b.id === S.selected, highlight: b.id !== S.selected }); } catch {}
   }
   for (const f of painted) if (!next.some(n => n.id === f.id)) try { map.removeFeatureState(f); } catch {}
