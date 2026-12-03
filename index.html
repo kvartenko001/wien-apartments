@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
-<link href="style.css?v=1796318642" rel="stylesheet">
+<link href="style.css?v=1796319114" rel="stylesheet">
 </head>
 <body class="theme-a">
 
@@ -51,6 +51,12 @@
         <button class="fbtn" id="feedRefresh" title="Собрать свежие объявления прямо сейчас">↻ Обновить</button>
         <button class="fbtn" id="feedFiltBtn">⚙ Фильтры ленты <b id="feedFiltN"></b></button>
         <select id="feedSort"><option value="new">сначала новые</option><option value="cheap">сначала дешёвые</option><option value="m2">дешевле за м²</option><option value="deal">выгоднее района</option></select>
+      </div>
+      <div class="feedask" id="feedAsk" hidden>
+        <b id="feedAskT">Что показать?</b>
+        <button class="primary" id="feedAskAll">Показать все предложения на карте</button>
+        <button id="feedAskFilt">⚙ Сначала отобрать по фильтрам</button>
+        <small>Фильтры можно поменять в любой момент кнопкой «Фильтры ленты».</small>
       </div>
       <div class="hint" id="feedHint"></div>
       <div id="feed"></div>
@@ -271,7 +277,7 @@
   <div class="fp-btns"><button id="ffReq">Как в требованиях</button><button id="ffReset">Сбросить всё</button></div>
   <div class="src" id="ffCount"></div>
   <div id="ffWhy" class="src"></div>
-  <button class="ffapply" id="ffApply">Показать</button>
+  <button class="ffapply" id="ffApply">Сохранить и показать</button>
 </aside>
 <button class="routefocus" id="routeFocus" hidden>Показан только маршрут · вернуть все линии ✕</button>
 <aside class="detail lview" id="lview" hidden>
@@ -320,6 +326,6 @@
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=1794563009"></script>
-<script src="app.js?v=1796318642"></script>
+<script src="app.js?v=1796319114"></script>
 </body>
 </html>

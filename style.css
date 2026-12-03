@@ -470,3 +470,12 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 .ltable{margin:6px 0 8px;font-size:12px}.ltable summary{cursor:pointer;color:var(--dim);padding:4px 0}
 .ltable table{width:100%;border-collapse:collapse;margin-top:4px}.ltable th{text-align:left;color:var(--dim);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--line)}
 .ltable td{padding:5px 6px;border-bottom:1px solid var(--line)}.ltable tr.lrow{cursor:pointer}.ltable tr.lrow:hover td{background:rgba(251,191,36,.08)}
+
+.feedask{display:flex;flex-direction:column;gap:10px;padding:16px;margin:8px 0;border:1px solid var(--line,#2a2f3a);border-radius:14px;background:rgba(255,179,0,.06)}
+.feedask b{font-size:16px}
+.feedask button{padding:14px;border-radius:12px;border:1px solid var(--line,#2a2f3a);background:transparent;color:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.feedask button.primary{background:#ffb300;color:#111;border-color:#ffb300}
+.feedask small{opacity:.6}
+.trackrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px;opacity:.95}
+.trackrow button{padding:6px 12px;border-radius:999px;border:1px solid var(--line,#2a2f3a);background:transparent;color:inherit;cursor:pointer;opacity:.6}
+.trackrow button.on{background:#ffb300;color:#111;border-color:#ffb300;opacity:1;font-weight:600}

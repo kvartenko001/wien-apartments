@@ -455,6 +455,22 @@ async function autoParts() {
   } catch (e) { console.warn('autoParts', e); }
 }
 
+/* дом отслеживается для аренды, покупки или обоих режимов (ws_buildings.interest_mode) */
+const modesOf = b => { let m = b.interest_mode; if (typeof m === 'string') m = m.replace(/[{}]/g, '').split(',').filter(Boolean); return m?.length ? m : ['rent', 'buy']; };
+const inMode = b => modesOf(b).includes(S.mode);
+async function setModes(id, modes) {
+  const { error } = await sb.from('ws_buildings').update({ interest_mode: modes }).eq('building_id', id);
+  if (error) { toast('Не сохранилось: ' + error.message, 4000); return false; }
+  const b = (S.allB || []).find(x => x.id === id); if (b) b.interest_mode = modes;
+  return true;
+}
+/* после добавления дома: он идёт в список текущего режима (если уже был в другом — становится «для обоих») */
+async function tagNewHouse(id) {
+  if (!id) return;
+  const ex = (S.allB || []).find(x => x.id === id);
+  await setModes(id, ex ? [...new Set([...modesOf(ex), S.mode])] : [S.mode]);
+}
+
 function pushMapData() {
   if (!map.getSource('fp')) return;
   paintBuildings();
@@ -493,11 +509,12 @@ async function load() {
   loadMarket(); loadOsm(); loadColl();
   sb.from('mortgage_rates').select('*').order('sort').then(r => { S.rates = r.data || []; });
   if (b.error) { toast('Ошибка базы: ' + b.error.message, 6000); return; }
-  S.buildings = b.data.map(x => {
+  S.allB = b.data.map(x => {
     const parts = geomParts(x.footprint).map(poly => ringCentroid(poly[0]));
     let lng = +x.lng, lat = +x.lat;
     return { ...x, lng, lat, parts };
   });
+  S.buildings = S.allB.filter(inMode); // дома аренды и покупки — раздельные списки
   S.listings = l.data || [];
   S.poi = (p.data || []).map(x => ({ ...x, lng: +x.lng, lat: +x.lat }));
   S.transit = {};
@@ -671,6 +688,7 @@ function renderDetail(id) {
   $('detailBody').innerHTML = `
     <div class="dname">${esc(b.name || b.street)}</div>
     <div class="daddr">${esc([b.street, b.house_no].filter(Boolean).join(' '))}, ${esc(b.zip || '')} · ${b.district ? b.district + '-й район' : ''} · ${STATUS[b.our_status] || ''}</div>
+    <div class="trackrow">Слежу за домом для: ${[['rent', 'Аренды'], ['buy', 'Покупки']].map(([k, t]) => `<button data-tm="${k}" data-id="${b.id}" class="${modesOf(b).includes(k) ? 'on' : ''}">${t}</button>`).join('')}</div>
     <div class="collrow" id="collRow"></div>
     <div class="facts">
       <div class="fact"><b>${b.year_built || '—'}</b><span>год</span></div>
@@ -1000,6 +1018,7 @@ async function confirmAdd(usePoint) {
   });
   $('acOk').disabled = false;
   if (error) { toast('Не добавилось: ' + error.message, 5000); return; }
+  await tagNewHouse(data);
   cancelAdd(); $('addBox').hidden = true; $('addQ').value = ''; $('addRes').innerHTML = '';
   toast('Дом добавлен. Он в очереди на разбор — напиши Claude «разбери новые дома».', 5000);
   await load();
@@ -1155,8 +1174,16 @@ function ffCount() {
   if (S.mode === 'buy' && f.proj) n++;
   return n;
 }
+/* первый вход в ленту режима: спрашиваем — показать всё или сначала фильтры */
+const askPending = () => !localGet('asked_' + S.mode, '');
+function askDone() { localSet('asked_' + S.mode, '1'); renderFeed(); }
 function renderFeed() {
   if (!S.ff) S.ff = DEF_FF();
+  const ask = askPending() && S.listView === 'feed';
+  $('feedAsk').hidden = !ask; $('feed').hidden = ask; $('feedHint').hidden = ask;
+  if (ask) { const n = (S.mkGroups || []).length, w = S.mode === 'buy' ? 'квартир на продажу' : 'предложений аренды';
+    $('feedAskT').textContent = S.mode === 'buy' ? 'Покупка: что показать?' : 'Аренда: что показать?';
+    $('feedAskAll').textContent = n ? `Показать все ${n} ${w} на карте` : 'Показать все предложения на карте'; }
   const all = S.mkGroups || [];
   const favs = all.filter(isFav);
   const view = all.filter(passFF);
@@ -1174,7 +1201,7 @@ function renderFeed() {
     }
     cut.sort((a, b) => b[1] - a[1]);
     $('ffWhy').innerHTML = cut.length ? 'Больше всего отсекают: ' + cut.slice(0, 4).map(([k, n]) => `<b>${k}</b> (+${n}, если убрать)`).join(', ') : '';
-    $('ffApply').textContent = `Показать ${view.length} ${S.mode === 'buy' ? 'квартир' : 'объявлений'}`;
+    $('ffApply').textContent = `Сохранить и показать ${view.length} ${S.mode === 'buy' ? 'квартир' : 'объявлений'}`;
   }
   if ($('ffCount')) $('ffCount').textContent = `Показано ${view.length} из ${all.length} объявлений в базе (все 23 района, ${S.mode === 'buy' ? 'продажа до 1,5 млн €, от 30 м²' : 'аренда до 2200 €, от 38 м²'}).`;
   if (S.listView === 'ours') return;
@@ -1206,7 +1233,19 @@ function renderFFPanel() {
 const FF_CB = [['ffNew', 'isNew'], ['ffDrop', 'drop'], ['ffPrivate', 'priv'], ['ffOurs', 'ours'], ['ffLift', 'lift'], ['ffProj', 'proj'], ['ffBelow', 'below']];
 function ffChanged() { saveFF(); S.feedLim = 60; renderFeed(); pushMarket(); }
 $('feedFiltBtn').onclick = () => { if (!S.ff) S.ff = DEF_FF(); renderFFPanel(); $('feedPanel').hidden = !$('feedPanel').hidden; $('lview').hidden = true; };
-$('ffApply').onclick = () => { $('feedPanel').hidden = true; };
+$('ffApply').onclick = () => { $('feedPanel').hidden = true; saveFF(); if (askPending()) askDone(); else toast('Фильтры сохранены', 1500); };
+$('feedAskAll').onclick = () => askDone();
+$('feedAskFilt').onclick = () => { if (!S.ff) S.ff = DEF_FF(); renderFFPanel(); $('feedPanel').hidden = false; };
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tm]'); if (!t) return;
+  const b = (S.allB || []).find(x => x.id === t.dataset.id); if (!b) return;
+  const cur = new Set(modesOf(b)); cur.has(t.dataset.tm) ? cur.delete(t.dataset.tm) : cur.add(t.dataset.tm);
+  if (!cur.size) { toast('Хотя бы один режим должен остаться. Чтобы убрать дом совсем — смени статус.', 3500); return; }
+  if (!(await setModes(b.id, [...cur]))) return;
+  t.classList.toggle('on');
+  S.buildings = S.allB.filter(inMode); applyFilters();
+  toast(cur.size === 2 ? 'Дом в обоих списках: аренда и покупка' : cur.has('rent') ? 'Дом только в списке аренды' : 'Дом только в списке покупки', 2500);
+});
 $('feedPanelClose').onclick = () => $('feedPanel').hidden = true;
 for (const [id, k] of [['ffPmin', 'pmin'], ['ffPmax', 'pmax'], ['ffArea', 'area'], ['ffRooms', 'rooms']])
   $(id).oninput = () => { S.ff[k] = +$(id).value || null; ffChanged(); };
@@ -1338,6 +1377,7 @@ async function trackHouse(x) {
   const { data, error } = await sb.rpc('add_building', { p_name: '', p_street: x.street || null, p_house_no: x.house_no || null, p_zip: x.zip || null,
     p_lng: x.lng, p_lat: x.lat, p_footprint: fp, p_height: h, p_query: 'из объявления: ' + (x.title || '') });
   if (error) { toast('Не добавилось: ' + error.message, 5000); $('lvTrack').disabled = false; $('lvTrack').textContent = '＋ Отслеживать этот дом'; return; }
+  await tagNewHouse(data);
   await sb.rpc('market_rematch');
   toast('Дом добавлен в отслеживаемые. Все его объявления теперь будут в карточке дома.', 4500);
   $('lview').hidden = true;
@@ -1367,7 +1407,7 @@ function pushMarket() {
   const now = Date.now(), inFeed = S.listView !== 'ours';
   vis(['mk-dot'], inFeed); // в «Наших домах» — только наши дома, без точек ленты
   // на карте ровно то, что в ленте (с её фильтрами); в «Избранном» — только избранное
-  const src = !S.ff ? (S.mkGroups || []) : S.listView === 'fav' ? (S.mkGroups || []).filter(isFav) : (S.mkGroups || []).filter(passFF);
+  const src = (askPending() && S.listView === 'feed') ? [] : !S.ff ? (S.mkGroups || []) : S.listView === 'fav' ? (S.mkGroups || []).filter(isFav) : (S.mkGroups || []).filter(passFF);
   map.getSource('mk').setData(fc(src.filter(x => x.lat).map(x => ({ type: 'Feature',
     properties: { id: x.mid, fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
     geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }))));
@@ -2035,6 +2075,7 @@ $('modeSeg').onclick = e => {
   if (!$('feedPanel').hidden) renderFFPanel();
   document.body.classList.toggle('buy', m === 'buy');
   toast(m === 'buy' ? 'Покупка: загружаю квартиры на продажу…' : 'Аренда', 1800);
+  S.buildings = (S.allB || []).filter(inMode); if (S.selected && !S.buildings.some(b => b.id === S.selected)) { try { closeDetail(); } catch {} }
   S.market = []; S.mkGroups = []; applyFilters();
   // при смене режима сразу открываем ленту этого режима
   openFeed();
