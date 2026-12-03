@@ -1397,29 +1397,39 @@ function furnState(x, d) { // 'yes' | 'no' | null (не написано)
   if (/m[öo]bliert|m[öo]blierung|inkl\.? m[öo]bel|mit m[öo]bel|furnished|voll ausgestattet/.test(t)) return 'yes';
   return null;
 }
+const RC_M = [12, 18, 24, 30, 36, 42, 48, 54, 60];
+const rcYears = m => m % 12 ? (m / 12).toFixed(1).replace('.', ',') + ' года' : m / 12 + (m === 12 ? ' год' : m <= 48 ? ' года' : ' лет');
 function rentCalcHtml(x) {
-  const c = S.c, lost = c.furn * (1 - c.rec / 100), per = lost / c.months, price = +x.price || 0;
-  return `<div class="rc-res"><div><span>Аренда по объявлению</span><b>${eur(price)}</b></div>
-    <div><span>Мебель: вложишь ${eur(c.furn)}, вернёшь ${eur(c.furn - lost)} → теряешь ${eur(lost)} за ${c.months} мес</span><b>+${eur(Math.round(per))}/мес</b></div>
-    <div class="tot"><span>Реальная цена с учётом мебели</span><b>${eur(Math.round(price + per))}/мес</b></div></div>`;
+  const c = S.c, back = Math.round(c.furn * c.rec / 100), lost = c.furn - back, per = Math.round(lost / c.months), price = +x.price || 0;
+  return `<div class="rc-res">
+    <div><span>Вложишь в мебель</span><b>${eur(c.furn)}</b></div>
+    <div><span>Вернёшь при переезде</span><b>${eur(back)}</b></div>
+    <div><span>Потеряешь за ${c.months} мес</span><b>${eur(lost)}</b></div>
+    <div><span>Доплата в месяц</span><b>+${eur(per)}</b></div>
+    <div class="tot"><span>Реальная цена</span><b>${eur(price + per)}/мес</b></div>
+    <small>Аренда по объявлению ${eur(price)} + мебель ${eur(per)}</small></div>`;
 }
 function rentBlock(x, d) {
   const f = furnState(x, d), c = S.c;
-  if (f === 'yes') return `<div class="rc-box ok"><b>🛋 Квартира с мебелью</b><small>Вложений в обустройство нет — цена в объявлении и есть реальная.</small></div>`;
-  const head = f === 'no' ? '<b>Мебели нет</b><small>Посчитай, во сколько аренда выйдет с учётом обустройства.</small>'
-    : f === 'part' ? '<b>Мебель частично</b><small>Поставь свою сумму на то, чего не хватает.</small>'
-    : '<b>Про мебель в объявлении не написано</b><small>Проверь по фото. Если пусто — посчитай с обустройством.</small>';
+  if (!RC_M.includes(c.months)) c.months = RC_M.reduce((p, m) => Math.abs(m - c.months) < Math.abs(p - c.months) ? m : p);
+  if (f === 'yes') return `<div class="rc-box ok"><div class="rc-h">🛋 Мебель: <b>есть</b></div><small>Докупать ничего не нужно — цена в объявлении и есть реальная.</small></div>`;
+  const head = f === 'no' ? ['нет', 'Рассчитай, во сколько выйдет аренда с покупкой мебели.']
+    : f === 'part' ? ['частично', 'Рассчитай сумму на мебель, которую придётся докупить.']
+    : ['не указано', 'Проверь по фото. Если пусто — рассчитай аренду с покупкой мебели.'];
   const sl = (id, k, min, max, step, label, fmt) => `<label class="rc-sl"><span>${label} <b id="${id}V">${fmt(c[k])}</b></span><input type="range" id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${c[k]}"></label>`;
-  return `<div class="rc-box" id="rcBox">${head}
-    ${sl('rcM', 'months', 12, 60, 1, 'Сколько проживём', v => v + ' мес')}
+  return `<div class="rc-box" id="rcBox"><div class="rc-h">🛋 Мебель: <b>${head[0]}</b></div><small>${head[1]}</small>
+    <div class="rc-sl"><span>Срок контракта <b id="rcMV">${c.months} мес · ${rcYears(c.months)}</b></span>
+      <div class="rc-ms" id="rcMs">${RC_M.map(m => `<button data-m="${m}" class="${m === c.months ? 'on' : ''}">${m}</button>`).join('')}</div></div>
     ${sl('rcF', 'furn', 0, 20000, 500, 'Обустройство', eur)}
-    ${sl('rcR', 'rec', 0, 100, 5, 'Вернётся при переезде', v => v + ' %')}
+    ${sl('rcR', 'rec', 0, 100, 10, 'Вернётся при переезде', v => v + ' %')}
     <div id="rcRes">${rentCalcHtml(x)}</div></div>`;
 }
 function bindRent(x) {
   const box = $('rcBox'); if (!box) return;
-  const fm = { months: v => v + ' мес', furn: eur, rec: v => v + ' %' };
-  box.querySelectorAll('input[type=range]').forEach(el => el.oninput = () => { const k = el.dataset.k; S.c[k] = +el.value; localSet('c_' + k, S.c[k]); $(el.id + 'V').textContent = fm[k](S.c[k]); $('rcRes').innerHTML = rentCalcHtml(x); });
+  const fm = { furn: eur, rec: v => v + ' %' }, upd = () => $('rcRes').innerHTML = rentCalcHtml(x);
+  box.querySelectorAll('input[type=range]').forEach(el => el.oninput = () => { const k = el.dataset.k; S.c[k] = +el.value; localSet('c_' + k, S.c[k]); $(el.id + 'V').textContent = fm[k](S.c[k]); upd(); });
+  $('rcMs').onclick = e => { const m = +e.target.dataset?.m; if (!m) return; S.c.months = m; localSet('c_months', m);
+    $('rcMs').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.m === m)); $('rcMV').textContent = `${m} мес · ${rcYears(m)}`; upd(); };
 }
 function bindLv(x, b) {
   bindBuy(x); bindRent(x);

@@ -489,11 +489,17 @@ body:not(.buy) .only-buy{display:none}
 
 .only-rent{display:none!important}
 body:not(.buy) #tabs button[data-tab="calc"]{display:none}
-.rc-box{margin:12px 0;padding:14px;border:1px solid rgba(255,179,0,.45);border-radius:14px;background:rgba(255,179,0,.07);display:flex;flex-direction:column;gap:10px}
-.rc-box.ok{border-color:rgba(34,197,94,.45);background:rgba(34,197,94,.08)}
-.rc-box>b{font-size:15px}.rc-box>small{opacity:.7;margin-top:-6px}
-.rc-sl{display:flex;flex-direction:column;gap:4px;font-size:13px}.rc-sl span{display:flex;justify-content:space-between}.rc-sl b{color:#ffb300}
-.rc-sl input{width:100%;accent-color:#ffb300}
-.rc-res{display:flex;flex-direction:column;gap:6px;font-size:13px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
-.rc-res div{display:flex;justify-content:space-between;gap:12px}.rc-res span{opacity:.8}
-.rc-res .tot{font-size:15px}.rc-res .tot span{opacity:1;font-weight:600}.rc-res .tot b{color:#ffb300;font-size:18px}
+.rc-box{margin:10px 0;padding:10px 12px;border:1px solid rgba(255,179,0,.4);border-radius:12px;background:rgba(255,179,0,.06);display:flex;flex-direction:column;gap:8px;font-size:13px}
+.rc-box.ok{border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.07)}
+.rc-h{font-size:14px}.rc-h b{color:#ffb300}.rc-box.ok .rc-h b{color:#22c55e}
+.rc-box>small{opacity:.65;margin-top:-5px;font-size:12px}
+.rc-sl{display:flex;flex-direction:column;gap:4px}.rc-sl>span{display:flex;justify-content:space-between;gap:8px}.rc-sl>span b{color:#ffb300;white-space:nowrap}
+.rc-sl input{width:100%;accent-color:#ffb300;margin:0}
+.rc-ms{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.rc-ms button{padding:6px 0;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.rc-ms button.on{background:#ffb300;border-color:#ffb300;color:#111;font-weight:700}
+.rc-res{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+.rc-res div{display:flex;justify-content:space-between;gap:12px}.rc-res span{opacity:.75}.rc-res b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rc-res .tot{margin-top:4px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.14);font-size:14px;align-items:baseline}
+.rc-res .tot span{opacity:1;font-weight:600}.rc-res .tot b{color:#ffb300;font-size:17px}
+.rc-res small{opacity:.55;font-size:11.5px}
