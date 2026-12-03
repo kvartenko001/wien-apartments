@@ -355,7 +355,13 @@ map.on('style.load', async () => {
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 12, 14, 22], 'circle-color': col, 'circle-blur': 1,
              'circle-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13.5, 0.35, 14, 0] } });
 
-  for (const id of ['fp-fill', 'fp-3d', 'ours-halo']) {
+  // дом ещё строится / нет в 3D-модели карты: заметная метка с названием
+  map.addLayer({ id: 'ours-pin', type: 'circle', source: 'ours', slot: 'top', minzoom: 13, filter: ['get', 'nofp'],
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 7, 17, 14], 'circle-color': ['case', ['get', 'sel'], '#ffc940', AMBER], 'circle-stroke-color': '#111', 'circle-stroke-width': 3, 'circle-emissive-strength': 1 } });
+  map.addLayer({ id: 'ours-pin-label', type: 'symbol', source: 'ours', slot: 'top', minzoom: 13, filter: ['get', 'nofp'],
+    layout: { 'text-field': ['concat', ['get', 'name'], '\n(дом строится — 3D-модели пока нет)'], 'text-size': 12, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'], 'text-max-width': 14 },
+    paint: { 'text-color': '#ffc940', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.5, 'text-emissive-strength': 1 } });
+  for (const id of ['fp-fill', 'fp-3d', 'ours-halo', 'ours-pin']) {
     map.on('click', id, e => { e.originalEvent.stopPropagation?.(); select(e.features[0].properties.id); });
     map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
@@ -422,7 +428,7 @@ function pushMapData() {
   map.getSource('fp3d').setData(fc(show.filter(b => b.footprint).map(b => ({ type: 'Feature',
     properties: { id: b.id, pass: !!b.pass, sel: S.selected === b.id, h: +b.height_m || 15 }, geometry: shell(b.footprint) }))));
   map.getSource('ours').setData(fc(show.map(b => ({ type: 'Feature',
-    properties: { id: b.id, pass: !!b.pass }, geometry: { type: 'Point', coordinates: [b.lng, b.lat] } }))));
+    properties: { id: b.id, pass: !!b.pass, nofp: !b.footprint, sel: S.selected === b.id, name: b.name || [b.street, b.house_no].filter(Boolean).join(' ') }, geometry: { type: 'Point', coordinates: [b.lng, b.lat] } }))));
   const POI_COLORS = { p: '#3b82f6', a: '#ec4899', both: '#22c55e' };
   map.getSource('poi').setData(fc(S.poi.map(p => ({ type: 'Feature',
     properties: { label: p.label, color: POI_COLORS[p.owner] || '#22c55e' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }))));
