@@ -1034,7 +1034,7 @@ $('acCancel').onclick = cancelAdd;
 
 function setRouteSum(d, min) {
   if (d.id === 'center' || String(d.id).startsWith('c')) return;
-  S.rsum[d.id] = { min, label: d.owner === 'p' ? 'он' : d.owner === 'a' ? 'Ариша' : 'зал' };
+  S.rsum[d.id] = { min, label: (d.label || 'точка').split(/[—·(,]/)[0].trim().toLowerCase().slice(0, 14) }; // подпись точки, без личных имён
   const el = $('routeSum'); if (!el) return;
   el.textContent = Object.values(S.rsum).sort((a, b) => a.label.localeCompare(b.label)).map(x => `${x.label} ${x.min}`).join(' · ') + ' мин';
 }
