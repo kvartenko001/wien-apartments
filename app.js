@@ -1295,7 +1295,7 @@ $('ffReset').onclick = () => { S.ff = { ...DEF_FF(), pmax: null, area: null, roo
 /* ---------- просмотр объявления внутри приложения ---------- */
 S.lcache = {};
 async function openListing(x) {
-  S.lvX = x; $('lview').classList.toggle('wide', !!localGet('lvWide', '') && DESKTOP());
+  S.lvX = x; $('lview').classList.toggle('full', !!localGet('lvWide', '') && DESKTOP());
   S.lvBack = !$('detail').hidden && S.selected ? 'detail' : !$('feedPanel').hidden ? 'feed' : null;
   $('feedPanel').hidden = true;
   $('detail').hidden = true;
@@ -1306,7 +1306,7 @@ async function openListing(x) {
     <div class="lv-btns">
       ${x.srcs.map((sname, i) => `<a class="lvb" href="${esc(x.urls[i] || x.url)}" target="_blank" rel="noopener">${sname} ↗</a>`).join('')}
       ${x.lat ? '<button class="lvb" id="lvMap">На карте</button>' : ''}
-      <button class="lvb" id="lvWide">${$('lview').classList.contains('wide') ? '⤡ Узкая карточка' : '⤢ На весь экран'}</button>
+      <button class="lvb" id="lvWide">${$('lview').classList.contains('full') ? '⤡ Узкая карточка' : '⤢ На весь экран'}</button>
       ${b ? '<button class="lvb primary" id="lvHouse">Открыть дом</button>' : (x.lat ? '<button class="lvb primary" id="lvTrack">＋ Отслеживать этот дом</button>' : '')}
     </div>`;
   box.innerHTML = head + '<p class="hint">Загружаю объявление…</p>';
@@ -1405,6 +1405,7 @@ function bindBuy(x) {
 /* ---------- аренда: мебель и реальная цена в месяц ---------- */
 function furnState(x, d) { // 'yes' | 'no' | null (не написано)
   const t = [x.title, d?.title, d?.description, ...(d?.equipment || []), ...(d?.facts || []).map(f => f.k + ' ' + f.v), ...(d?.extra || [])].join(' ').toLowerCase();
+  if (/blueground|vollm[öo]bliert|voll m[öo]bliert|komplett m[öo]bliert|fully furnished|m[öo]blierte[sr]? (wohnung|apartment|appartement)|serviced apartment/.test(t)) return 'yes';
   if (/unm[öo]bliert|nicht m[öo]bliert|ohne m[öo]bel|unfurnished/.test(t)) return 'no';
   if (/teilm[öo]bliert/.test(t)) return 'part';
   if (/m[öo]bliert|m[öo]blierung|inkl\.? m[öo]bel|mit m[öo]bel|furnished|voll ausgestattet/.test(t)) return 'yes';
@@ -1448,7 +1449,7 @@ function bindRent(x) {
 }
 function bindLv(x, b) {
   bindBuy(x); bindRent(x);
-  if ($('lvWide')) $('lvWide').onclick = () => { const w = $('lview').classList.toggle('wide'); localSet('lvWide', w ? '1' : ''); $('lvWide').textContent = w ? '⤡ Узкая карточка' : '⤢ На весь экран'; };
+  if ($('lvWide')) $('lvWide').onclick = () => { const w = $('lview').classList.toggle('full'); localSet('lvWide', w ? '1' : ''); $('lvWide').textContent = w ? '⤡ Узкая карточка' : '⤢ На весь экран'; };
   const st = $('lviewBody').querySelector('.star'); if (st) st.onclick = () => toggleFav(x.mid);
   if ($('lvMap')) $('lvMap').onclick = () => { if (!$('lMarket').checked) { $('lMarket').checked = true; syncLayerToggles(); }
     map.flyTo({ center: [x.lng, x.lat], zoom: 16.5, pitch: 50, padding: detailPad(), duration: 1500 }); };
