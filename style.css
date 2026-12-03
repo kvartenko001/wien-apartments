@@ -479,3 +479,6 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 .trackrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:13px;opacity:.95}
 .trackrow button{padding:6px 12px;border-radius:999px;border:1px solid var(--line,#2a2f3a);background:transparent;color:inherit;cursor:pointer;opacity:.6}
 .trackrow button.on{background:#ffb300;color:#111;border-color:#ffb300;opacity:1;font-weight:600}
+
+body.buy .only-rent{display:none}
+body:not(.buy) .only-buy{display:none}

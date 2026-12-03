@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
-<link href="style.css?v=1796319114" rel="stylesheet">
+<link href="style.css?v=1796319328" rel="stylesheet">
 </head>
 <body class="theme-a">
 
@@ -196,7 +196,9 @@
     <div class="seg small" id="radSeg"><button data-v="projects" class="on">Проекты <b id="radCnt"></b></button><button data-v="devs">Застройщики <b id="devCnt"></b></button></div>
     <div id="radProjects">
       <p class="hint">Новостройки Вены с портала wiew.at: где строят, когда сдают, сколько квартир ещё в продаже. Обновляется каждую ночь. Цвет на карте — год сдачи.</p>
+      <div class="ftitle">Тип проекта</div>
       <div class="radlegend" id="radTypes"></div>
+      <div class="ftitle">Срок сдачи</div>
       <div class="radlegend" id="radYears"></div>
       <div class="frow2"><label class="check"><input type="checkbox" id="radSale"> Только с квартирами в продаже</label>
         <label class="check"><input type="checkbox" id="radMine"> Только районы из «Требований»</label></div>
@@ -212,6 +214,7 @@
   </div>
   <div class="pane" id="pane-calc">
     <p class="hint">Общие допущения — по ним считается каждая квартира в карточках.</p>
+    <div class="only-buy">
     <div class="ftitle">Покупка: ипотека</div>
     <div class="fgroup">
       <div class="frow"><span>Свой взнос</span><b class="val" id="vEq"></b></div>
@@ -230,6 +233,8 @@
     </div>
     <p class="hint">Ставки на ноябрь 2026 (после повышения ЕЦБ в июне): плавающая 3,33–3,66 %, фикс 10 лет 3,5–4,2 %, фикс 20 лет 4,1–4,55 %. Полное сравнение — в каждом объявлении о продаже.</p>
     <p class="hint">Расходы при покупке считаются сами: налог 3,5%, Grundbuch 1,1%, маклер 3,6% (если не частник и не застройщик), договор ~2,2%, залог 1,2% от 120% кредита, оценка ~500 €. Итого обычно 9–12% сверху.</p>
+    </div>
+    <div class="only-rent">
     <div class="ftitle">Аренда</div>
     <div class="fgroup">
       <div class="frow"><span>Срок контракта</span><b class="val" id="vMonths"></b></div>
@@ -244,6 +249,7 @@
     <div class="fgroup">
       <div class="frow"><span>Вернётся за мебель при переезде</span><b class="val" id="vRec"></b></div>
       <input type="range" id="cRec" min="0" max="100" step="5" value="40">
+    </div>
     </div>
   </div>
 </section>
@@ -326,6 +332,6 @@
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=1794563009"></script>
-<script src="app.js?v=1796319114"></script>
+<script src="app.js?v=1796319328"></script>
 </body>
 </html>

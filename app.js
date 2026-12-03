@@ -1842,7 +1842,7 @@ const PT = [ // тип проекта: что именно строится
   { k: 'altbau', t: 'Санированный альтбау', d: 'старый дом (до ~1950) отремонтирован целиком (Sanierung)' },
 ];
 const ptOf = k => PT.find(p => p.k === (k || 'neubau')) || PT[0];
-S.rad = { on: new Set(JSON.parse(localGet('radYears', '["done","2026","2027","later","na"]'))), types: new Set(JSON.parse(localGet('radTypes', '["neubau"]'))), sale: false, mine: false, q: '', dev: null, list: [], devs: [], reg: [] };
+S.rad = { on: new Set(JSON.parse(localGet('radY2', '[]'))), types: new Set(JSON.parse(localGet('radT2', '[]'))), sale: false, mine: false, q: '', dev: null, list: [], devs: [], reg: [] };
 const DEV_LEGAL = /\s*(\(FN[^)]*\)|gesellschaft m\.?b\.?h\.?|ges\.?m\.?b\.?h\.?|gmbh(\s*&\s*co\.?\s*kg)?|\bag\b|\bkg\b|\beg\b|e\.u\.|m\.b\.h\.?)\s*/gi;
 const PERSON = /(^|\s)(mag\.|mag\(fh\)|di |dipl\.|dr\.|ing\.|herr |frau )|\b(msc|mba|mrics|bsc|verkauf|vertrieb|beratung)\b/i;
 const BROKER = /makler|vermittlung|immocontract|\behl\b|örag|swiss life|remax|re\/max|sotheby|engel ?&|otto immobilien|doppelmakler|brokers?\b/i;
@@ -1894,15 +1894,15 @@ async function loadRadar() {
 }
 function radFiltered() {
   const R = S.rad, q = R.q.toLowerCase();
-  return R.list.filter(x => R.on.has(x.y.k) && R.types.has(x.pt.k) && (!R.sale || x.units_available > 0) && (!R.mine || !S.f.districts.length || S.f.districts.includes(x.district))
+  return R.list.filter(x => (!R.on.size || R.on.has(x.y.k)) && (!R.types.size || R.types.has(x.pt.k)) && (!R.sale || x.units_available > 0) && (!R.mine || !S.f.districts.length || S.f.districts.includes(x.district))
     && (!R.dev || x.devs.includes(R.dev)) && (!q || [x.name, x.address, ...(x.devs || [])].join(' ').toLowerCase().includes(q)));
 }
 function renderRadar() {
   const R = S.rad, list = radFiltered();
   $('radCnt').textContent = R.list.length; $('devCnt').textContent = R.devs.length;
-  $('radTypes').innerHTML = PT.map(p => { const n = R.list.filter(x => x.pt.k === p.k).length;
+  $('radTypes').innerHTML = `<button class="ychip${R.types.size ? '' : ' on'}" data-k="">Все типы <b>${R.list.length}</b></button>` + PT.map(p => { const n = R.list.filter(x => x.pt.k === p.k).length;
     return `<button class="ychip pt${R.types.has(p.k) ? ' on' : ''}" data-k="${p.k}" title="${esc(p.d)}"><i class="pt-${p.k}"></i>${p.t} <b>${n}</b></button>`; }).join('');
-  $('radYears').innerHTML = RY.map(r => { const n = R.list.filter(x => x.y.k === r.k && R.types.has(x.pt.k)).length;
+  $('radYears').innerHTML = `<button class="ychip${R.on.size ? '' : ' on'}" data-k="">Любой срок</button>` + RY.map(r => { const n = R.list.filter(x => x.y.k === r.k && (!R.types.size || R.types.has(x.pt.k))).length;
     return `<button class="ychip${R.on.has(r.k) ? ' on' : ''}" data-k="${r.k}"><i style="background:${r.c}"></i>${r.t} <b>${n}</b></button>`; }).join('');
   $('radDevF').innerHTML = R.dev ? `Застройщик: <b>${esc(R.dev)}</b> <button class="linkbtn" id="radDevX">показать всех</button>` : '';
   const sorted = list.slice().sort((a, b) => (a.completion_year || 9999) - (b.completion_year || 9999) || (b.units_available || 0) - (a.units_available || 0));
@@ -2034,10 +2034,12 @@ function radFit() {
   const bb = new mapboxgl.LngLatBounds([l[0].lng, l[0].lat], [l[0].lng, l[0].lat]); l.forEach(x => bb.extend([x.lng, x.lat]));
   map.fitBounds(bb, { padding: Object.fromEntries(Object.entries(detailPad()).map(([k, v]) => [k, v + 50])), maxZoom: 15, duration: 1200 });
 }
-$('radYears').onclick = e => { const b = e.target.closest('.ychip'); if (!b) return; const R = S.rad; R.on.has(b.dataset.k) ? R.on.delete(b.dataset.k) : R.on.add(b.dataset.k);
-  localSet('radYears', JSON.stringify([...R.on])); renderRadar(); pushRadar(); };
-$('radTypes').onclick = e => { const b = e.target.closest('.ychip'); if (!b) return; const R = S.rad; R.types.has(b.dataset.k) ? R.types.delete(b.dataset.k) : R.types.add(b.dataset.k);
-  localSet('radTypes', JSON.stringify([...R.types])); renderRadar(); pushRadar(); };
+// «Все» сбрасывает выбор; клик по типу/сроку добавляет его к выбранным (можно несколько), повторный клик снимает
+const radPick = (set, k) => { if (!k) set.clear(); else set.has(k) ? set.delete(k) : set.add(k); };
+$('radYears').onclick = e => { const b = e.target.closest('.ychip'); if (!b) return; const R = S.rad; radPick(R.on, b.dataset.k);
+  localSet('radY2', JSON.stringify([...R.on])); renderRadar(); pushRadar(); };
+$('radTypes').onclick = e => { const b = e.target.closest('.ychip'); if (!b) return; const R = S.rad; radPick(R.types, b.dataset.k);
+  localSet('radT2', JSON.stringify([...R.types])); renderRadar(); pushRadar(); };
 $('radSale').onchange = e => { S.rad.sale = e.target.checked; renderRadar(); pushRadar(); };
 $('radMine').onchange = e => { S.rad.mine = e.target.checked; renderRadar(); pushRadar(); };
 $('radQ').oninput = e => { S.rad.q = e.target.value.trim(); renderRadar(); pushRadar(); };
