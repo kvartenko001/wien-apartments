@@ -644,7 +644,7 @@ function renderList() {
           <div class="bname">${esc(b.name || b.street + ' ' + (b.house_no || ''))}<span class="status">${STATUS[b.our_status] || ''}</span>${[...collOf(b.id)].map(k => `<span class="ci" title="${COLL.find(c => c[0] === k)?.[2] || ''}">${COLL.find(c => c[0] === k)?.[1] || ''}</span>`).join('')}</div>
           <div class="bmeta">${b.district ? b.district + '-й район' : 'район ?'}${b.year_built ? ' · ' + b.year_built : ''}${b.height_m ? ' · ' + Math.round(b.height_m) + ' м' : ''}${b.ls.length ? ' · ' + b.ls.length + ' объявл.' : ''}</div>
         </div>
-        <div class="bprice">${isFinite(p) ? 'от ' + eur(p) : '—'}<small>${S.mode === 'buy' ? 'цена' : S.f.basis === 'gross' ? 'грязная' : 'полная/мес'}</small></div>
+        <div class="bprice">${isFinite(p) ? 'от ' + eur(p) : '—'}<small>${S.mode === 'buy' ? 'цена' : S.f.basis === 'gross' ? 'брутто/мес' : 'полная/мес'}</small></div>
       </div>
       ${b.research_status === 'queued' ? '<div class="queued">⏳ на разборе: Claude соберёт данные и объявления</div>' : ''}
       ${b.pass ? '' : `<div class="why">${b.why.join(' · ')}</div>`}

@@ -400,6 +400,7 @@ dl.rows .sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:4px 0}
 .sw-heat{background:linear-gradient(90deg,#4575b4,#ffffbf,#d73027)}
 .heatlegend{margin:4px 0 8px 26px}.heatlegend .hbar{height:8px;border-radius:4px;background:linear-gradient(90deg,#313695,#4575b4,#74add1,#abd9e9,#e0f3f8,#ffffbf,#fee090,#fdae61,#f46d43,#d73027,#a50026)}
 .heatlegend .hlab{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:2px}.heatlegend small{font-size:11px;color:var(--dim);line-height:1.4;display:block;margin-top:3px}
+button.mini{display:inline-block;width:auto;height:auto;border-radius:7px;margin:0}
 select.mini{background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;font-size:11.5px;padding:1px 4px}
 .heatv{display:flex;align-items:baseline;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin:4px 0 6px}
 .heatv b{font-size:22px;font-family:'JetBrains Mono',monospace}.heatv span{font-size:12.5px;color:var(--dim)}
@@ -469,7 +470,7 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 .linkbtn{display:block;width:100%;background:none;border:0;color:var(--dim);font-size:12px;text-align:left;padding:6px 2px;cursor:pointer}.linkbtn:hover{color:var(--amber)}
 .ltable{margin:6px 0 8px;font-size:12px}.ltable summary{cursor:pointer;color:var(--dim);padding:4px 0}
 .ltable table{width:100%;border-collapse:collapse;margin-top:4px}.ltable th{text-align:left;color:var(--dim);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--line)}
-.ltable td{padding:5px 6px;border-bottom:1px solid var(--line)}.ltable tr.lrow{cursor:pointer}.ltable tr.lrow:hover td{background:rgba(251,191,36,.08)}
+.ltable td{padding:5px 6px;border-bottom:1px solid var(--line)}.ltable tr.lrow{cursor:pointer;display:table-row}.ltable tr.lrow:hover td{background:rgba(251,191,36,.08)}
 
 .feedask{display:flex;flex-direction:column;gap:10px;padding:16px;margin:8px 0;border:1px solid var(--line,#2a2f3a);border-radius:14px;background:rgba(255,179,0,.06)}
 .feedask b{font-size:16px}
@@ -567,6 +568,22 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
   .ffapply{padding:17px;font-size:16px}
   .fpanel{left:0!important;right:0!important;bottom:0!important;top:auto!important;max-height:88vh;width:auto!important;border-radius:18px 18px 0 0}
   input,select,textarea{font-size:16px} /* iOS не зумит страницу при фокусе */
+  /* пять вкладок помещаются без прокрутки */
+  .tabs{gap:2px}.tabs button{padding:8px 7px;font-size:13.5px}
+  /* зоны нажатия не меньше ~36px */
+  .seg.small button{padding:8px 12px;font-size:13px}
+  .seg.small.listseg button{padding:9px 4px;font-size:13px;white-space:nowrap}
+  .chip{padding:8px 13px;font-size:13px}
+  .chips.dense .chip{padding:8px 0;width:42px}
+  .brandchips .chip{padding:6px 11px;font-size:12px}
+  .check{padding:10px 0;font-size:14.5px;gap:10px}
+  .check input{width:21px;height:21px;flex:none}
+  button.mini{padding:7px 12px;font-size:12.5px}
+  .noise-seg label{padding:7px 12px;font-size:13px}
+  .noise-seg input{width:16px;height:16px}
+  .optgrid button{padding:11px 10px}
+  .ltable{font-size:12.5px;overflow-x:auto}.ltable th,.ltable td{padding:8px 5px;white-space:nowrap}
+  .mini-check{font-size:13.5px;padding:6px 0}.mini-check input{width:20px;height:20px}
 }
 
 @media (min-width:900px){.dgrab{display:none}}
