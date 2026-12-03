@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
 
   if (req.method === "GET") { // настройка: безвредна и идемпотентна (ставит вебхук на эту же функцию, команды и кнопку меню)
     if (url.searchParams.get("setup") !== "1") return json({ ok: true, bot: "graetzl" });
-    const self = `https://${url.host}/functions/v1/tg`;
+    const self = `https://nyxvpcrftzsoprhnethq.supabase.co/functions/v1/tg`;
     const out = {
       me: await api(tok, "getMe", {}),
       webhook: await api(tok, "setWebhook", { url: self, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }),
