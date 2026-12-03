@@ -75,12 +75,30 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     if (!(await isMember(req))) return j({ error: 'not a member' }, 403);
-    const { url } = await req.json();
+    const { url, id } = await req.json();
     if (!/^https:\/\/(www\.)?(willhaben\.at|immobilienscout24\.at)\//.test(url || '')) return j({ error: 'unsupported url' }, 400);
     const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'de-AT,de;q=0.9' } });
     if (r.status === 404 || r.status === 410) return j({ gone: true });
-    const html = await r.text();
-    const data = (url.includes('willhaben') ? willhaben(html) : null) || generic(html);
+    const html = r.ok ? await r.text() : '';
+    const blocked = !r.ok || /Ich bin kein Roboter|captcha/i.test(html.slice(0, 5000));
+    let data: any = blocked ? null : ((url.includes('willhaben') ? willhaben(html) : null) || generic(html));
+    // ImmoScout закрывает страницу объявления капчей для серверов — показываем то, что сохранил сборщик из выдачи
+    if ((!data || !data.images?.length) && id) {
+      const svc = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, base = Deno.env.get('SUPABASE_URL')!;
+      const q = await fetch(`${base}/rest/v1/market_listings?id=eq.${+id}&select=title,price,area_m2,rooms,is_private,published_at,raw,street,house_no,zip`, { headers: { apikey: svc, Authorization: `Bearer ${svc}` } });
+      const row = q.ok ? (await q.json())[0] : null;
+      if (row) {
+        const raw = row.raw || {};
+        const facts = [['Цена', row.price && '€ ' + Number(row.price).toLocaleString('de-AT')], ['Площадь', row.area_m2 && row.area_m2 + ' м²'], ['Комнат', row.rooms],
+          ['Этаж', raw.floor], ['Частник', row.is_private === true ? 'да' : row.is_private === false ? 'нет, маклер' : null], ['Особенности', (raw.badges || []).join(', ')]]
+          .filter(f => f[1]).map(([k, v]) => ({ k, v: String(v) }));
+        data = { ...(data || {}), title: data?.title || row.title, images: data?.images?.length ? data.images : (raw.images || (raw.image ? [raw.image] : [])),
+          description: data?.description || '', facts: data?.facts?.length ? data.facts : facts, equipment: data?.equipment || [], extra: data?.extra || [],
+          address: data?.address || raw.address || [row.street, row.house_no, row.zip].filter(Boolean).join(' '),
+          partial: blocked ? 'ImmoScout не открывает полное объявление роботам — здесь данные из поиска. Полный текст и все фото — по кнопке ImmoScout.' : null };
+      }
+    }
+    if (!data) return j({ error: blocked ? 'сайт закрыл доступ (капча)' : 'не удалось прочитать' }, 502);
     return j(data);
   } catch (e) { return j({ error: String(e) }, 500); }
 });

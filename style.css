@@ -463,3 +463,5 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 .amem details{font-size:12px;margin-top:4px}.amem summary{cursor:pointer;color:var(--dim)}.amd{padding:6px 0 2px 12px;line-height:1.5}
 .amb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.amb select{background:var(--panel-2);border:1px solid var(--line);color:inherit;border-radius:7px;padding:3px}
 
+.rtbox{margin-top:8px}.rtbox .rtl{font-size:12px;margin:3px 0}.rtbox .rchips{display:inline-flex;gap:3px;vertical-align:middle}
+.lgt small{line-height:1.45}

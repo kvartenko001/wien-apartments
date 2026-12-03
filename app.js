@@ -82,6 +82,7 @@ function applyTheme(t) {
   document.body.classList.remove('theme-a', 'theme-b'); document.body.classList.add('theme-' + t);
   for (const [k, v] of Object.entries(THEMES[t])) map.setConfigProperty('basemap', k, v);
   if ($('lGreen').checked) map.setConfigProperty('basemap', 'colorGreenspace', GREEN_ON);
+  try { map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940'); map.setConfigProperty('basemap', 'colorBuildingHighlight', '#e0a000'); } catch {}
 }
 
 /* отступы камеры: дом центрируется в свободной части экрана, а не под панелями */
@@ -272,8 +273,10 @@ map.on('style.load', async () => {
   map.addLayer({ id: 'lage-hl-label', type: 'symbol', source: 'lage-hl', slot: 'top', filter: ['==', ['geometry-type'], 'Point'],
     layout: { 'text-field': ['get', 'name'], 'text-size': ['case', ['get', 'best'], 13, 11], 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'], 'text-max-width': 12, 'text-allow-overlap': false },
     paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(0,0,0,.85)', 'text-halo-width': 1.4, 'text-emissive-strength': 1 } });
-  map.on('click', 'lage-hl-dot', e => { const p = e.features[0].properties;
-    new mapboxgl.Popup({ closeButton: false, className: 'mkpop' }).setLngLat(e.lngLat).setHTML(`<b>${esc(p.name || p.t)}</b><br><small>${esc(p.t)} · ${esc(p.dist)}</small>`).addTo(map); });
+  map.on('click', 'lage-hl-dot', e => { const p = e.features[0].properties, ll = e.features[0].geometry.coordinates;
+    const pop = new mapboxgl.Popup({ closeButton: false, className: 'mkpop' }).setLngLat(ll)
+      .setHTML(`<b>${esc(p.name || p.t)}</b><br><small>${esc(p.t)} · ${esc(p.dist)} по прямой</small><div class="rtbox"><button class="lvb primary rtgo">🧭 Как добраться</button></div>`).addTo(map);
+    pop.getElement().querySelector('.rtgo').onclick = () => lageRoute(pop, { id: 'pt:' + ll.join(','), label: p.name || p.t, lng: ll[0], lat: ll[1] }); });
   map.addLayer({ id: 'bike-mixed', type: 'line', source: 'bike', slot: 'middle', minzoom: 9, filter: ['==', ['get', 'k'], 'mixed'], layout: { visibility: 'none', 'line-join': 'round' },
     paint: { 'line-color': '#fde68a', 'line-width': bikeW, 'line-opacity': 0.9, 'line-dasharray': [2, 1.5] } });
 
@@ -380,8 +383,36 @@ function shell(g, meters = 1.1) {
   return { type: 'MultiPolygon', coordinates: polys };
 }
 
+/* ---------- наши дома красим прямо в 3D-модели карты (featureset buildings): точная форма и высота ---------- */
+const BSET = { featuresetId: 'buildings', importId: 'basemap' };
+function pip(pt, ring) { let ins = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) ins = !ins; } return ins; }
+const inGeom = (pt, g) => geomParts(g).some(poly => pip(pt, poly[0]));
+let paintT, painted = [];
+function paintBuildings() { clearTimeout(paintT); paintT = setTimeout(paintNow, 150); }
+function paintNow() {
+  if (!map.getLayer('fp-3d')) return;
+  const clear = () => { for (const f of painted) try { map.removeFeatureState(f); } catch {} painted = []; };
+  if (map.getZoom() < 14 || !$('l3d')?.checked) { clear(); map.setFilter('fp-3d', null); return; }
+  let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
+  const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail));
+  const hit = new Set(), next = [];
+  for (const f of feats) {
+    const g = f.geometry; if (!g || !/Polygon/.test(g.type)) continue;
+    const c = ringCentroid(geomParts(g)[0][0]);
+    const b = show.find(b => inGeom(c, shell(b.footprint, 3)) || inGeom([b.lng, b.lat], g) || inGeom(ringCentroid(geomParts(b.footprint)[0][0]), g));
+    if (!b) continue;
+    hit.add(b.id); next.push(f);
+    try { map.setFeatureState(f, { select: b.id === S.selected, highlight: b.id !== S.selected }); } catch {}
+  }
+  for (const f of painted) if (!next.some(n => n.id === f.id)) try { map.removeFeatureState(f); } catch {}
+  painted = next;
+  // где дом нашёлся в модели карты — свою упрощённую коробку не рисуем
+  map.setFilter('fp-3d', hit.size ? ['!', ['in', ['get', 'id'], ['literal', [...hit]]]] : null);
+}
+
 function pushMapData() {
   if (!map.getSource('fp')) return;
+  paintBuildings();
   const show = S.buildings.filter(b => b.pass || !S.f.hideFail);
   map.getSource('fp').setData(fc(show.filter(b => b.footprint).map(b => ({ type: 'Feature',
     properties: { id: b.id, pass: !!b.pass, sel: S.selected === b.id, h: +b.height_m || 15 }, geometry: b.footprint }))));
@@ -607,7 +638,7 @@ function renderDetail(id) {
     ${b.notes ? `<div class="note">${esc(b.notes)}</div>` : ''}
     ${b.pass ? '' : `<div class="why">Не проходит: ${b.why.join(' · ')}</div>`}
     <div class="lhead2"><b>Объявления</b><span class="rmeta">${ls.length ? ls.length + ' · листай →' : 'сейчас нет'}</span></div>
-    <div class="lscroll">${cards || '<p class="hint">Сейчас в этом доме ничего не сдаётся. Сборщик проверяет каждое утро.</p>'}</div>
+    <div class="lscroll">${cards || `<p class="hint">Сейчас в этом доме ничего не ${S.mode === 'buy' ? 'продаётся' : 'сдаётся'}. Сборщик проверяет Willhaben и ImmoScout каждое утро.</p>`}</div>
     ${section('score', 'Оценка локации', '<div id="scoreBox"><span class="rmeta">считаю…</span></div>', '<span id="scoreSum"></span>')}
     ${section('lage', 'Что рядом', '<div id="lageBox"><span class="rmeta">считаю…</span></div>', '<span id="lageSum"></span>')}
     ${section('area', 'Про район', '<div id="areaBox"><span class="rmeta">…</span></div>', '<span id="areaSum"></span>')}
@@ -942,15 +973,22 @@ function setRouteSum(d, min) {
 /* ---------- рынок: объявления со всех сайтов (собираются каждое утро) ---------- */
 const MK_COLS = 'id,source,url,title,street,house_no,zip,district,lng,lat,price,area_m2,rooms,is_private,published_at,first_seen,price_history,building_id,pid:raw->>project_id';
 async function loadMarket() {
-  const deal = S.mode, rows = [];
+  const deal = S.mode; let rows = [];
+  const [f, st, cm] = await Promise.all([sb.from('market_favorites').select('listing_id'), sb.from('district_stats').select('*'), sb.rpc('market_compact', { p_deal: deal })]);
+  if (!cm.error && Array.isArray(cm.data)) {
+    // одна выгрузка из кэша (обновляется каждые 10 мин) вместо 30 страниц
+    rows = cm.data.map(a => ({ id: a[0], source: a[1], url: a[1] === 'immoscout' ? `https://www.immobilienscout24.at/expose/${a[2]}` : `https://www.willhaben.at/iad/object?adId=${a[2]}`,
+      title: a[3], street: a[4], house_no: a[5], zip: a[6], district: a[7], lng: a[8], lat: a[9], price: a[10], area_m2: a[11], rooms: a[12], is_private: a[13],
+      published_at: a[14], first_seen: a[15], price_history: a[16], building_id: a[17], pid: a[18] }));
+  } else await (async () => {
   const page = i => sb.from('market_listings').select(MK_COLS).is('removed_at', null).eq('deal_type', deal).order('id').range(i * 1000, i * 1000 + 999);
-  const [f, st] = await Promise.all([sb.from('market_favorites').select('listing_id'), sb.from('district_stats').select('*')]);
   for (let i = 0; i < 60; i += 4) {
     const rs = await Promise.all([0, 1, 2, 3].map(k => page(i + k)));
     const err = rs.find(r => r.error); if (err) { console.warn(err.error); break; }
     rs.forEach(r => rows.push(...r.data));
     if (rs.some(r => r.data.length < 1000)) break;
   }
+  })();
   if (deal !== S.mode) return; // режим успели переключить
   S.stats = Object.fromEntries((st.data || []).map(x => [x.district, x]));
   S.market = rows.map(x => ({ ...x, price: +x.price || null, area_m2: +x.area_m2 || null, rooms: +x.rooms || null }));
@@ -1122,6 +1160,7 @@ $('ffReset').onclick = () => { S.ff = { ...DEF_FF(), pmax: null, area: null, roo
 S.lcache = {};
 async function openListing(x) {
   S.lvX = x;
+  S.lvBack = !$('detail').hidden && S.selected ? 'detail' : !$('feedPanel').hidden ? 'feed' : null;
   $('feedPanel').hidden = true;
   $('detail').hidden = true;
   const box = $('lviewBody'), b = x.building_id && S.buildings.find(y => y.id === x.building_id);
@@ -1137,13 +1176,14 @@ async function openListing(x) {
   bindLv(x, b);
   let d = S.lcache[x.url];
   try {
-    if (!d) { const r = await sb.functions.invoke('listing', { body: { url: x.url } }); if (r.error || r.data?.error) throw new Error(r.data?.error || r.error.message); d = S.lcache[x.url] = r.data; }
+    if (!d) { const r = await sb.functions.invoke('listing', { body: { url: x.url, id: x.mid || x.id } }); if (r.error || r.data?.error) throw new Error(r.data?.error || r.error.message); d = S.lcache[x.url] = r.data; }
   } catch (e) { box.innerHTML = head + `<p class="hint">Не получилось загрузить: ${esc(e.message)}. Открой на сайте.</p>`; bindLv(x, b); return; }
   if (d.gone) { box.innerHTML = head + '<p class="why">Объявление уже снято с сайта.</p>'; bindLv(x, b); return; }
   const imgs = (d.images || []).map(u => `<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer">`).join('');
   box.innerHTML = head + `
     ${imgs ? `<div class="gal">${imgs}</div>` : ''}
     <div class="lv-title">${esc(d.title || x.title || '')}</div>
+    ${d.partial ? `<p class="why">${esc(d.partial)}</p>` : ''}
     ${d.lift === true ? '<div class="amen"><span>Лифт упомянут</span></div>' : ''}
     ${(d.facts || []).length ? `<dl class="rows lv-facts">${d.facts.map(f => `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join('')}</dl>` : ''}
     ${(d.equipment || []).length ? `<div class="amen">${d.equipment.map(e => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
@@ -1221,7 +1261,7 @@ function bindLv(x, b) {
   if ($('lvHouse')) $('lvHouse').onclick = () => { $('lview').hidden = true; select(b.id); };
   if ($('lvTrack')) $('lvTrack').onclick = () => trackHouse(x);
 }
-$('lviewClose').onclick = () => { $('lview').hidden = true; };
+$('lviewClose').onclick = () => { $('lview').hidden = true; if (S.lvBack === 'detail' && S.selected) $('detail').hidden = false; S.lvBack = null; };
 $('routeFocus').onclick = () => focusRoute(false);
 async function trackHouse(x) {
   $('lvTrack').disabled = true; $('lvTrack').textContent = 'Добавляю…';
@@ -1393,6 +1433,7 @@ async function loadScore(b) {
   const oev = oevR?.data && !oevR.data.error ? (S.oev[b.id] = oevR.data) : null, bike = bikeR?.data || null;
   const oevPct = oev ? (await sb.rpc('oev_pct', { p_score: oev.score })).data : null;
   if (error || !data) { box.innerHTML = `<span class="rmeta">не получилось: ${esc(error?.message || 'нет ответа')}</span>`; return; }
+  if (!S.noise?.[b.id]) await loadNoise(b).catch(() => {}); // шум мог не успеть или упасть — вторая попытка
   const nz = S.noise?.[b.id];
   const lden = nz ? (() => { const mx = Math.max(0, ...Object.values(nz).map(x => x?.lden?.max || 0)); return mx ? mx + 2 : 52; })() : null;
   const heat = S.heat?.[b.id] ?? null;
@@ -1555,7 +1596,7 @@ async function loadLage(b) {
   box.innerHTML = order.filter(g => groups[g]).map(g => `<div class="lgg"><div class="lgh">${g}</div>${groups[g].map(r => {
     const cls = !r.best ? '' : r.best.m <= 400 ? 'good' : r.best.m <= 900 ? '' : 'far';
     const i = S.lageRows.push(r) - 1;
-    return `<div class="lgr ${cls}${r.best ? ' click' : ''}" data-i="${i}" title="${r.best ? 'показать на карте' : ''}"><span class="lge">${r.e}</span><span class="lgt">${esc(r.label)}${r.best ? `<small>${esc(r.best.p.name || '')}</small>` : ''}</span>
+    return `<div class="lgr ${cls}${r.best ? ' click' : ''}" data-i="${i}" title="${r.best ? 'показать на карте' : ''}"><span class="lge">${r.e}</span><span class="lgt">${esc(r.label)}${r.best ? `<small>${r.near.slice(0, 3).map(x => `${esc(x.p.name || 'без названия')} · ${fmtM(x.m)}`).join('<br>')}</small>` : ''}</span>
       <span class="lgd">${r.best ? `<b>${fmtM(r.best.m)}</b><small>${walk(r.best.m)} пешком · ${r.n5} до 500 м · ${r.n10} до 1 км</small>` : '—'}</span></div>`; }).join('')}</div>`).join('')
     + '<div class="src">Расстояние по прямой, пешком ≈ 80 м/мин. Школы, сады, площадки, спорт, бассейны, больницы, врачи, зоны для собак — открытые данные Stadt Wien (data.wien.gv.at, CC BY 4.0); магазины и заправки — OpenStreetMap.</div>';
   box.querySelectorAll('.lgr.click').forEach(el => el.onclick = () => lageShow(+el.dataset.i, el));
@@ -1576,6 +1617,20 @@ function lageShow(i, el) {
   const bb = new mapboxgl.LngLatBounds([b.lng, b.lat], [b.lng, b.lat]); pts.forEach(x => bb.extend([x.p.lng, x.p.lat]));
   map.fitBounds(bb, { padding: Object.fromEntries(Object.entries(detailPad()).map(([k, v]) => [k, v + 60])), maxZoom: 16.5, duration: 700 });
   toast(`${r.label}: ближайший — ${fmtM(pts[0].m)}${pts.length > 1 ? `, всего ${pts.length} в радиусе 1 км` : ''}. Нажми ещё раз, чтобы убрать.`, 2600);
+}
+// маршрут от дома до выбранной точки: пешком, транспорт (Wiener Linien), машина
+async function lageRoute(pop, d) {
+  const b = S.lageB, box = pop.getElement().querySelector('.rtbox'); if (!b) return;
+  box.innerHTML = '<small>считаю маршрут…</small>';
+  const m = hav(b.lng, b.lat, d.lng, d.lat);
+  try {
+    const [r, c] = await Promise.all([fetchRoute(b, d), fetchCar(b, d).catch(() => null)]);
+    const t = best(r);
+    box.innerHTML = `<div class="rtl">🚶 пешком ≈ <b>${Math.max(1, Math.round(m * 1.25 / 80))}</b> мин</div>
+      ${t ? `<div class="rtl">🚋 транспорт <b>${t.duration}</b> мин <span class="rchips">${tripChips(t)}</span></div>` : ''}
+      ${c ? `<div class="rtl">🚗 машина <b>${c.min}</b> мин · ${c.km} км</div>` : ''}`;
+    if (t) drawTrip(t, b, d);
+  } catch (err) { box.innerHTML = `<small>не получилось: ${esc(err.message)}</small>`; }
 }
 // «Про район»: статистика района (криминал, гражданство)
 function loadArea(b) {
@@ -1918,6 +1973,7 @@ $('modeSeg').onclick = e => {
 };
 addEventListener('resize', () => map.setPadding(S.selected ? detailPad() : basePad()));
 map.on('moveend', () => { if ($('lSun').checked && !S.selected) pushSun(); });
+map.on('moveend', paintBuildings); map.on('styledata', () => { if (map.isStyleLoaded()) paintBuildings(); });
 
 /* ---------- слои ---------- */
 const LAYER_GROUPS = {
@@ -2030,7 +2086,7 @@ async function accessCheck() {
       : `С этой почты вошли на другом устройстве. Можно не больше ${data?.max || 2} устройств одновременно — здесь сеанс закрыт.`);
     return false;
   }
-  S.me = data; $('adminBtn').hidden = data.role !== 'admin';
+  S.me = data; $('adminBtn').hidden = true; if (data.role === 'admin' && location.hash === '#admin') setTimeout(openAdmin, 500);
   if (data.paid_until) { const days = Math.round((new Date(data.paid_until) - Date.now()) / 864e5); if (days <= 5) toast(`Доступ до ${new Date(data.paid_until).toLocaleDateString('ru')} — осталось ${Math.max(0, days)} дн.`, 5000); }
   return true;
 }
@@ -2103,7 +2159,9 @@ function showPass(email, pass, until) {
   $('agCopy').onclick = () => { navigator.clipboard?.writeText($('agResult').querySelector('textarea').value); toast('Скопировано'); };
 }
 $('adminBtn').onclick = openAdmin;
-$('adminClose').onclick = () => $('adminModal').hidden = true;
+// админка открывается по адресу …/#admin (только для role = admin)
+addEventListener('hashchange', () => { if (location.hash === '#admin' && S.me?.role === 'admin') openAdmin(); });
+$('adminClose').onclick = () => { $('adminModal').hidden = true; if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search); };
 $('agForm').onsubmit = async e => {
   e.preventDefault();
   const email = $('agEmail').value.trim().toLowerCase(), until = $('agUntil').value || null;
