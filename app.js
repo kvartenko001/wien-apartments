@@ -1416,12 +1416,14 @@ function rentBlock(x, d) {
   const head = f === 'no' ? ['нет', 'Рассчитай, во сколько выйдет аренда с покупкой мебели.']
     : f === 'part' ? ['частично', 'Рассчитай сумму на мебель, которую придётся докупить.']
     : ['не указано', 'Проверь по фото. Если пусто — рассчитай аренду с покупкой мебели.'];
-  const sl = (id, k, min, max, step, label, fmt) => `<label class="rc-sl"><span>${label} <b id="${id}V">${fmt(c[k])}</b></span><input type="range" id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${c[k]}"></label>`;
+  // серые точки на линии — крупные деления (10 % / 1000 €), между ними ползунок встаёт на половинку
+  const sl = (id, k, min, max, step, tick, label, fmt) => { let dots = ''; for (let v = min; v <= max; v += tick) dots += `<i style="left:calc(8px + (100% - 16px) * ${(v - min) / (max - min)})"></i>`;
+    return `<label class="rc-sl"><span>${label} <b id="${id}V">${fmt(c[k])}</b></span><div class="rc-tr">${dots}<input type="range" id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${c[k]}"></div></label>`; };
   return `<div class="rc-box" id="rcBox"><div class="rc-h">🛋 Мебель: <b>${head[0]}</b></div><small>${head[1]}</small>
     <div class="rc-sl"><span>Срок контракта <b id="rcMV">${c.months} мес · ${rcYears(c.months)}</b></span>
       <div class="rc-ms" id="rcMs">${RC_M.map(m => `<button data-m="${m}" class="${m === c.months ? 'on' : ''}">${m}</button>`).join('')}</div></div>
-    ${sl('rcF', 'furn', 0, 20000, 500, 'Обустройство', eur)}
-    ${sl('rcR', 'rec', 0, 100, 10, 'Вернётся при переезде', v => v + ' %')}
+    ${sl('rcF', 'furn', 0, 20000, 500, 1000, 'Обустройство', eur)}
+    ${sl('rcR', 'rec', 0, 100, 5, 10, 'Вернётся при переезде', v => v + ' %')}
     <div id="rcRes">${rentCalcHtml(x)}</div></div>`;
 }
 function bindRent(x) {
