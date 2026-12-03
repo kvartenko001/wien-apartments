@@ -1316,6 +1316,11 @@ async function openListing(x) {
     if (!d) { const r = await sb.functions.invoke('listing', { body: { url: x.url, id: x.mid || x.id } }); if (r.error || r.data?.error) throw new Error(r.data?.error || r.error.message); d = S.lcache[x.url] = r.data; }
   } catch (e) { box.innerHTML = head + `<p class="hint">Не получилось загрузить: ${esc(e.message)}. Открой на сайте.</p>`; bindLv(x, b); return; }
   if (d.gone) { box.innerHTML = head + '<p class="why">Объявление уже снято с сайта.</p>'; bindLv(x, b); return; }
+  S.lvMeta = S.lvMeta || {};
+  if (!S.lvMeta[x.mid] && (x.deal_type || S.mode) !== 'buy') { // структурные метки всех источников этого объявления (мебель и т.п.)
+    try { const r = await sb.from('market_listings').select('raw').in('id', x.ids?.length ? x.ids : [x.mid]);
+      S.lvMeta[x.mid] = { badges: (r.data || []).flatMap(q => q.raw?.badges || []), orgs: (r.data || []).map(q => q.raw?.org).filter(Boolean) }; } catch { S.lvMeta[x.mid] = {}; }
+  }
   const imgs = (d.images || []).map(u => `<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer">`).join('');
   const buy = (x.deal_type || S.mode) === 'buy', who = buy ? 'продавца' : 'арендодателя';
   const sec = (t, body, cls = '') => body ? `<section class="lv-sec ${cls}"><h4>${t}</h4>${body}</section>` : '';
@@ -1403,13 +1408,24 @@ function bindBuy(x) {
   bb.querySelectorAll('tr[data-rate]').forEach(tr => tr.onclick = () => { set('rate', +tr.dataset.rate); redo(); });
 }
 /* ---------- аренда: мебель и реальная цена в месяц ---------- */
-function furnState(x, d) { // 'yes' | 'no' | null (не написано)
-  const t = [x.title, d?.title, d?.description, ...(d?.equipment || []), ...(d?.facts || []).map(f => f.k + ' ' + f.v), ...(d?.extra || [])].join(' ').toLowerCase();
-  if (/blueground|vollm[öo]bliert|voll m[öo]bliert|komplett m[öo]bliert|fully furnished|m[öo]blierte[sr]? (wohnung|apartment|appartement)|serviced apartment/.test(t)) return 'yes';
-  if (/unm[öo]bliert|nicht m[öo]bliert|ohne m[öo]bel|unfurnished/.test(t)) return 'no';
-  if (/teilm[öo]bliert/.test(t)) return 'part';
-  if (/m[öo]bliert|m[öo]blierung|inkl\.? m[öo]bel|mit m[öo]bel|furnished|voll ausgestattet/.test(t)) return 'yes';
-  return null;
+/* Мебель: 'yes' | 'part' | 'no' | null (не ясно) + откуда знаем. Порядок доверия:
+   1) структурная метка сайта (ImmoScout badges) → 2) оператор меблированных квартир → 3) текст объявления.
+   «Нет» пишем только при явном «unmöbliert» без единого противоположного признака. Сомневаемся → «не указано». */
+const FURN_OPS = /blueground|homelike|wunderflats|housinganywhere|room4rent|numa\b|limehome|serviced apartment|servicewohnung|vienna residence|zoku|stayery|habyt/i;
+function furnState(x, d) {
+  const m = S.lvMeta?.[x.mid] || {}, badges = m.badges || [];
+  if (badges.some(b => /FURNISHED_FULL|^FURNISHED$/i.test(b))) return ['yes', 'метка ImmoScout24 «с мебелью»'];
+  if (badges.some(b => /FURNISHED_PART/i.test(b))) return ['part', 'метка ImmoScout24 «частично с мебелью»'];
+  const t = [x.title, d?.title, d?.description, d?.contact, ...(m.orgs || []), ...(d?.equipment || []), ...(d?.facts || []).map(f => f.k + ' ' + f.v), ...(d?.extra || [])].join(' ').toLowerCase();
+  const op = t.match(FURN_OPS); if (op) return ['yes', `сдаёт оператор меблированных квартир (${op[0]})`];
+  const neg = /unm[öo]bliert|nicht m[öo]bliert|ohne m[öo]bel|unfurnished/.test(t);
+  const part = /teilm[öo]bliert|teilweise m[öo]bliert/.test(t);
+  const pos = /vollm[öo]bliert|voll m[öo]bliert|komplett m[öo]bliert|fully furnished|(?<!un)(?<!teil)m[öo]bliert|inkl\.? m[öo]bel|mit m[öo]bel|(?<!un)furnished|voll ausgestattet/.test(t);
+  if (pos && neg) return [null, 'в тексте есть и «möbliert», и «unmöbliert»'];
+  if (part) return ['part', 'в тексте объявления «teilmöbliert»'];
+  if (pos) return ['yes', 'в тексте объявления «möbliert»'];
+  if (neg) return ['no', 'в тексте объявления «unmöbliert»'];
+  return [null, ''];
 }
 const RC_M = [12, 18, 24, 30, 36, 42, 48, 54, 60];
 const rcYears = m => m % 12 ? (m / 12).toFixed(1).replace('.', ',') + ' года' : m / 12 + (m === 12 ? ' год' : m <= 48 ? ' года' : ' лет');
@@ -1424,16 +1440,16 @@ function rentCalcHtml(x) {
     <small>Аренда по объявлению ${eur(price)} + мебель ${eur(per)}</small></div>`;
 }
 function rentBlock(x, d) {
-  const f = furnState(x, d), c = S.c;
+  const [f, whyF] = furnState(x, d), c = S.c, src = whyF ? `<small class="rc-src">Откуда знаем: ${esc(whyF)}.</small>` : '';
   if (!RC_M.includes(c.months)) c.months = RC_M.reduce((p, m) => Math.abs(m - c.months) < Math.abs(p - c.months) ? m : p);
-  if (f === 'yes') return `<div class="rc-box ok"><div class="rc-h">🛋 Мебель: <b>есть</b></div><small>Докупать ничего не нужно — цена в объявлении и есть реальная.</small></div>`;
+  if (f === 'yes') return `<div class="rc-box ok"><div class="rc-h">🛋 Мебель: <b>есть</b></div><small>Докупать ничего не нужно — цена в объявлении и есть реальная.</small>${src}</div>`;
   const head = f === 'no' ? ['нет', 'Рассчитай, во сколько выйдет аренда с покупкой мебели.']
     : f === 'part' ? ['частично', 'Рассчитай сумму на мебель, которую придётся докупить.']
     : ['не указано', 'Проверь по фото. Если пусто — рассчитай аренду с покупкой мебели.'];
   // серые точки на линии — крупные деления (10 % / 1000 €), между ними ползунок встаёт на половинку
   const sl = (id, k, min, max, step, tick, label, fmt) => { let dots = ''; for (let v = min; v <= max; v += tick) dots += `<i style="left:calc(8px + (100% - 16px) * ${(v - min) / (max - min)})"></i>`;
     return `<label class="rc-sl"><span>${label} <b id="${id}V">${fmt(c[k])}</b></span><div class="rc-tr">${dots}<input type="range" id="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${c[k]}"></div></label>`; };
-  return `<div class="rc-box" id="rcBox"><div class="rc-h">🛋 Мебель: <b>${head[0]}</b></div><small>${head[1]}</small>
+  return `<div class="rc-box" id="rcBox"><div class="rc-h">🛋 Мебель: <b>${head[0]}</b></div><small>${head[1]}</small>${src}
     <div class="rc-sl"><span>Срок контракта <b id="rcMV">${c.months} мес · ${rcYears(c.months)}</b></span>
       <div class="rc-ms" id="rcMs">${RC_M.map(m => `<button data-m="${m}" class="${m === c.months ? 'on' : ''}">${m}</button>`).join('')}</div></div>
     ${sl('rcF', 'furn', 0, 20000, 500, 1000, 'Обустройство', eur)}
