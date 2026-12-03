@@ -427,6 +427,34 @@ function paintNow() {
   map.setFilter('fp-3d', on ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', withParts]]]] : ['==', 1, 0]);
 }
 
+/* Новый дом без точных частей: один раз снимаем их из данных 3D-карты (все части здания: башня, каскады, цоколь) и сохраняем в базе */
+const partsTried = new Set();
+async function autoParts() {
+  const b = S.buildings.find(x => x.id === S.selected);
+  if (!b || !b.footprint || partsOf(b) || partsTried.has(b.id) || map.getZoom() < 15) return;
+  partsTried.add(b.id);
+  try {
+    const st = map.style.fragments?.[0]?.style; if (!st) return;
+    const seeds = geomParts(b.footprint).map(p => ringCentroid(p[0]));
+    const seen = new Set(), all = [];
+    for (const f of st.querySourceFeatures('composite', { sourceLayer: 'building' })) {
+      if (f.properties.extrude !== 'true' || f.properties.underground === 'true' || !/Polygon/.test(f.geometry?.type)) continue;
+      const k = JSON.stringify(f.geometry.coordinates).slice(0, 400) + f.properties.height;
+      if (!seen.has(k)) { seen.add(k); all.push(f); }
+    }
+    const roots = new Set();
+    for (const f of all) {
+      const polys = geomParts(f.geometry);
+      if (seeds.some(s => polys.some(p => pip(s, p[0]))) || polys.some(p => inGeom(ringCentroid(p[0]), b.footprint))) roots.add(f.properties.building_id || f.id);
+    }
+    const parts = all.filter(f => roots.has(f.properties.building_id || f.id))
+      .map(f => [+f.properties.height || 0, +f.properties.min_height || 0, geomParts(f.geometry).map(p => p.map(r => r.map(c => [+c[0].toFixed(7), +c[1].toFixed(7)])))]);
+    if (!parts.length) return;
+    const { data } = await sb.rpc('set_footprint_parts', { p_id: b.id, p_parts: parts });
+    if (data?.features?.length) { b.footprint_parts = data; paintKey = ''; paintNow(); }
+  } catch (e) { console.warn('autoParts', e); }
+}
+
 function pushMapData() {
   if (!map.getSource('fp')) return;
   paintBuildings();
@@ -2015,6 +2043,7 @@ $('modeSeg').onclick = e => {
 addEventListener('resize', () => map.setPadding(S.selected ? detailPad() : basePad()));
 map.on('moveend', () => { if ($('lSun').checked && !S.selected) pushSun(); });
 map.on('styledata', () => { if (map.isStyleLoaded()) paintBuildings(); });
+map.on('idle', autoParts);
 
 /* ---------- слои ---------- */
 const LAYER_GROUPS = {
@@ -2244,6 +2273,7 @@ sb.auth.onAuthStateChange((ev, session) => {
     if (!(await accessCheck())) { S.started = false; return; }
     if (!(await settingsDown())) return;
     showGate(false); load();
+    document.querySelector('#listSeg button[data-v="feed"]')?.click(); // старт всегда с ленты — и в аренде, и в покупке
     setInterval(async () => { if (!(await accessCheck())) location.reload(); }, 10 * 60e3);
     setInterval(() => settingsUp(), 20e3);
     addEventListener('pagehide', () => settingsUp());
