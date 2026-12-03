@@ -1180,26 +1180,31 @@ S.asked = {};
 const askPending = () => !S.asked[S.mode];
 function askDone() { S.asked[S.mode] = true; renderFeed(); pushMarket(); }
 /* Счётчик в окне вопроса: сразу 0 → плавно бежит, пока грузятся данные → как только известно точное число, быстро добегает до него */
-const CNT = { cur: 0, v: 0, final: null, mode: null, raf: 0, t0: 0, tp: 0 };
+const CNT = { cur: 0, tgt: 0, final: null, real: false, mode: null, raf: 0, el: 0, tp: 0 };
+/* Цель известна сразу — из прошлого входа (cnt_<режим>), поэтому счётчик идёт по одной плавной кривой «разгон → торможение»
+   и не зависит от момента, когда догрузятся данные. Пришло точное число — цель плавно подтягивается к нему. */
 function cntStart(n) {
-  const now = performance.now();
-  if (CNT.mode !== S.mode || (!n && CNT.final != null)) { Object.assign(CNT, { cur: 0, v: 0, final: null, mode: S.mode, t0: now, tp: 0 }); $('feedAskN').textContent = '0'; }
-  if (n && CNT.final !== n) { CNT.final = n; localSet('cnt_' + S.mode, String(n)); }
+  if (CNT.mode !== S.mode || (!n && CNT.real)) {
+    const cached = +localGet('cnt_' + S.mode, '0') || 0;
+    Object.assign(CNT, { cur: 0, tgt: cached || 3000, final: cached || 3000, real: false, mode: S.mode, el: 0, tp: 0 });
+    $('feedAskN').textContent = '0';
+  }
+  if (n) { CNT.final = n; CNT.real = true; localSet('cnt_' + S.mode, String(n)); }
   if (CNT.raf) return;
-  const HOLD = 1000, est = () => +localGet('cnt_' + CNT.mode, '0') || 3000;
+  const HOLD = 1.0;
   const step = t => {
     CNT.raf = 0;
     if ($('feedAsk').hidden) return;
-    const dt = Math.min(0.032, CNT.tp ? (t - CNT.tp) / 1000 : 0.016); CNT.tp = t; // подвисла страница — просто пауза, без прыжка
-    if (t - CNT.t0 >= HOLD) { // первую секунду стоит 0
-      // желаемая скорость: число известно — к нему (быстро, с плавным торможением); нет — ровный бег с запасом, чтобы не обогнать
-      const want = CNT.final != null ? (CNT.final - CNT.cur) * 2.6 : Math.min(est() / 14, Math.max(0, est() * 0.9 - CNT.cur) * 0.5);
-      CNT.v += (want - CNT.v) * Math.min(1, dt * 5); // скорость меняется плавно — никаких рывков
-      CNT.cur += CNT.v * dt;
-      if (CNT.final != null && Math.abs(CNT.final - CNT.cur) < 0.6) { CNT.cur = CNT.final; CNT.v = 0; }
-    }
-    $('feedAskN').textContent = Math.round(CNT.cur).toLocaleString('ru-RU');
-    if (CNT.cur !== CNT.final) CNT.raf = requestAnimationFrame(step);
+    const dt = Math.min(0.05, CNT.tp ? (t - CNT.tp) / 1000 : 0.016); CNT.tp = t; CNT.el += dt;
+    CNT.tgt += (CNT.final - CNT.tgt) * Math.min(1, dt * 1.6);
+    const dur = CNT.final > 8000 ? 6 : 4.5;
+    let p = Math.max(0, Math.min(1, (CNT.el - HOLD) / dur));
+    if (!CNT.real && !+localGet('cnt_' + CNT.mode, '0')) p = Math.min(p, 0.6); // самый первый вход: точного числа ещё нет — не добегаем до конца
+    const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    CNT.cur = e * CNT.tgt;
+    const done = p >= 1 && CNT.real && Math.abs(CNT.final - CNT.tgt) < 0.6;
+    $('feedAskN').textContent = Math.round(done ? CNT.final : CNT.cur).toLocaleString('ru-RU');
+    if (!done) CNT.raf = requestAnimationFrame(step);
   };
   CNT.raf = requestAnimationFrame(step);
 }
