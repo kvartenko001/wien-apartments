@@ -67,7 +67,7 @@ if (!CFG.MAPBOX_TOKEN) {
 mapboxgl.accessToken = CFG.MAPBOX_TOKEN;
 document.body.className = 'theme-' + S.theme;
 
-const map = new mapboxgl.Map({
+const map = window.__gzMap = new mapboxgl.Map({
   container: 'map',
   style: 'mapbox://styles/mapbox/standard',
   config: { basemap: { ...THEMES[S.theme], ...COMMON } },
@@ -482,8 +482,10 @@ function pushMapData() {
   map.getSource('ours').setData(fc(show.map(b => ({ type: 'Feature',
     properties: { id: b.id, pass: !!b.pass, nofp: !b.footprint, sel: S.selected === b.id, name: b.name || [b.street, b.house_no].filter(Boolean).join(' ') }, geometry: { type: 'Point', coordinates: [b.lng, b.lat] } }))));
   const POI_COLORS = { p: '#3b82f6', a: '#ec4899', both: '#22c55e' };
+  // общие точки различаем по смыслу подписи: школа, садик, спорт, кружки
+  const poiColor = p => p.owner !== 'both' && POI_COLORS[p.owner] ? POI_COLORS[p.owner] : /школ|schul/i.test(p.label) ? '#f59e0b' : /сад|kinder/i.test(p.label) ? '#a78bfa' : /круж|кур|музык/i.test(p.label) ? '#f43f5e' : /бассейн|pool/i.test(p.label) ? '#22d3ee' : '#22c55e';
   map.getSource('poi').setData(fc(S.poi.map(p => ({ type: 'Feature',
-    properties: { label: p.label, color: POI_COLORS[p.owner] || '#22c55e' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }))));
+    properties: { label: p.label, color: poiColor(p) }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }))));
   const ds = [...S.f.districts];
   map.setFilter('district-fill', ['in', ['get', 'district'], ['literal', ds]]);
   map.setFilter('district-line-sel', ['in', ['get', 'district'], ['literal', ds]]);
