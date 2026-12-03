@@ -343,15 +343,17 @@ map.on('style.load', async () => {
   map.addLayer({ id: 'fp-glow', type: 'line', source: 'fp', slot: 'top',
     paint: { 'line-color': col, 'line-blur': 4, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.55, 14, 0.5, 14.8, 0], 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 6, 14.8, 12] } });
   map.addSource('fp3d', { type: 'geojson', data: fc([]) });
-  map.addLayer({ id: 'fp-3d', type: 'fill-extrusion', source: 'fp3d', slot: 'top', minzoom: 13.8,
+  map.addLayer({ id: 'fp-3d', type: 'fill-extrusion', source: 'fp3d', slot: 'top', minzoom: 12,
     paint: { 'fill-extrusion-color': ['case', ['get', 'pass'], NEON, GREY], 'fill-extrusion-height': ['+', ['get', 'h'], 1.5],
-             'fill-extrusion-base': 0, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.8, 0, 14.6, 1],
+             'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1,
              'fill-extrusion-emissive-strength': 1, 'fill-extrusion-vertical-gradient': false } });
   // точная форма дома из 3D-карты, но своим неоновым цветом и без затемнения освещением
   map.addSource('fpx', { type: 'geojson', data: fc([]) });
-  map.addLayer({ id: 'fpx-3d', type: 'fill-extrusion', source: 'fpx', slot: 'top', minzoom: 13.8,
+  // убираем детальные 3D-модели карты (лендмарки) внутри наших контуров — иначе они торчат тёмными гранями сквозь янтарь
+  try { map.addLayer({ id: 'fpx-clip', type: 'clip', source: 'fpx', slot: 'top', layout: { 'clip-layer-types': ['model'] } }); } catch {}
+  map.addLayer({ id: 'fpx-3d', type: 'fill-extrusion', source: 'fpx', slot: 'top', minzoom: 12,
     paint: { 'fill-extrusion-color': NEON, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'mh'],
-             'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.8, 0, 14.6, 1],
+             'fill-extrusion-opacity': 1,
              'fill-extrusion-emissive-strength': 1, 'fill-extrusion-vertical-gradient': false } });
   map.addLayer({ id: 'fp-sel', type: 'line', source: 'fp', slot: 'top', filter: ['get', 'sel'], maxzoom: 14.8,
     paint: { 'line-color': '#fff', 'line-width': 2 } });
@@ -401,37 +403,28 @@ function pip(pt, ring) { let ins = false; for (let i = 0, j = ring.length - 1; i
 const inGeom = (pt, g) => geomParts(g).some(poly => pip(pt, poly[0]));
 let paintT, painted = [];
 function paintBuildings() { clearTimeout(paintT); paintT = setTimeout(paintNow, 150); }
+let paintKey = '';
+function partsOf(b) {
+  let p = b.footprint_parts; if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = null; } }
+  return p?.features?.length ? p.features : null;
+}
+/* Наши дома: заранее сохранённые точные контуры частей здания (из 3D-модели карты, раздвинуты на 1 м честным буфером),
+   рисуются одинаково на любом зуме и угле — без пересчёта по экрану, поэтому ничего не мигает и не обрезается. */
 function paintNow() {
   if (!map.getLayer('fp-3d')) return;
-  const clear = () => map.getSource('fpx')?.setData(fc([]));
-  if (map.getZoom() < 14 || !$('l3d')?.checked) { clear(); map.setFilter('fp-3d', null); return; }
-  try { // свои цвета вместо синего по умолчанию (ставим, пока карта их не приняла)
-    if (map.getConfigProperty('basemap', 'colorBuildingSelect') !== NEON) map.setConfigProperty('basemap', 'colorBuildingSelect', NEON);
-    if (map.getConfigProperty('basemap', 'colorBuildingHighlight') !== NEON) map.setConfigProperty('basemap', 'colorBuildingHighlight', NEON);
-  } catch {}
-  let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
-  // выбран дом — светится только он; ничего не выбрано — все наши дома
-  const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected));
-  const hit = new Set(), next = [], cand = [];
-  for (const f of feats) {
-    const g = f.geometry; if (!g || !/Polygon/.test(g.type)) continue;
-    const c = ringCentroid(geomParts(g)[0][0]);
-    const b = show.find(b => inGeom(c, shell(b.footprint, 2)));
-    if (b) cand.push([f, b]);
+  const on = $('l3d')?.checked !== false;
+  const show = on ? S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected)) : [];
+  const next = [], withParts = [];
+  for (const b of show) {
+    const parts = partsOf(b); if (!parts) continue;
+    withParts.push(b.id);
+    for (const f of parts) next.push({ type: 'Feature', properties: { id: b.id, h: +f.properties.h, mh: +f.properties.mh || 0 }, geometry: f.geometry });
   }
-  // низкие пристройки/цоколи у высоких домов не красим — портят силуэт
-  const maxH = {}; for (const [f, b] of cand) maxH[b.id] = Math.max(maxH[b.id] || 0, +f.properties?.height || 0);
-  for (const [f, b] of cand) {
-    const h = +f.properties?.height || 0;
-    if (maxH[b.id] > 30 && h < maxH[b.id] * 0.35) continue;
-    // дом в карте — отдельная детальная модель (Marina Tower и т.п.), а в базовых зданиях только низ: свою коробку оставляем
-    if ((+b.height_m || 0) <= maxH[b.id] * 1.3) hit.add(b.id);
-    next.push({ type: 'Feature', properties: { id: b.id, h: h + 0.6, mh: +f.properties?.min_height || 0 }, geometry: shell(f.geometry, 0.5) });
-  }
-  map.getSource('fpx')?.setData(fc(next));
-  // где дом нашёлся в модели карты — свою упрощённую коробку не рисуем
+  const key = show.map(b => b.id).join(',') + '|' + next.length;
+  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); }
+  // своя коробка — только для домов без точных частей
   const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;
-  map.setFilter('fp-3d', hit.size ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', [...hit]]]]] : (S.selected ? base : null));
+  map.setFilter('fp-3d', on ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', withParts]]]] : ['==', 1, 0]);
 }
 
 function pushMapData() {
@@ -2021,7 +2014,7 @@ $('modeSeg').onclick = e => {
 };
 addEventListener('resize', () => map.setPadding(S.selected ? detailPad() : basePad()));
 map.on('moveend', () => { if ($('lSun').checked && !S.selected) pushSun(); });
-map.on('moveend', paintBuildings); map.on('styledata', () => { if (map.isStyleLoaded()) paintBuildings(); });
+map.on('styledata', () => { if (map.isStyleLoaded()) paintBuildings(); });
 
 /* ---------- слои ---------- */
 const LAYER_GROUPS = {
