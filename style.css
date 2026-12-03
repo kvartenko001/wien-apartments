@@ -465,3 +465,8 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 
 .rtbox{margin-top:8px}.rtbox .rtl{font-size:12px;margin:3px 0}.rtbox .rchips{display:inline-flex;gap:3px;vertical-align:middle}
 .lgt small{line-height:1.45}
+
+.linkbtn{display:block;width:100%;background:none;border:0;color:var(--dim);font-size:12px;text-align:left;padding:6px 2px;cursor:pointer}.linkbtn:hover{color:var(--amber)}
+.ltable{margin:6px 0 8px;font-size:12px}.ltable summary{cursor:pointer;color:var(--dim);padding:4px 0}
+.ltable table{width:100%;border-collapse:collapse;margin-top:4px}.ltable th{text-align:left;color:var(--dim);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ltable td{padding:5px 6px;border-bottom:1px solid var(--line)}.ltable tr.lrow{cursor:pointer}.ltable tr.lrow:hover td{background:rgba(251,191,36,.08)}

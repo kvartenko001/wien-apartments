@@ -392,7 +392,10 @@ function paintNow() {
   if (!map.getLayer('fp-3d')) return;
   const clear = () => { for (const f of painted) try { map.removeFeatureState(f); } catch {} painted = []; };
   if (map.getZoom() < 14 || !$('l3d')?.checked) { clear(); map.setFilter('fp-3d', null); return; }
-  if (!S.bColor) try { map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940'); map.setConfigProperty('basemap', 'colorBuildingHighlight', AMBER); S.bColor = true; } catch {}
+  try { // свои цвета вместо синего по умолчанию (ставим, пока карта их не приняла)
+    if (map.getConfigProperty('basemap', 'colorBuildingSelect') !== '#ffc940') map.setConfigProperty('basemap', 'colorBuildingSelect', '#ffc940');
+    if (map.getConfigProperty('basemap', 'colorBuildingHighlight') !== AMBER) map.setConfigProperty('basemap', 'colorBuildingHighlight', AMBER);
+  } catch {}
   let feats; try { feats = map.queryRenderedFeatures({ target: BSET }); } catch { return; }
   const show = S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail));
   const hit = new Set(), next = [];
@@ -638,6 +641,7 @@ function renderDetail(id) {
     ${b.notes ? `<div class="note">${esc(b.notes)}</div>` : ''}
     ${b.pass ? '' : `<div class="why">Не проходит: ${b.why.join(' · ')}</div>`}
     <div class="lhead2"><b>Объявления</b><span class="rmeta">${ls.length ? ls.length + ' · листай →' : 'сейчас нет'}</span></div>
+    ${ls.length > 1 ? `<details class="ltable"><summary>Все ${ls.length} списком: цена, м², комнаты, этаж</summary><table><tr><th>Цена</th><th>м²</th><th>к.</th><th>этаж</th><th>€/м²</th><th></th></tr>${[...ls].sort((x, y) => (+x.price || +x.rent_gross || 9e9) - (+y.price || +y.rent_gross || 9e9)).map(x => { const pr = +x.price || +x.rent_gross || +x.purchase_price || 0, a = +x.area_m2 || 0; return `<tr class="lrow" data-mid="${x.mid || ''}"><td><b>${pr ? eur(pr) : '—'}</b></td><td>${a ? Math.round(a) : '—'}</td><td>${x.rooms || '—'}</td><td>${esc(x.floor ?? x.raw?.floor ?? '—')}</td><td>${pr && a ? Math.round(pr / a).toLocaleString('ru') : '—'}</td><td><small>${esc((x.srcs || []).join(', '))}</small></td></tr>`; }).join('')}</table></details>` : ''}
     <div class="lscroll">${cards || `<p class="hint">Сейчас в этом доме ничего не ${S.mode === 'buy' ? 'продаётся' : 'сдаётся'}. Сборщик проверяет Willhaben и ImmoScout каждое утро.</p>`}</div>
     ${section('score', 'Оценка локации', '<div id="scoreBox"><span class="rmeta">считаю…</span></div>', '<span id="scoreSum"></span>')}
     ${section('lage', 'Что рядом', '<div id="lageBox"><span class="rmeta">считаю…</span></div>', '<span id="lageSum"></span>')}
@@ -652,6 +656,7 @@ function renderDetail(id) {
     const sec = h.parentElement, k = sec.dataset.k, open = !sec.classList.contains('open');
     sec.classList.toggle('open', open); localSet('sec_' + k, open ? '1' : '0');
   });
+  $('detailBody').querySelector('.ltable')?.addEventListener('click', e => { const r = e.target.closest('.lrow[data-mid]'); const g = r && (S.mkGroups || []).find(q => String(q.mid) === r.dataset.mid); if (g) openListing(g); });
   $('detailBody').querySelector('.lscroll').onclick = e => { const st = e.target.closest('.star'); if (st) { e.preventDefault(); toggleFav(+st.dataset.id); return; }
     const a = e.target.closest('.mcard[data-mid]'); const g = a && (S.mkGroups || []).find(q => String(q.mid) === a.dataset.mid); if (g) { e.preventDefault(); openListing(g); } };
   loadRoutes(b);
@@ -979,7 +984,7 @@ async function loadMarket() {
     // одна выгрузка из кэша (обновляется каждые 10 мин) вместо 30 страниц
     rows = cm.data.map(a => ({ id: a[0], source: a[1], url: a[1] === 'immoscout' ? `https://www.immobilienscout24.at/expose/${a[2]}` : `https://www.willhaben.at/iad/object?adId=${a[2]}`,
       title: a[3], street: a[4], house_no: a[5], zip: a[6], district: a[7], lng: a[8], lat: a[9], price: a[10], area_m2: a[11], rooms: a[12], is_private: a[13],
-      published_at: a[14], first_seen: a[15], price_history: a[16], building_id: a[17], pid: a[18] }));
+      published_at: a[14], first_seen: a[15], price_history: a[16], building_id: a[17], pid: a[18], floor: a[19] }));
   } else await (async () => {
   const page = i => sb.from('market_listings').select(MK_COLS).is('removed_at', null).eq('deal_type', deal).order('id').range(i * 1000, i * 1000 + 999);
   for (let i = 0; i < 60; i += 4) {
@@ -1078,7 +1083,7 @@ function feedCard(x) {
   </div>`;
 }
 // фильтры ленты — свои, быстрые; требования (вкладка «Требования») только помечают «подходит»
-const DEF_FF = () => ({ pmin: null, pmax: S.mode === 'buy' ? 500000 : S.f.budget, area: S.f.area, rooms: S.f.rooms, d: new Set(S.f.districts), src: new Set(), isNew: false, drop: false, priv: false, ours: false, lift: false, proj: false, below: false });
+const DEF_FF = () => ({ pmin: null, pmax: null, area: null, rooms: 0, d: new Set(), src: new Set(), isNew: false, drop: false, priv: false, ours: false, lift: false, proj: false, below: false });
 const ffKey = () => S.mode === 'buy' ? 'ffBuy' : 'ff';
 function readFF() { try { const o = JSON.parse(localGet(ffKey(), 'null')); if (o) return { ...o, d: new Set(o.d), src: new Set(o.src) }; } catch {} return null; }
 S.ff = readFF();
@@ -1318,7 +1323,7 @@ $('feedSort').onchange = renderFeed;
 function pushMarket() {
   if (!map.getSource('mk')) return;
   const now = Date.now(), inFeed = S.listView !== 'ours';
-  vis(['mk-dot'], inFeed || $('lMarket').checked);
+  vis(['mk-dot'], inFeed); // в «Наших домах» — только наши дома, без точек ленты
   // на карте ровно то, что в ленте (с её фильтрами); в «Избранном» — только избранное
   const src = !S.ff ? (S.mkGroups || []) : S.listView === 'fav' ? (S.mkGroups || []).filter(isFav) : (S.mkGroups || []).filter(passFF);
   map.getSource('mk').setData(fc(src.filter(x => x.lat).map(x => ({ type: 'Feature',
@@ -1963,6 +1968,7 @@ $('devList').onclick = e => { if (e.target.closest('a')) return; const c = e.tar
 $('radDevF').onclick = e => { if (e.target.id === 'radDevX') { S.rad.dev = null; renderRadar(); pushRadar(); } };
 
 /* ---------- шторка, вкладки, тема, режим ---------- */
+$('oursFilt').onclick = () => document.querySelector('#tabs button[data-tab="filters"]').click();
 $('tabs').onclick = e => {
   const t = e.target.closest('button'); if (!t) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === t));
@@ -1987,6 +1993,8 @@ $('modeSeg').onclick = e => {
   document.body.classList.toggle('buy', m === 'buy');
   toast(m === 'buy' ? 'Покупка: загружаю квартиры на продажу…' : 'Аренда', 1800);
   S.market = []; S.mkGroups = []; applyFilters();
+  // при смене режима сразу открываем ленту этого режима
+  document.querySelector('#listSeg button[data-v="feed"]')?.click();
   loadMarket().then(() => m === 'buy' && toast(`Продажа: ${S.market.length} объявлений. Допущения ипотеки — во вкладке «Расчёт».`, 3500));
 };
 addEventListener('resize', () => map.setPadding(S.selected ? detailPad() : basePad()));
