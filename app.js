@@ -1175,18 +1175,27 @@ function ffCount() {
   return n;
 }
 /* первый вход в ленту режима: спрашиваем — показать всё или сначала фильтры */
-const askPending = () => !localGet('asked_' + S.mode, '');
-function askDone() { localSet('asked_' + S.mode, '1'); renderFeed(); }
+/* вопрос задаётся при каждом входе в приложение, отдельно для аренды и покупки (в памяти, не в настройках) */
+S.asked = {};
+const askPending = () => !S.asked[S.mode];
+function askDone() { S.asked[S.mode] = true; S.askN = null; renderFeed(); pushMarket(); }
+function runNum(el, to) { // цифра «набегает» с нуля
+  const t0 = performance.now(), dur = 1100;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString('ru-RU'); if (k < 1 && S.askN === to) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
 function renderFeed() {
   if (!S.ff) S.ff = DEF_FF();
-  const ask = askPending() && S.listView === 'feed';
-  $('feedAsk').hidden = !ask; $('feed').hidden = ask; $('feedHint').hidden = ask;
-  if (ask) { const n = (S.mkGroups || []).length, w = S.mode === 'buy' ? 'квартир на продажу' : 'предложений аренды';
-    $('feedAskT').textContent = S.mode === 'buy' ? 'Покупка: что показать?' : 'Аренда: что показать?';
-    $('feedAskAll').textContent = n ? `Показать все ${n} ${w} на карте` : 'Показать все предложения на карте'; }
   const all = S.mkGroups || [];
   const favs = all.filter(isFav);
   const view = all.filter(passFF);
+  const ask = askPending() && S.listView === 'feed';
+  $('feedAsk').hidden = !ask; $('feed').hidden = ask; $('feedHint').hidden = ask;
+  if (ask) { const n = (S.mkGroups || []).length, mine = ffCount();
+    $('feedAskT').textContent = S.mode === 'buy' ? 'Покупка: что показать?' : 'Аренда: что показать?';
+    $('feedAskW').textContent = S.mode === 'buy' ? 'квартир сейчас в продаже' : 'предложений аренды сейчас';
+    $('feedAskMine').hidden = !mine; if (mine) $('feedAskMine').textContent = `Продолжить с моими фильтрами · ${view.length}`;
+    if (n && S.askN !== n) { S.askN = n; runNum($('feedAskN'), n); } }
   $('feedCnt').textContent = view.length || '';
   $('favCnt').textContent = favs.length || '';
   $('feedFiltN').textContent = ffCount() || '';
@@ -1212,6 +1221,7 @@ function renderFeed() {
     : (a, b) => new Date(b.first_seen) - new Date(a.first_seen));
   const lim = S.feedLim || 60;
   $('feedHint').textContent = S.listView === 'fav' ? (arr.length ? '' : 'Пока пусто — жми ★ на объявлениях в ленте или в карточке дома.') : S.mode === 'buy' ? `${view.length} квартир на продажу. «% к району» — цена за м² против медианы района; кредит и доходность — по допущениям во вкладке «Расчёт».` : `${view.length} объявлений. Зелёная полоска — новое, «подходит» — под ваши требования.`;
+  { const noGeo = arr.filter(x => !x.lat).length; if (arr.length && noGeo) $('feedHint').textContent += ` На карте ${arr.length - noGeo} точек: у ${noGeo} объявлений продавец не указал адрес — они только в списке.`; }
   pushMarket();
   $('feed').innerHTML = arr.slice(0, lim).map(feedCard).join('') + (arr.length > lim ? `<button class="more" id="feedMore">ещё ${Math.min(60, arr.length - lim)} из ${arr.length - lim}</button>` : '');
   const more = $('feedMore'); if (more) more.onclick = () => { S.feedLim = lim + 60; renderFeed(); };
@@ -1233,8 +1243,9 @@ function renderFFPanel() {
 const FF_CB = [['ffNew', 'isNew'], ['ffDrop', 'drop'], ['ffPrivate', 'priv'], ['ffOurs', 'ours'], ['ffLift', 'lift'], ['ffProj', 'proj'], ['ffBelow', 'below']];
 function ffChanged() { saveFF(); S.feedLim = 60; renderFeed(); pushMarket(); }
 $('feedFiltBtn').onclick = () => { if (!S.ff) S.ff = DEF_FF(); renderFFPanel(); $('feedPanel').hidden = !$('feedPanel').hidden; $('lview').hidden = true; };
-$('ffApply').onclick = () => { $('feedPanel').hidden = true; saveFF(); if (askPending()) askDone(); else toast('Фильтры сохранены', 1500); };
-$('feedAskAll').onclick = () => askDone();
+$('ffApply').onclick = () => { $('feedPanel').hidden = true; saveFF(); if (askPending()) askDone(); toast('Фильтры сохранены', 1500); };
+$('feedAskAll').onclick = () => { S.ff = DEF_FF(); if (!$('feedPanel').hidden) renderFFPanel(); askDone(); toast('Показаны все предложения, без фильтров. Сохранённые фильтры не стёрты — вернутся при следующем входе.', 3500); };
+$('feedAskMine').onclick = () => askDone();
 $('feedAskFilt').onclick = () => { if (!S.ff) S.ff = DEF_FF(); renderFFPanel(); $('feedPanel').hidden = false; };
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-tm]'); if (!t) return;
@@ -1408,9 +1419,14 @@ function pushMarket() {
   vis(['mk-dot'], inFeed); // в «Наших домах» — только наши дома, без точек ленты
   // на карте ровно то, что в ленте (с её фильтрами); в «Избранном» — только избранное
   const src = (askPending() && S.listView === 'feed') ? [] : !S.ff ? (S.mkGroups || []) : S.listView === 'fav' ? (S.mkGroups || []).filter(isFav) : (S.mkGroups || []).filter(passFF);
-  map.getSource('mk').setData(fc(src.filter(x => x.lat).map(x => ({ type: 'Feature',
-    properties: { id: x.mid, fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
-    geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }))));
+  // несколько объявлений по одному адресу раскладываем спиралью вокруг точки — чтобы на карте было столько же точек, сколько в ленте
+  const seenAt = {};
+  map.getSource('mk').setData(fc(src.filter(x => x.lat).map(x => {
+    const key = (+x.lat).toFixed(5) + ',' + (+x.lng).toFixed(5), i = seenAt[key] = (seenAt[key] ?? -1) + 1;
+    const r = 9 * Math.sqrt(i), a = i * 2.4;
+    return { type: 'Feature',
+      properties: { id: x.mid, fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
+      geometry: { type: 'Point', coordinates: [+x.lng + r * Math.cos(a) / MX, +x.lat + r * Math.sin(a) / MY] } }; })));
 }
 function mkPopup(id, ll) {
   const x = (S.mkGroups || []).find(g => g.ids.includes(id)); if (!x) return;

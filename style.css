@@ -482,3 +482,7 @@ select.mini{background:transparent;color:inherit;border:1px solid var(--line);bo
 
 body.buy .only-rent{display:none}
 body:not(.buy) .only-buy{display:none}
+
+.asknum{font-size:13px;opacity:.85;margin:-2px 2px 4px}
+.asknum b{font-size:26px;font-weight:800;color:#ffb300;font-variant-numeric:tabular-nums;margin-right:6px}
+.ffapply{position:sticky;bottom:0;display:block;width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#ffb300;color:#111;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 -8px 16px rgba(0,0,0,.35)}

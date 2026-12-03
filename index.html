@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
-<link href="style.css?v=1796319328" rel="stylesheet">
+<link href="style.css?v=1796319531" rel="stylesheet">
 </head>
 <body class="theme-a">
 
@@ -55,8 +55,9 @@
       <div class="feedask" id="feedAsk" hidden>
         <b id="feedAskT">Что показать?</b>
         <button class="primary" id="feedAskAll">Показать все предложения на карте</button>
-        <button id="feedAskFilt">⚙ Сначала отобрать по фильтрам</button>
-        <small>Фильтры можно поменять в любой момент кнопкой «Фильтры ленты».</small>
+        <div class="asknum"><b id="feedAskN">0</b> <span id="feedAskW">предложений сейчас</span></div>
+        <button id="feedAskFilt">Сначала отобрать по фильтрам</button>
+        <button id="feedAskMine" hidden>Продолжить с моими фильтрами</button>
       </div>
       <div class="hint" id="feedHint"></div>
       <div id="feed"></div>
@@ -332,6 +333,6 @@
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=1794563009"></script>
-<script src="app.js?v=1796319328"></script>
+<script src="app.js?v=1796319531"></script>
 </body>
 </html>
