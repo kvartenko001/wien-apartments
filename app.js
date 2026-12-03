@@ -1295,7 +1295,7 @@ $('ffReset').onclick = () => { S.ff = { ...DEF_FF(), pmax: null, area: null, roo
 /* ---------- просмотр объявления внутри приложения ---------- */
 S.lcache = {};
 async function openListing(x) {
-  S.lvX = x;
+  S.lvX = x; $('lview').classList.toggle('wide', !!localGet('lvWide', '') && DESKTOP());
   S.lvBack = !$('detail').hidden && S.selected ? 'detail' : !$('feedPanel').hidden ? 'feed' : null;
   $('feedPanel').hidden = true;
   $('detail').hidden = true;
@@ -1306,6 +1306,7 @@ async function openListing(x) {
     <div class="lv-btns">
       ${x.srcs.map((sname, i) => `<a class="lvb" href="${esc(x.urls[i] || x.url)}" target="_blank" rel="noopener">${sname} ↗</a>`).join('')}
       ${x.lat ? '<button class="lvb" id="lvMap">На карте</button>' : ''}
+      <button class="lvb" id="lvWide">${$('lview').classList.contains('wide') ? '⤡ Узкая карточка' : '⤢ На весь экран'}</button>
       ${b ? '<button class="lvb primary" id="lvHouse">Открыть дом</button>' : (x.lat ? '<button class="lvb primary" id="lvTrack">＋ Отслеживать этот дом</button>' : '')}
     </div>`;
   box.innerHTML = head + '<p class="hint">Загружаю объявление…</p>';
@@ -1316,17 +1317,29 @@ async function openListing(x) {
   } catch (e) { box.innerHTML = head + `<p class="hint">Не получилось загрузить: ${esc(e.message)}. Открой на сайте.</p>`; bindLv(x, b); return; }
   if (d.gone) { box.innerHTML = head + '<p class="why">Объявление уже снято с сайта.</p>'; bindLv(x, b); return; }
   const imgs = (d.images || []).map(u => `<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer">`).join('');
+  const buy = (x.deal_type || S.mode) === 'buy', who = buy ? 'продавца' : 'арендодателя';
+  const sec = (t, body, cls = '') => body ? `<section class="lv-sec ${cls}"><h4>${t}</h4>${body}</section>` : '';
+  // доп. тексты объявления: «ключ: значение» → таблица; про район → «Что рядом»; остальное → «Дополнительно»
+  const extras = (d.extra || []).map(t => {
+    const lines = t.split(/\n+/).map(l => l.trim()).filter(Boolean), kv = lines.map(l => l.match(/^([^:]{2,40}):\s*(.{1,80})$/));
+    if (lines.length >= 2 && kv.filter(Boolean).length >= lines.length * 0.7)
+      return sec('Технические данные', `<dl class="rows lv-facts">${lines.map((l, i) => kv[i] ? `<dt>${esc(kv[i][1])}</dt><dd>${esc(kv[i][2])}</dd>` : `<dt>${esc(l)}</dt><dd></dd>`).join('')}</dl>`);
+    const txt = `<div class="lv-txt">${esc(t).replace(/\n/g, '<br>')}</div>`;
+    return /u-bahn|u\d\b|s-bahn|stra[ßs]enbahn|n[äa]he|lage\b|infrastruktur|gehminuten|einkauf|supermarkt|park\b|umgebung/i.test(t)
+      ? sec('Расположение и что рядом — со слов ' + who, txt) : sec('Дополнительно от ' + who, txt);
+  }).join('');
   box.innerHTML = head + `
     ${imgs ? `<div class="gal">${imgs}</div>` : ''}
     <div class="lv-title">${esc(d.title || x.title || '')}</div>
     ${d.partial ? `<p class="why">${esc(d.partial)}</p>` : ''}
-    ${d.lift === true ? '<div class="amen"><span>Лифт упомянут</span></div>' : ''}
-    ${(d.facts || []).length ? `<dl class="rows lv-facts">${d.facts.map(f => `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join('')}</dl>` : ''}
-    ${(d.equipment || []).length ? `<div class="amen">${d.equipment.map(e => `<span>${esc(e)}</span>`).join('')}</div>` : ''}
-    ${(x.deal_type || S.mode) === 'buy' ? buyBlock(x) : rentBlock(x, d)}
-    ${d.description ? `<div class="lv-desc">${esc(d.description).replace(/\n/g, '<br>')}</div>` : ''}
-    ${(d.extra || []).map(t => `<div class="lv-desc sub">${esc(t).replace(/\n/g, '<br>')}</div>`).join('')}
-    ${d.contact ? `<div class="src">Контакт: ${esc(d.contact)}</div>` : ''}`;
+    <div class="lv-grid">
+    ${sec('Параметры квартиры', (d.facts || []).length ? `<dl class="rows lv-facts">${d.facts.map(f => `<dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd>`).join('')}</dl>` : '')}
+    ${sec('Оснащение', (d.equipment || []).length || d.lift === true ? `<div class="amen">${d.lift === true ? '<span>Лифт упомянут</span>' : ''}${(d.equipment || []).map(e => `<span>${esc(e)}</span>`).join('')}</div>` : '')}
+    ${buy ? sec('Покупка: расчёт', buyBlock(x), 'wide2') : sec('Мебель и реальная цена', rentBlock(x, d))}
+    ${sec('Описание от ' + who, d.description ? `<div class="lv-txt">${esc(d.description).replace(/\n/g, '<br>')}</div>` : '', 'wide2')}
+    ${extras}
+    ${sec('Контакт', d.contact ? `<div class="lv-txt">${esc(d.contact)}</div>` : '')}
+    </div>`;
   bindLv(x, b);
 }
 const BANKS = [
@@ -1435,6 +1448,7 @@ function bindRent(x) {
 }
 function bindLv(x, b) {
   bindBuy(x); bindRent(x);
+  if ($('lvWide')) $('lvWide').onclick = () => { const w = $('lview').classList.toggle('wide'); localSet('lvWide', w ? '1' : ''); $('lvWide').textContent = w ? '⤡ Узкая карточка' : '⤢ На весь экран'; };
   const st = $('lviewBody').querySelector('.star'); if (st) st.onclick = () => toggleFav(x.mid);
   if ($('lvMap')) $('lvMap').onclick = () => { if (!$('lMarket').checked) { $('lMarket').checked = true; syncLayerToggles(); }
     map.flyTo({ center: [x.lng, x.lat], zoom: 16.5, pitch: 50, padding: detailPad(), duration: 1500 }); };

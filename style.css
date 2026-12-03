@@ -512,3 +512,18 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
 .rc-tr input[type=range]::-moz-range-track{background:transparent;height:20px}
 .rc-tr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:#ffb300;border:2px solid #111;cursor:pointer}
 .rc-tr input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#ffb300;border:2px solid #111;cursor:pointer}
+
+.lv-grid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.lv-sec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.lv-sec h4{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:600}
+.lv-sec .rc-box{margin:0;border:0;padding:0;background:transparent}
+.lv-sec .lv-facts{margin-top:0}
+.lv-txt{font-size:13px;line-height:1.55;color:var(--dim)}
+.lview:not(.wide) .lv-txt{max-height:260px;overflow-y:auto}
+.lview.wide{position:fixed;inset:12px;width:auto;max-width:none;height:auto;max-height:none;z-index:60;overflow-y:auto;padding:22px 28px}
+.lview.wide #lviewBody{max-width:1400px;margin:0 auto}
+.lview.wide .gal img{height:340px;max-width:520px}
+.lview.wide .lv-title{font-size:20px}
+.lview.wide .lv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.lview.wide .lv-sec.wide2{grid-column:span 2}
+@media(max-width:1100px){.lview.wide .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
