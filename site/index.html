@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grätzl — квартиры Вены на 3D-карте</title>
+<meta name="description" content="Grätzl собирает объявления об аренде и продаже квартир в Вене в одну ленту и на 3D-карту: дома, слои города, оценка локации, реальная цена аренды, ипотека.">
+<meta property="og:title" content="Grätzl — квартиры Вены на 3D-карте">
+<meta property="og:description" content="Все объявления Вены, 3D-дома, 40+ слоёв города, оценка локации и честная цена аренды.">
+<meta property="og:image" content="../assets/tg/welcome.jpg">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.css" rel="stylesheet">
+<style>
+:root{--bg:#08090c;--panel:#12141a;--panel2:#181b23;--line:#262a35;--ink:#f3f1ec;--mute:#9aa0ad;--amber:#ffb300;--amber2:#ff9500;--r:22px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;font-weight:700;line-height:1.12;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(34px,6.2vw,76px)}h2{font-size:clamp(26px,3.8vw,46px)}h3{font-size:19px;font-weight:500}
+p{margin:0}a{color:inherit}.am{color:var(--amber)}.mute{color:var(--mute)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+section{padding:clamp(64px,9vw,120px) 0;position:relative}
+.eyebrow{font:600 12px/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#cfd2da;max-width:62ch;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;font:600 15px/1 Inter;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:#3a4050}.btn.pri{background:var(--amber);color:#111;border-color:var(--amber)}.btn.pri:hover{background:#ffc233}
+.btn:focus-visible,summary:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;gap:22px;padding:14px clamp(16px,3vw,34px);background:linear-gradient(#08090ccc,#08090c00)}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px/1 Unbounded;text-decoration:none}.brand img{width:34px;height:34px}.brand i{font-style:normal;color:var(--amber)}
+.nav nav{margin-left:auto;display:flex;gap:22px}.nav nav a{font:500 14px/1 Inter;text-decoration:none;color:#cfd2da}.nav nav a:hover{color:var(--amber)}
+.nav .btn{padding:11px 18px;font-size:14px}
+@media(max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{min-height:100svh;padding:0;display:flex;align-items:flex-end;overflow:hidden}
+#map,.hero .fallback{position:absolute;inset:0}.hero .fallback{background:#0a0b0f url(../assets/tg/g_3d.jpg) center/cover;opacity:0;transition:opacity .6s}.hero.nomap .fallback{opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08090cf2 0,#08090cb3 34%,#08090c00 62%),linear-gradient(0deg,#08090c 0,#08090c00 30%);pointer-events:none}
+.hero .wrap{position:relative;z-index:3;padding:120px 0 64px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:end}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.chip{font:500 13px/1 Inter;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#12141acc;color:#cfd2da;cursor:pointer;backdrop-filter:blur(6px)}
+.chip.on{background:var(--amber);border-color:var(--amber);color:#111;font-weight:600}
+.stage{position:relative;min-height:430px;justify-self:end;width:min(390px,100%)}
+.mock{position:absolute;inset:auto 0 0 0;background:#12141af2;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 30px 80px #000a;opacity:0;transform:translateY(26px) scale(.97);transition:opacity .55s,transform .55s;pointer-events:none;backdrop-filter:blur(10px)}
+.mock.on{opacity:1;transform:none}
+.mock h4{margin:0;font:700 19px/1.2 Inter}.mock small{color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.kv div{background:var(--panel2);border-radius:12px;padding:10px 12px;font:600 17px/1.1 ui-monospace,Menlo,monospace}.kv span{display:block;font:500 10px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags b{font:500 12px/1 Inter;padding:7px 10px;border-radius:999px;background:#3a2c08;color:#ffcf66}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.row b{font-weight:600}
+.big{font:700 30px/1 Unbounded;color:var(--amber)}
+.ring{width:66px;height:66px;border-radius:50%;border:3px solid #6fd36f;display:grid;place-items:center;font:700 22px/1 Inter;color:#6fd36f;flex:none}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-bottom:36px}.stage{justify-self:stretch;width:100%;min-height:330px}.hero::after{background:linear-gradient(0deg,#08090c 0,#08090cd9 46%,#08090c33 100%)}}
+
+.hud{position:absolute;right:clamp(16px,3vw,34px);top:84px;z-index:4;display:flex;gap:6px;padding:6px;border-radius:14px;background:#12141acc;border:1px solid var(--line);backdrop-filter:blur(8px)}.hud b{font:600 13px/1 Inter;padding:9px 13px;border-radius:9px;color:#9aa0ad;transition:background .3s,color .3s}.hud b.on{background:var(--amber);color:#111}
+.lbar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:-12px 0 26px}.lbar i{display:block;height:100%;width:0;background:var(--amber)}.lbar.run i{width:100%;transition:width 4.6s linear}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}.stat b{display:block;font:700 clamp(28px,3.4vw,44px)/1 Unbounded;color:var(--amber)}.stat span{color:var(--mute);font-size:14px;display:block;margin-top:10px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* feature rows */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);align-items:center;margin-top:clamp(50px,7vw,96px)}
+.feat:nth-of-type(even) .pic{order:2}
+.pic{position:relative}.pic img{width:100%;display:block;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 30px 70px #0009}
+.pic.duo img+img{position:absolute;width:52%;right:-4%;bottom:-8%;box-shadow:0 24px 60px #000c}
+.feat ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}.feat li{padding-left:22px;position:relative;color:#cfd2da}.feat li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.feat li b{color:var(--ink)}
+@media(max-width:860px){.feat{grid-template-columns:1fr}.feat:nth-of-type(even) .pic{order:0}.pic.duo img+img{position:static;width:100%;margin-top:14px}}
+
+/* layers */
+.layers{background:linear-gradient(#0c0d12,#08090c)}
+.ltabs{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 26px}
+.lview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lview img{width:100%;border-radius:var(--r);border:1px solid var(--line);aspect-ratio:1;object-fit:cover;background:var(--panel)}
+.lview h3{font-size:clamp(22px,2.4vw,30px);font-weight:700}.lview p{color:#cfd2da;margin-top:14px}.lview .src{font-size:13px;color:var(--mute);margin-top:18px}
+.thumbs{display:flex;gap:10px;margin-top:22px}.thumbs button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;width:76px;height:76px;cursor:pointer;background:none}.thumbs button.on{border-color:var(--amber)}.thumbs img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+@media(max-width:860px){.lview{grid-template-columns:1fr}}
+
+/* calc */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,56px);align-items:start;margin-top:40px}
+.cbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,3vw,32px)}
+.fld{margin-bottom:22px}.fld label{display:flex;justify-content:space-between;font-size:14px;color:#cfd2da;margin-bottom:10px}.fld output{font:600 15px/1 ui-monospace,Menlo,monospace;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--amber);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1;min-width:46px;padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#cfd2da;font:600 14px/1 Inter;cursor:pointer}.seg button.on{background:var(--amber);border-color:var(--amber);color:#111}
+.res .row:first-child{border-top:0}.res .tot{margin-top:14px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:12px}
+@media(max-width:860px){.calc{grid-template-columns:1fr}}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column}
+.plan.hot{border-color:var(--amber);background:linear-gradient(#1b1608,#12141a 60%)}
+.plan .de{font:500 13px/1 Inter;color:var(--mute);margin-top:8px}.plan .price{font:700 34px/1 Unbounded;margin:22px 0 4px}.plan .per{color:var(--mute);font-size:14px;min-height:22px}
+.plan ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;flex:1}.plan li{padding-left:24px;position:relative;font-size:15px;color:#cfd2da}.plan li::before{content:"✓";position:absolute;left:0;color:var(--amber);font-weight:700}
+.plan .btn{justify-content:center}
+.note{margin-top:22px;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+
+/* faq */
+.faq{max-width:860px}.faq details{border-top:1px solid var(--line)}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font:600 18px/1.35 Inter;position:relative}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:18px;font:400 28px/1 Inter;color:var(--amber);transition:transform .2s}.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:#cfd2da;padding:0 0 22px;max-width:70ch}.faq p+p{margin-top:-8px}
+
+.final{text-align:center}.final .cta{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:32px}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);font-size:13px}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.mock{transition:none}}
+.mapboxgl-ctrl-logo,.mapboxgl-ctrl-attrib{opacity:.55}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top"><img src="logo.svg" alt=""> Gr<i>ä</i>tzl</a>
+  <nav><a href="#how">Как работает</a><a href="#layers">Слои</a><a href="#calc">Расчёт</a><a href="#pricing">Тарифы</a><a href="#faq">Вопросы</a></nav>
+  <a class="btn pri" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Открыть в Telegram</a>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="fallback"></div><div id="map" aria-hidden="true"></div>
+  <div class="hud" id="hud" aria-hidden="true"><b data-h="2d" class="on">2D</b><b data-h="3d">3D</b><b data-h="fly">⟳ Облёт</b></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Вена · аренда и покупка</div>
+      <h1>Квартиры Вены<br>на <span class="am">3D-карте</span></h1>
+      <p class="lead">Grätzl собирает объявления города в одну ленту, показывает дома в 3D и честно считает, во что квартира обойдётся на самом деле — с мебелью, дорогой и районом.</p>
+      <div class="cta"><a class="btn pri" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Попробовать 7 дней бесплатно</a><a class="btn" href="#how">Посмотреть, что внутри</a></div>
+      <div class="steps" role="tablist" aria-label="Демонстрация">
+        <button class="chip on" data-s="0">1 · Подлёт к дому</button><button class="chip" data-s="1">2 · Карточка дома</button><button class="chip" data-s="2">3 · Объявление</button><button class="chip" data-s="3">4 · Реальная цена</button>
+      </div>
+    </div>
+    <div class="stage" aria-live="polite">
+      <div class="mock" data-m="1">
+        <h4>Danube Flats</h4><small>Wagramer Straße 2 · 22-й район</small>
+        <div class="kv"><div>2025<span>год</span></div><div>180 м<span>высота</span></div><div>A<span>энергия</span></div></div>
+        <div class="tags"><b>Лифт</b><b>Подземный паркинг</b><b>Зал</b><b>Бассейн</b><b>Консьерж</b><b>Терраса на крыше</b></div>
+        <div class="row" style="margin-top:14px;align-items:center"><span style="display:flex;gap:14px;align-items:center"><span class="ring">81</span><span><b>Оценка локации</b><br><small>отлично · из 100</small></span></span></div>
+      </div>
+      <div class="mock" data-m="2">
+        <small>Объявление · пример</small><h4 style="margin-top:6px">2 комнаты · 54 м² · 18-й этаж</h4>
+        <div class="row" style="margin-top:14px"><span>Аренда в месяц</span><b>1 447 €</b></div>
+        <div class="row"><span>Цена за м²</span><b>26,8 €</b></div>
+        <div class="row"><span>Залог</span><b>3 месяца</b></div>
+        <div class="row"><span>Мебель</span><b style="color:#ff8a70">нет</b></div>
+        <div class="tags" style="margin-top:12px"><b>Балкон</b><b>Кухня</b><b>Лифт</b></div>
+      </div>
+      <div class="mock" data-m="3">
+        <small>Мебель и реальная цена</small>
+        <div class="row" style="margin-top:12px"><span>Контракт</span><b>36 месяцев</b></div>
+        <div class="row"><span>Обустройство</span><b>10 000 €</b></div>
+        <div class="row"><span>Вернётся при переезде</span><b>50 %</b></div>
+        <div class="row"><span>Доплата в месяц</span><b>+139 €</b></div>
+        <div class="row" style="align-items:end"><span>Реальная цена аренды</span><span class="big">1 586 €</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap rv">
+    <div class="eyebrow">Что такое Grätzl</div>
+    <h2>Один сервис вместо десяти вкладок</h2>
+    <p class="lead">Grätzl — по-венски «свой квартал». Сервис отвечает на вопрос, который не решает ни один портал объявлений: стоит ли жить именно в этом доме и именно в этом месте.</p>
+    <div class="stats">
+      <div class="stat"><b>2</b><span>крупнейших портала объявлений Вены в одной ленте</span></div>
+      <div class="stat"><b>40+</b><span>слоёв карты: транспорт, шум, жара, школы, врачи</span></div>
+      <div class="stat"><b>600+</b><span>проектов новостроек с типом и сроком сдачи</span></div>
+      <div class="stat"><b>23</b><span>района со статистикой и оценкой локации</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="rv"><div class="eyebrow">Как это работает</div><h2>От ленты до дома, <span class="am">в котором хочется жить</span></h2></div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_feedmap.jpg" alt="Объявления из ленты на карте Вены"></div>
+      <div><div class="eyebrow">Аренда и покупка</div><h3 style="font-size:28px;font-weight:700">Вся Вена в одной ленте</h3>
+      <ul><li><b>Два режима</b> — аренда и покупка, у каждого своя лента и свои фильтры.</li><li><b>Фильтры по делу:</b> цена, площадь, комнаты, районы, только от частника, цена снижалась, новые за два дня.</li><li><b>Лента = карта.</b> На карте ровно те квартиры, что прошли фильтр; несколько квартир по одному адресу видны каждая.</li><li><b>Избранное</b> и сортировка по цене, новизне и выгоде относительно района.</li></ul></div>
+    </div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_myhouses.jpg" alt="Список отслеживаемых домов и Marina Tower в 3D"></div>
+      <div><div class="eyebrow">Мои дома</div><h3 style="font-size:28px;font-weight:700">Следи за домом, а не за объявлением</h3>
+      <ul><li>Понравился дом — <b>добавь его одним нажатием</b> из объявления, по названию ЖК или кликом на карте.</li><li>Дом <b>подсвечивается янтарным в 3D</b> по настоящей форме: башни, ступени, корпуса.</li><li>Все квартиры, которые в нём сдаются и продаются, <b>собираются сами</b> — с ценой, площадью и этажом.</li><li>Дома для аренды и для покупки — <b>отдельные списки</b>.</li></ul></div>
+    </div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_house.jpg" alt="Карточка дома TrIIIple"></div>
+      <div><div class="eyebrow">Карточка дома</div><h3 style="font-size:28px;font-weight:700">Всё о доме в одном месте</h3>
+      <ul><li><b>Год постройки, высота, энергокласс</b> и фотографии.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса, консьерж.</li><li><b>Что рядом</b> — минуты пешком до магазина, аптеки, школы, врача, парка.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
+    </div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_score.jpg" alt="Оценка локации дома: 81 из 100"></div>
+      <div><div class="eyebrow">Оценка локации</div><h3 style="font-size:28px;font-weight:700">Место — в одной цифре от 0 до 100</h3>
+      <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li></ul></div>
+    </div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_commute.jpg" alt="Маршрут от дома до работы: 27 минут на U2 и U3"></div>
+      <div><div class="eyebrow">Дорога</div><h3 style="font-size:28px;font-weight:700">Сколько ехать до твоей жизни</h3>
+      <ul><li>Отметь <b>свои точки</b>: работа, школа, детский сад, спортзал.</li><li>Для каждого дома Grätzl считает дорогу <b>по расписанию Wiener Linien</b>: линии, пересадки, сколько идти пешком.</li><li>Рядом — время <b>на машине с пробками</b>, для сравнения.</li></ul></div>
+    </div>
+
+    <div class="feat rv">
+      <div class="pic"><img loading="lazy" src="../assets/tg/g_mortgage.jpg" alt="Расчёт ипотеки"></div>
+      <div><div class="eyebrow">Покупка</div><h3 style="font-size:28px;font-weight:700">Ипотека и новостройки</h3>
+      <ul><li>Задай <b>взнос, ставку и срок</b> один раз — платёж в месяц появится у каждой квартиры.</li><li><b>Расходы при покупке</b> считаются сами: налог, Grundbuch, маклер, договор — обычно 9–12 % сверху.</li><li><b>Новостройки Вены</b> на карте: тип проекта, срок сдачи, застройщик, что ещё в продаже.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="layers" id="layers">
+  <div class="wrap">
+    <div class="rv"><div class="eyebrow">Слои карты</div><h2>Город, каким его <span class="am">не показывают в объявлениях</span></h2>
+    <p class="lead">Каждый слой включается галочкой, их можно сочетать: квартиры из ленты, шум и метро на одной карте.</p></div>
+    <div class="ltabs" id="ltabs"></div><div class="lbar" id="lbar"><i></i></div>
+    <div class="lview rv"><img id="limg" alt=""><div><h3 id="lh"></h3><p id="lp"></p><p class="src" id="ls"></p><div class="thumbs" id="lth"></div></div></div>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <div class="rv"><div class="eyebrow">Попробуй сам</div><h2>Сколько аренда стоит <span class="am">на самом деле</span></h2>
+    <p class="lead">Квартира без мебели дешевле только в объявлении. Grätzl считает это для каждой квартиры — а здесь можно подвигать цифры самому.</p></div>
+    <div class="calc rv">
+      <div class="cbox">
+        <div class="fld"><label for="cRent">Аренда в объявлении <output id="oRent"></output></label><input id="cRent" type="range" min="600" max="3500" step="10" value="1447"></div>
+        <div class="fld"><label>Срок контракта <output id="oMon"></output></label><div class="seg" id="cMon"></div></div>
+        <div class="fld"><label for="cSum">На мебель и обустройство <output id="oSum"></output></label><input id="cSum" type="range" min="0" max="30000" step="500" value="10000"></div>
+        <div class="fld" style="margin-bottom:0"><label for="cRec">Вернётся при переезде, если продать <output id="oRec"></output></label><input id="cRec" type="range" min="0" max="100" step="5" value="50"></div>
+      </div>
+      <div class="cbox res">
+        <div class="row"><span>Вложишь в мебель</span><b id="rIn"></b></div>
+        <div class="row"><span>Вернёшь при переезде</span><b id="rBack"></b></div>
+        <div class="row"><span>Потеряешь за срок контракта</span><b id="rLoss"></b></div>
+        <div class="row"><span>Доплата в месяц</span><b id="rAdd"></b></div>
+        <div class="tot"><span>Реальная цена аренды<br><small class="mute">цена из объявления плюс мебель</small></span><span class="big" id="rTot"></span></div>
+        <p class="note">В приложении Grätzl сам определяет, есть ли в квартире мебель, и подставляет расчёт в карточку объявления.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:linear-gradient(#08090c,#0c0d12)">
+  <div class="wrap">
+    <div class="rv"><div class="eyebrow">Тарифы</div><h2>Начни бесплатно, <span class="am">останься, если понравится</span></h2></div>
+    <div class="plans rv">
+      <div class="plan"><h3>Schnuppern</h3><div class="de">пробный доступ</div><div class="price">0 €</div><div class="per">7 дней</div>
+        <ul><li>Все функции сервиса</li><li>Аренда и покупка</li><li>3D-карта и все слои</li><li>Без привязки карты</li></ul><a class="btn" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Попробовать</a></div>
+      <div class="plan hot"><h3>Daheim</h3><div class="de">для тех, кто ищет себе</div><div class="price">9,99 €</div><div class="per">в месяц</div>
+        <ul><li>Лента аренды и фильтры</li><li>Свои дома и подсветка в 3D</li><li>Все слои карты и оценка локации</li><li>Дорога до своих точек</li><li>Реальная цена аренды с мебелью</li></ul><a class="btn pri" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Выбрать Daheim</a></div>
+      <div class="plan"><h3>Makler</h3><div class="de">для маклеров и инвесторов</div><div class="price">50 €</div><div class="per">в месяц · или 299 € в год</div>
+        <ul><li>Всё из Daheim</li><li>Покупка и расчёт ипотеки</li><li>Новостройки и застройщики</li><li>Больше отслеживаемых домов</li><li>Уведомления и работа с клиентами</li></ul><a class="btn" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Выбрать Makler</a></div>
+    </div>
+    <p class="note">Доступ сейчас выдаётся через Telegram-бот. Оплата прямо в боте появится позже; после оплаты бот пришлёт логин и пароль.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="rv"><div class="eyebrow">Вопросы</div><h2>Коротко о главном</h2></div>
+    <div class="faq rv" style="margin-top:36px">
+      <details open><summary>Что такое Grätzl?</summary><p>Сервис для поиска квартиры в Вене. Он собирает объявления в одну ленту, показывает их на 3D-карте и добавляет то, чего в объявлениях нет: данные о доме, о районе, дорогу до ваших мест и честный расчёт цены.</p></details>
+      <details><summary>Откуда берутся объявления?</summary><p>Из двух крупнейших порталов недвижимости Австрии — willhaben и ImmoScout24. Новостройки — из каталога проектов wiew.at. Лента обновляется по расписанию, новые объявления помечаются.</p><p>Grätzl не публикует объявления сам: из карточки всегда можно перейти к оригиналу на сайте-источнике.</p></details>
+      <details><summary>Чем режим аренды отличается от режима покупки?</summary><p>Это два независимых режима. У каждого своя лента, свои фильтры и свой список домов. В аренде в карточке объявления считается реальная цена с учётом мебели, в покупке — ипотечный платёж и расходы при сделке, плюс раздел новостроек.</p></details>
+      <details><summary>Что значит «следить за домом»?</summary><p>Вы добавляете дом в свой список. Он подсвечивается на карте, а все квартиры, которые в нём сдаются или продаются, собираются в его карточке. Появилось новое объявление в этом доме — оно окажется там само.</p></details>
+      <details><summary>Откуда данные для слоёв карты?</summary><p>Из открытых и официальных источников: шум — стратегические шумовые карты Австрии (laerminfo.at), школы, детские сады, врачи и спорт — открытые данные города Вены, транспорт — OpenStreetMap и Wiener Linien, жара — спутниковые снимки Landsat, дежурные аптеки — аптечная палата.</p></details>
+      <details><summary>Как считается оценка локации?</summary><p>Из восьми частей: транспорт, повседневные магазины, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района. У каждой части свой вес, он показан в карточке. Доля иностранцев по районам в приложении есть только как справка и в оценку не входит.</p></details>
+      <details><summary>Можно пользоваться с телефона?</summary><p>Да. Grätzl открывается прямо внутри Telegram и в обычном браузере на телефоне и компьютере. Фильтры, дома и избранное хранятся в аккаунте и одинаковы на всех устройствах.</p></details>
+      <details><summary>Как получить доступ?</summary><p>Через Telegram-бот @graetzl_bot. Сейчас доступ выдаётся вручную; оплата в боте появится позже.</p></details>
+      <details><summary>Сервис только про Вену?</summary><p>Да, сейчас только Вена — все 23 района.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap rv">
+    <h2>Найди свой <span class="am">Grätzl</span></h2>
+    <p class="lead" style="margin-inline:auto">Семь дней бесплатно. Открывается в Telegram за минуту.</p>
+    <div class="cta"><a class="btn pri" href="https://t.me/graetzl_bot" target="_blank" rel="noopener">Открыть в Telegram</a><a class="btn" href="#top">Наверх</a></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Grätzl · Вена</span><span>Карты: © Mapbox © OpenStreetMap · Объявления принадлежат их авторам и порталам-источникам</span></div></footer>
+
+<script src="../config.js"></script>
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
+<script>
+const $=id=>document.getElementById(id), V='?v=3', IMG='../assets/tg/';
+const eur=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' €';
+
+/* ---------- появление блоков ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+
+/* ---------- герой: подлёт к дому и шаги ---------- */
+const HOME=[16.41425,48.23045], reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let map=null, step=0, timer=null, spin=null;
+const chips=[...document.querySelectorAll('.steps .chip')], mocks=[...document.querySelectorAll('.mock')];
+function show(s){step=s;chips.forEach((c,i)=>c.classList.toggle('on',i===s));mocks.forEach(m=>m.classList.toggle('on',+m.dataset.m===s))}
+const hud=m=>document.querySelectorAll('#hud b').forEach(b=>b.classList.toggle('on',m.includes(b.dataset.h)));
+function rotate(){hud(['3d','fly']);cancelAnimationFrame(spin);if(!map||reduce)return;let b=map.getBearing();const f=()=>{b+=.035;map.setBearing(b);spin=requestAnimationFrame(f)};spin=requestAnimationFrame(f)}
+function play(from=0){clearTimeout(timer);cancelAnimationFrame(spin);show(from);
+  if(from===0){hud(['2d']);clearTimeout(play.t);play.t=setTimeout(()=>hud(['3d']),reduce?0:4200);}
+  if(from===0&&map){ if(reduce){map.jumpTo({center:HOME,zoom:15.9,pitch:60,bearing:-35});} else {map.jumpTo({center:[16.39,48.2],zoom:10.6,pitch:0,bearing:0});map.flyTo({center:HOME,zoom:15.9,pitch:62,bearing:-35,duration:9000,essential:true,curve:1.5});} }
+  const wait=from===0?(map&&!reduce?9400:1500):4200;
+  timer=setTimeout(()=>{ if(from<3) play(from+1); },wait); if(from>0) rotate(); }
+chips.forEach(c=>c.onclick=()=>{ if(+c.dataset.s===0) play(0); else {clearTimeout(timer);show(+c.dataset.s);if(map){map.stop();map.easeTo({center:HOME,zoom:15.9,pitch:62,duration:900});rotate();}} });
+function noMap(){ $('hero').classList.add('nomap'); play(0); }
+(async()=>{
+  const tok=window.APP_CONFIG&&window.APP_CONFIG.MAPBOX_TOKEN;
+  if(!tok||!window.mapboxgl||!mapboxgl.supported()) return noMap();
+  try{
+    mapboxgl.accessToken=tok;
+    map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/standard',center:[16.39,48.2],zoom:10.6,pitch:0,interactive:false,attributionControl:true,
+      config:{basemap:{lightPreset:'night',showPointOfInterestLabels:false,showTransitLabels:false,showRoadLabels:false}}});
+    map.on('error',e=>{ if(!map.loaded()) {/* токен или сеть */} });
+    const fail=setTimeout(()=>{ if(!map.loaded()){ map.remove(); map=null; noMap(); } },9000);
+    map.on('style.load',async()=>{
+      clearTimeout(fail);
+      const parts=await fetch('danube.json').then(r=>r.json()).catch(()=>[]);
+      map.addSource('home',{type:'geojson',data:{type:'FeatureCollection',features:parts.map(([h,ring])=>({type:'Feature',properties:{h},geometry:{type:'Polygon',coordinates:[ring]}}))}});
+      try{ map.addLayer({id:'home-clip',type:'clip',source:'home',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
+      map.addLayer({id:'home-3d',type:'fill-extrusion',source:'home',slot:'top',paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1,'fill-extrusion-emissive-strength':1,'fill-extrusion-vertical-gradient':false}});
+      play(0);
+    });
+    // не крутим карту, когда герой не на экране
+    new IntersectionObserver(([e])=>{ if(!e.isIntersecting) cancelAnimationFrame(spin); else if(step>0) rotate(); },{threshold:.05}).observe($('hero'));
+  }catch(e){ noMap(); }
+})();
+
+/* ---------- слои ---------- */
+var lk=0,lj=0,lt=null;
+const L=[
+ {t:'Транспорт',h:'Все линии города — и те, что строятся',p:'Метро, S-Bahn, трамваи и автобусы со станциями. Строящиеся U5 и новая U2 показаны пунктиром со сроками открытия, отдельно — новые трамвайные линии и велодорожки.',s:'OpenStreetMap, сроки — Wiener Linien',i:['g_transport','g_metro3d','g_bike']},
+ {t:'Шум',h:'Тихий двор или окна на Gürtel',p:'Четыре источника шума по отдельности: улицы, железная дорога и трамваи, заводы, самолёты. Режимы «сутки» и «ночь». Работает и в 3D — видно, какая сторона дома шумная.',s:'Стратегические шумовые карты Австрии, laerminfo.at',i:['g_noise','g_noise3d']},
+ {t:'Районы',h:'Статистика всех 23 районов',p:'Карта закрашивается по выбранному показателю: заявления в полицию всего и на 1000 жителей, доля жителей с иностранным гражданством. Нажатие на район открывает цифры.',s:'Полиция, статистика города Вены',i:['g_dmap','g_cit']},
+ {t:'Жара',h:'Где летом раскалён асфальт',p:'Температура поверхности в самый жаркий день по спутниковому снимку: синее — парки и вода, красное — крыши и асфальт. Полезно, если квартира под крышей или без кондиционера.',s:'Спутник Landsat',i:['g_heat']},
+ {t:'Рядом',h:'Магазины, аптеки, почта',p:'Супермаркеты по сетям — Billa, Spar, Hofer, Penny, Lidl, аптеки и дежурные ночные аптеки, почта и пункты выдачи посылок.',s:'OpenStreetMap, Österreichische Post, аптечная палата',i:['g_shops']},
+ {t:'Дети',h:'Школы, садики, площадки',p:'Государственные и частные школы, городские и частные детские сады, детские площадки — разным цветом. По нажатию: тип школы, оператор и число мест в саду.',s:'Открытые данные города Вены',i:['g_kids']},
+ {t:'Спорт и здоровье',h:'Залы, бассейны, врачи',p:'Фитнес-клубы, спортзалы, бассейны и площадки; больницы, домашние и детские врачи, гинекологи и другие специалисты.',s:'Открытые данные города Вены, OpenStreetMap',i:['g_sport','g_health']},
+ {t:'Зелень и город',h:'Парки, собаки, прохлада',p:'Зелёные зоны в 2D и 3D, зоны для собак, заправки и Coole Zonen — места, где можно переждать жару.',s:'Открытые данные города Вены',i:['g_green','g_city']},
+ {t:'Солнце',h:'Куда выходят окна',p:'Линии восхода и заката у дома — для лета, зимы и сегодняшнего дня. Сразу понятно, когда в квартире солнце.',s:'Астрономический расчёт',i:['g_sun']},
+ {t:'Мои точки',h:'Твоя жизнь на карте',p:'Работа, школа, детский сад, спортзал — у каждой точки свой цвет и подпись. От них считается дорога в карточке каждого дома.',s:'',i:['g_points']}
+];
+function setLayer(k,j=0,auto){const d=L[k];if(!auto&&typeof stopAuto==='function'&&lt)stopAuto();lk=k;lj=j;[...$('ltabs').children].forEach((c,i)=>c.classList.toggle('on',i===k));
+  $('limg').src=IMG+d.i[j]+'.jpg'+V;$('limg').alt=d.h;$('lh').textContent=d.h;$('lp').textContent=d.p;$('ls').textContent=d.s?'Источник: '+d.s:'';
+  $('lth').innerHTML=d.i.length>1?d.i.map((n,x)=>`<button class="${x===j?'on':''}" aria-label="Картинка ${x+1}"><img loading="lazy" src="${IMG+n}.jpg${V}" alt=""></button>`).join(''):'';
+  [...$('lth').children].forEach((b,x)=>b.onclick=()=>{stopAuto();setLayer(k,x)});}
+$('ltabs').innerHTML=L.map(d=>`<button class="chip">${d.t}</button>`).join('');let lauto=!reduce,lvis=false;
+function ltick(){clearTimeout(lt);const b=$('lbar');b.classList.remove('run');if(!lauto||!lvis)return;void b.offsetWidth;b.classList.add('run');
+  lt=setTimeout(()=>{ if(lj+1<L[lk].i.length) lj++; else {lk=(lk+1)%L.length;lj=0;} setLayer(lk,lj,true); ltick(); },4600);}
+const stopAuto=()=>{lauto=false;clearTimeout(lt);$('lbar').classList.remove('run')};
+[...$('ltabs').children].forEach((c,i)=>c.onclick=()=>{stopAuto();setLayer(i)});setLayer(0);
+new IntersectionObserver(([e])=>{lvis=e.isIntersecting;ltick()},{threshold:.35}).observe($('layers'));
+
+/* ---------- расчёт реальной цены ---------- */
+let months=36;const MON=[12,18,24,30,36,42,48,54,60];
+$('cMon').innerHTML=MON.map(m=>`<button data-m="${m}">${m}</button>`).join('');
+function calc(){const rent=+$('cRent').value,sum=+$('cSum').value,rec=+$('cRec').value,back=sum*rec/100,loss=sum-back,add=loss/months;
+  $('oRent').textContent=eur(rent);$('oMon').textContent=months+' мес.';$('oSum').textContent=eur(sum);$('oRec').textContent=rec+' %';
+  $('rIn').textContent=eur(sum);$('rBack').textContent=eur(back);$('rLoss').textContent=eur(loss);$('rAdd').textContent='+'+eur(add);$('rTot').textContent=eur(rent+add);
+  [...$('cMon').children].forEach(b=>b.classList.toggle('on',+b.dataset.m===months));}
+[...$('cMon').children].forEach(b=>b.onclick=()=>{months=+b.dataset.m;calc()});['cRent','cSum','cRec'].forEach(i=>$(i).oninput=calc);calc();
+</script>
+</body>
+</html>
