@@ -355,6 +355,11 @@ map.on('style.load', async () => {
     paint: { 'fill-extrusion-color': NEON, 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-base': ['get', 'mh'],
              'fill-extrusion-opacity': 1,
              'fill-extrusion-emissive-strength': 1, 'fill-extrusion-vertical-gradient': false } });
+  // тёмная плита поверх частей детальной модели, которые не относятся к дому (мост, платформа над трассой)
+  map.addSource('fpm', { type: 'geojson', data: fc([]) });
+  map.addLayer({ id: 'fpm-3d', type: 'fill-extrusion', source: 'fpm', slot: 'top', minzoom: 12,
+    paint: { 'fill-extrusion-color': '#15171e', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1,
+             'fill-extrusion-emissive-strength': 0.25, 'fill-extrusion-vertical-gradient': false } });
   map.addLayer({ id: 'fp-sel', type: 'line', source: 'fp', slot: 'top', filter: ['get', 'sel'], maxzoom: 14.8,
     paint: { 'line-color': '#fff', 'line-width': 2 } });
 
@@ -421,7 +426,7 @@ function tintModels(hs) {
     const hit = ['any', ...hs.map(h => ['all', ['>', ['get', 'height'], h - 0.02], ['<', ['get', 'height'], h + 0.02]])];
     st.setPaintProperty('building-models', 'model-color', ['case', hit, '#ff9500', tintOrig['model-color']]);
     st.setPaintProperty('building-models', 'model-color-mix-intensity', ['case', hit, 1, tintOrig['model-color-mix-intensity']]);
-    st.setPaintProperty('building-models', 'model-emissive-strength', ['case', hit, 0.8, tintOrig['model-emissive-strength']]);
+    st.setPaintProperty('building-models', 'model-emissive-strength', ['case', hit, 1.15, tintOrig['model-emissive-strength']]);
   } catch (e) { console.warn('tintModels', e); }
 }
 /* Наши дома: заранее сохранённые точные контуры частей здания (из 3D-модели карты, раздвинуты на 1 м честным буфером),
@@ -431,15 +436,15 @@ function paintNow() {
   const on = $('l3d')?.checked !== false;
   const show = on ? S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected)) : [];
   const next = [], withParts = [];
-  const models = [];
+  const models = [], masks = [];
   for (const b of show) {
-    if (+b.model_h) { models.push(+b.model_h); withParts.push(b.id); continue; } // у дома есть детальная модель карты — красим её саму
+    if (+b.model_h) { models.push(+b.model_h); withParts.push(b.id); const k = typeof b.model_mask === 'string' ? JSON.parse(b.model_mask) : b.model_mask; if (k?.geometry) masks.push({ type: 'Feature', properties: { h: +k.h || 12 }, geometry: k.geometry }); continue; } // у дома есть детальная модель карты — красим её саму
     const parts = partsOf(b); if (!parts) continue;
     withParts.push(b.id);
     for (const f of parts) next.push({ type: 'Feature', properties: { id: b.id, h: +f.properties.h, mh: +f.properties.mh || 0 }, geometry: f.geometry });
   }
   const key = show.map(b => b.id).join(',') + '|' + next.length;
-  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); }
+  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); map.getSource('fpm')?.setData(fc(masks)); }
   tintModels(models);
   // своя коробка — только для домов без точных частей
   const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;

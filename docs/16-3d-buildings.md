@@ -44,3 +44,4 @@ Danube Flats (каскад), TrIIIple (3 башни со сдвигами), Park
 - Дом с `model_h` не попадает в `fpx` (нет ни призм, ни вырезания модели).
 - Модель — один цельный объект: у Marina Tower в неё входит пешеходный мост к Дунаю, у TrIIIple — плита над трассой. Отделить их выражением нельзя.
 - Как найти модель для нового дома: в консоли перебрать `map.style.fragments[0].style._sourceCaches['other:3dbuildings']._tiles[*].buckets[*].nodesInfo`, взять `feature.properties.height` ближайшего узла. Проверено 4.12: моделей нет у Danube Flats, Q-Tower, Vienna Twentytwo, Momento, ADELE, BelView, Parkapartments, Grünblick — у них только призмы из OSM.
+- Лишние части модели (мост у Marina Tower, плита над трассой у TrIIIple) закрываем тёмной плитой: `buildings.model_mask` = `{h, geometry}` (Polygon, дыры — под башни), слой `fpm-3d`. Контур снят вручную с вида сверху. Яркость подсветки модели — 1.15: линии окон видны, но мягче.
