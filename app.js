@@ -419,9 +419,9 @@ function tintModels(hs) {
     if (!tintOrig) tintOrig = Object.fromEntries(P.map(p => [p, JSON.parse(JSON.stringify(L.paint[p]))]));
     if (!hs.length) { P.forEach(p => st.setPaintProperty('building-models', p, tintOrig[p])); return; }
     const hit = ['any', ...hs.map(h => ['all', ['>', ['get', 'height'], h - 0.02], ['<', ['get', 'height'], h + 0.02]])];
-    st.setPaintProperty('building-models', 'model-color', ['case', hit, ['match', ['get', 'part'], 'window', '#ffd98a', 'roof', '#ffc64d', '#ffb300'], tintOrig['model-color']]);
+    st.setPaintProperty('building-models', 'model-color', ['case', hit, '#ff9500', tintOrig['model-color']]);
     st.setPaintProperty('building-models', 'model-color-mix-intensity', ['case', hit, 1, tintOrig['model-color-mix-intensity']]);
-    st.setPaintProperty('building-models', 'model-emissive-strength', ['case', hit, ['match', ['get', 'part'], 'window', 1.1, 0.75], tintOrig['model-emissive-strength']]);
+    st.setPaintProperty('building-models', 'model-emissive-strength', ['case', hit, 0.8, tintOrig['model-emissive-strength']]);
   } catch (e) { console.warn('tintModels', e); }
 }
 /* Наши дома: заранее сохранённые точные контуры частей здания (из 3D-модели карты, раздвинуты на 1 м честным буфером),

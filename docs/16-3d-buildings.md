@@ -36,3 +36,11 @@ Danube Flats (каскад), TrIIIple (3 башни со сдвигами), Park
 
 ## Другой город
 Алгоритм тот же: данные `composite/building` глобальные. Город-специфично только качество OSM (где `building:part` не размечены — будет простая призма; это предел данных, не ошибка).
+
+## Дома с детальной моделью карты (4.12.2026)
+У части высоток в карте Mapbox есть настоящая 3D-модель (слой `building-models`, источник `3dbuildings`) — с окнами и балконами. Для таких домов свои призмы не рисуем, а перекрашиваем саму модель в янтарный.
+- В `buildings.model_h` записано свойство `height` модели (Marina Tower — 154, TrIIIple — 117.875). По нему `tintModels()` находит модель: удобного id у моделей нет.
+- Красим тремя свойствами слоя: `model-color` `#ff9500`, `model-color-mix-intensity` 1, `model-emissive-strength` 0.8. Исходные выражения сохраняются и возвращаются.
+- Дом с `model_h` не попадает в `fpx` (нет ни призм, ни вырезания модели).
+- Модель — один цельный объект: у Marina Tower в неё входит пешеходный мост к Дунаю, у TrIIIple — плита над трассой. Отделить их выражением нельзя.
+- Как найти модель для нового дома: в консоли перебрать `map.style.fragments[0].style._sourceCaches['other:3dbuildings']._tiles[*].buckets[*].nodesInfo`, взять `feature.properties.height` ближайшего узла. Проверено 4.12: моделей нет у Danube Flats, Q-Tower, Vienna Twentytwo, Momento, ADELE, BelView, Parkapartments, Grünblick — у них только призмы из OSM.
