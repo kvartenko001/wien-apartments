@@ -149,7 +149,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 .ov2 h4{margin:0 0 8px;font:700 14px/1.2 Inter}.ov2 small{color:var(--mute);font-size:11.5px}.flat{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.flat b{font-weight:700}.flat span{color:var(--mute)}
 .nbt{display:inline-block;font:600 11px/1 Inter;color:#111;background:#5eead4;border-radius:999px;padding:4px 8px;margin-bottom:8px}
 @media(max-width:900px){.ov2{display:none}.ov.wide{width:min(290px,calc(100% - 20px))}}
-.demo{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .lp{height:min(78vh,720px);overflow:auto;background:#1c1f24;border:1px solid #2e333a;border-radius:var(--r);padding:16px 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3f46 transparent}
 .dmapw{height:min(78vh,720px)}
 .lp .ftitle{color:#9aa1aa;font:600 12px/1.2 Inter;text-transform:uppercase;letter-spacing:.04em;margin:18px 0 7px;display:flex;align-items:center;justify-content:space-between;gap:8px}.lp .ftitle:first-child{margin-top:0}.lp .ftitle.sm2{font-size:11.5px;letter-spacing:.06em;margin:12px 0 2px}
@@ -164,6 +163,12 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 .dload{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:#12141aee;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#cfd2da;opacity:0;transition:opacity .3s;pointer-events:none}.dload.on{opacity:1}
 @media(max-width:900px){.demo{grid-template-columns:1fr}.lp{height:auto;max-height:52vh}.dmapw{height:62vh;order:-1}.dcap{max-width:calc(100% - 120px);padding:9px 11px}.dcap span{display:none}}
 #nbkv div{font-size:14px}
+.flist{animation-duration:15s}
+.leg:nth-child(3){transition-delay:.2s}.leg:nth-child(4){transition-delay:1.2s}.leg:nth-child(5){transition-delay:5s}.leg:nth-child(6){transition-delay:6.6s}
+.dopts label small{color:var(--mute);font-size:12px;margin-left:4px}.dopts i.d{width:14px;height:14px;border-radius:50%}.dopts i.q{width:16px;height:16px;border-radius:4px}
+.dseg{display:inline-flex;background:var(--panel2);border-radius:999px;padding:3px;margin-top:16px}.dseg button{font:500 13px/1 Inter;color:var(--mute);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}.dseg button.on{background:var(--amber);color:#111;font-weight:600}
+#dtabs .chip{position:relative}#dtabs .chip.has::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}#dtabs .chip.on.has::after{background:#111}
+.dside .dleg{margin-top:14px}.dside .src2{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -270,11 +275,18 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 <section class="layers" id="layers">
   <div class="wrap">
     <div class="rv"><div class="eyebrow">Слои карты</div><h2>Город, каким его <span class="am">не показывают в объявлениях</span></h2>
-    <p class="lead">Это та же карта, что в сервисе. Включай слои галочками, двигай и приближай — их можно сочетать как угодно.</p></div>
+    <p class="lead">Это та же карта, что в сервисе. Выбери тему, включи слои галочками, двигай и приближай — слои из разных тем можно сочетать.</p></div>
     <div class="demo rv">
-      <div class="lp" id="lp"></div>
+      <div class="dside">
+        <div class="ltabs" id="dtabs" style="margin:0 0 18px"></div>
+        <h3 id="dh" style="font-size:24px;font-weight:700"></h3><p id="dp" style="color:#cfd2da;margin-top:10px"></p>
+        <div id="dsegw"></div>
+        <div id="dopts" class="dopts"></div>
+        <div id="dsleg"></div>
+        <div id="htleg" hidden style="margin-top:14px"><div class="hbar"></div><div class="hlab"><span>29 °C</span><span>37 °C</span><span>45 °C</span></div></div>
+        <p class="src" id="dsrc" style="font-size:13px;color:var(--mute);margin-top:14px"></p>
+      </div>
       <div class="dmapw"><div id="lmap"></div>
-        <div class="dcap" id="dcap"><b>Транспорт</b><span>Метро, S-Bahn, трамваи и автобусы Вены. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.</span></div>
         <div class="dload" id="dload">загружаю слой…</div>
         <div class="dhint">Карту можно двигать и приближать · Ctrl + колесо или два пальца</div>
         <div class="hud" style="top:14px;right:14px"><b id="d2" class="on" role="button" tabindex="0">2D</b><b id="d3" role="button" tabindex="0">3D</b></div></div>
@@ -421,33 +433,38 @@ function sTint(hs){try{const st=sm.style.fragments[0].style,L=st.stylesheet.laye
   const hit=['any',...hs.map(h=>['all',['>',['get','height'],h-.02],['<',['get','height'],h+.02]])];
   st.setPaintProperty('building-models','model-color',['case',hit,'#ff9500',sTint.o.c]);st.setPaintProperty('building-models','model-color-mix-intensity',['case',hit,1,sTint.o.m]);st.setPaintProperty('building-models','model-emissive-strength',['case',hit,1.15,sTint.o.e]);}catch(e){}}
 function grow(layer,total,dur,my,cb){ const t0=performance.now(); const f=now=>{ if(my!==tok) return; const p=reduce?1:Math.min(1,(now-t0)/dur), n=Math.round(p*p*total); sm.setFilter(layer,['<',['get','i'],n]); cb&&cb(n); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function sRoute(){cancelAnimationFrame(sdraw);const legs=[[[sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
-  const total=legs.reduce((a,l)=>a+l[0].length,0),t0=performance.now(),dur=reduce?1:4600; let shown=0;
-  const li=a=>Math.floor(a.length*.45), labs=[[2+li(sd.u2),pt(sd.u2[li(sd.u2)],{n:'U2',c:'#a862a4'})],[2+sd.u2.length+li(sd.u3),pt(sd.u3[li(sd.u3)],{n:'U3',c:'#ef7c00'})]];
-  const f=now=>{const n=Math.max(2,Math.round(Math.min(1,(now-t0)/dur)*total));let left=n;const fs=[];
-    for(const [p,c] of legs){if(left<2)break;const k=Math.min(p.length,left);fs.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:p.slice(0,k)}});left-=k;}
-    sm.getSource('route').setData(fcol(fs)); const ls=labs.filter(l=>n>=l[0]).map(l=>l[1]); if(ls.length!==shown){shown=ls.length;sm.getSource('rlab').setData(fcol(ls));}
-    if(n<total) sdraw=requestAnimationFrame(f);};
-  sdraw=requestAnimationFrame(f);}
+function sRoute(my){ cancelAnimationFrame(sdraw); const legs=[[[sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
+  const D=(a,b)=>Math.hypot((b[0]-a[0])*74200,(b[1]-a[1])*110574), segs=[]; let total=0;
+  legs.forEach(([p,c],li)=>{ for(let i=1;i<p.length;i++){ const d=D(p[i-1],p[i]); segs.push({a:p[i-1],b:p[i],c,li,s:total,d}); total+=d; } });
+  const lp=a=>a[Math.floor(a.length*.45)], labs=[[1,pt(lp(sd.u2),{n:'U2',c:'#a862a4'})],[2,pt(lp(sd.u3),{n:'U3',c:'#ef7c00'})]]; let shown=-1;
+  const t0=performance.now(), dur=reduce?1:8200, b0=sm.getBearing();
+  const f=now=>{ if(my!==tok) return; const p=Math.min(1,(now-t0)/dur), e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, dist=e*total; const fs=[]; let head=sd.home, cur=null, hl=0;
+    for(const g of segs){ if(g.s>dist) break; const k=Math.min(1,(dist-g.s)/(g.d||1)), q=[g.a[0]+(g.b[0]-g.a[0])*k,g.a[1]+(g.b[1]-g.a[1])*k]; head=q; hl=g.li;
+      if(!cur||cur.properties.li!==g.li){ cur={type:'Feature',properties:{c:g.c,li:g.li},geometry:{type:'LineString',coordinates:[g.a]}}; fs.push(cur); } cur.geometry.coordinates.push(k<1?q:g.b); }
+    sm.getSource('route').setData(fcol(fs)); const ls=labs.filter(l=>hl>l[0]||(hl===l[0]&&D(head,l[1].geometry.coordinates)<350)||shown>=l[0]).map(l=>l[1]); if(ls.length!==shown&&ls.length>shown){ shown=ls.length; sm.getSource('rlab').setData(fcol(ls)); }
+    sm.jumpTo({center:head,bearing:b0+(-20-b0)*e});
+    if(p<1) sdraw=requestAnimationFrame(f); };
+  sdraw=requestAnimationFrame(f); }
 const CITY={center:[16.385,48.212],zoom:10.9,pitch:0,bearing:0};
 const H={}; // дома по короткому имени
 async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList.toggle('on',+e.dataset.k===k)); clearInterval(sGo.t);
   if(!sready){ ovOn(k); return; }
   const my=++tok; cancelAnimationFrame(sspin); cancelAnimationFrame(sdraw); sm.stop(); ovOn(k<2?k:-1);
   const v=(ids,on)=>ids.forEach(id=>sm.getLayer(id)&&sm.setLayoutProperty(id,'visibility',on?'visible':'none'));
-  v(['mk'],k===0); v(['big-3d','pins-h','pins-l'],k===1); v(['dev','pick-h','pick','pick-l'],k===5); v(['pts','pts-l'],k===4);
+  v(['mk'],k===0); v(['big-3d','pins-h','pins-l'],k===1); v(['nb-3d','nb-base','pick-l'],k===5); v(['pts','pts-l'],k===4);
   sm.getSource('route').setData(fcol([])); sm.getSource('rlab').setData(fcol([]));
   const T=H['TrIIIple'], V=H['Marina Tower'], P=SD&&SD.pick, pad=innerWidth<900?{top:0,left:0,right:110,bottom:130}:{top:0,left:0,right:300,bottom:0};
-  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:{top:0,left:0,right:0,bottom:0}},1800); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
-  if(k===1){ await fly({center:[16.404,48.212],zoom:11.65,pitch:52,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},2400); if(my!==tok) return; sRotate(.012); }
-  if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.35,pitch:60,bearing:140,padding:pad},3000); if(my!==tok) return; ovOn(2); sRotate(); }
-  if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.4302,48.2068],zoom:16.3,pitch:62,bearing:40,padding:pad},3000); if(my!==tok) return; ovOn(3);
+  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:{top:0,left:0,right:0,bottom:0}},1300); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
+  if(k===1){ await fly({center:[16.404,48.212],zoom:11.65,pitch:52,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},1500); if(my!==tok) return; sRotate(.012); }
+  if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.75,pitch:60,bearing:140,padding:pad},2400); if(my!==tok) return; ovOn(2); sRotate(.11); }
+  if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.4302,48.2068],zoom:16.75,pitch:62,bearing:40,padding:pad},2400); if(my!==tok) return; ovOn(3);
     const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(74,x+2);r.textContent=x;if(x>=74)clearInterval(sGo.t)},35); sRotate(); }
-  if(k===4){ await fly({center:sd.home,zoom:16.2,pitch:60,bearing:-35,padding:pad},2600); if(my!==tok) return; sRotate(); await wait(1800); if(my!==tok) return; cancelAnimationFrame(sspin);
-    const bb=new mapboxgl.LngLatBounds(); [sd.home,sd.work,...sd.u2,...sd.u3].forEach(c=>bb.extend(c));
-    const sm_=innerWidth<900; sm.setPadding({top:0,left:0,right:0,bottom:0}); sm.fitBounds(bb,{padding:sm_?{top:50,bottom:150,left:40,right:40}:{top:80,bottom:90,left:70,right:340},pitch:30,bearing:0,duration:reduce?0:2600}); await wait(2300); if(my!==tok) return; ovOn(4); sRoute(); }
-  if(k===5){ sm.setFilter('dev',['<',['get','i'],0]); await fly({center:[16.375,48.218],zoom:11.1,pitch:0,bearing:0,padding:{top:0,left:0,right:0,bottom:0}},2000); if(my!==tok) return; grow('dev',devN,2000,my); await wait(3000); if(my!==tok) return;
-    await fly({center:P?[P.lng,P.lat]:[16.36959,48.253],zoom:15.7,pitch:56,bearing:20,padding:pad},3200); if(my!==tok) return; ovOn(5); sRotate(.035); } }
+  if(k===4){ await fly({center:sd.home,zoom:16.3,pitch:60,bearing:-35,padding:pad},2200); if(my!==tok) return; sRotate(.08); await wait(1700); if(my!==tok) return; cancelAnimationFrame(sspin);
+    await fly({center:sd.home,zoom:13.9,pitch:48,bearing:sm.getBearing(),padding:pad},1500); if(my!==tok) return; ovOn(4); sRoute(my); }
+  if(k===5){ sm.getSource('nb').setData(fcol([])); await fly({center:P?[P.lng,P.lat]:[16.36959,48.253],zoom:16.9,pitch:58,bearing:25,padding:pad},2600); if(my!==tok) return; ovOn(5); sRotate(.05);
+    const t0=performance.now(), dur=reduce?1:5200; const f=now=>{ if(my!==tok) return; const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
+      sm.getSource('nb').setData(fcol(NB.map(([ring,h])=>({type:'Feature',properties:{h:Math.max(.2,h*e)},geometry:{type:'Polygon',coordinates:[ring]}})))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
+let NB=[];
 sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:'-45% 0px -45% 0px'}).observe(e));
 function sFill(){ if(!SD) return;
   const hs=SD.houses.filter(h=>!/Tower Homes/.test(h.name)); hs.forEach(h=>H[hname(h.name)]=h);
@@ -472,7 +489,7 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
     sm=new mapboxgl.Map({container:'smap',style:'mapbox://styles/mapbox/standard',...CITY,interactive:false,config:{basemap:{...TH,showRoadLabels:false}}});
     sm.on('style.load',()=>{
       const hs=SD?SD.houses.filter(h=>!/Tower Homes/.test(h.name)):[], ex=[], masks=[];
-      for(const h of hs){ if(h.mask) masks.push({type:'Feature',properties:{h:h.mask.h},geometry:h.mask.geometry}); if(h.mh) continue;
+      for(const h of hs){
         const fs=h.parts&&h.parts.features&&h.parts.features.length?h.parts.features:(h.foot?[{geometry:h.foot.geometry||h.foot,properties:{h:h.h,mh:0}}]:[]);
         fs.forEach(f=>ex.push({type:'Feature',properties:{h:f.properties.h,mh:f.properties.mh||0},geometry:f.geometry})); }
       sm.addSource('hs',{type:'geojson',data:fcol(ex)});
@@ -499,7 +516,14 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
       const P=SD&&SD.pick; sm.addSource('pick',{type:'geojson',data:fcol(P?[pt([P.lng,P.lat],{n:P.name+'\nстроится · сдача '+(P.cy||'')})]:[])});
       addL(sm,{id:'pick-h',type:'circle',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none'},paint:{'circle-radius':34,'circle-color':'#ffb300','circle-blur':1,'circle-opacity':.5}});
       addL(sm,{id:'pick',type:'circle',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none'},paint:{'circle-radius':11,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':3}});
-      addL(sm,{id:'pick-l',type:'symbol',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none','text-field':['get','n'],'text-size':14,'text-offset':[0,1.4],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':'#ffcf66','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
+      addL(sm,{id:'pick-l',type:'symbol',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none','text-field':['get','n'],'text-size':14,'text-offset':[0,2.6],'text-anchor':'top','text-allow-overlap':true,'text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':'#5eead4','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
+      // новостройка: условный корпус на адресе проекта, «вырастает» из земли (форма условная, не проект дома)
+      if(P){ const c=[P.lng,P.lat], MXn=111320*Math.cos(48.25*Math.PI/180), MYn=110574, a=22*Math.PI/180, R=(x,y)=>[c[0]+(x*Math.cos(a)-y*Math.sin(a))/MXn, c[1]+(x*Math.sin(a)+y*Math.cos(a))/MYn], box=(x0,y0,x1,y1)=>[R(x0,y0),R(x1,y0),R(x1,y1),R(x0,y1),R(x0,y0)];
+        NB=[[box(-24,-9,24,9),31],[box(-24,9,-8,26),25],[box(10,9,24,20),19]];
+        sm.addSource('nbb',{type:'geojson',data:fcol([{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[box(-32,-16,32,33)]}}])});
+        addL(sm,{id:'nb-base',type:'line',source:'nbb',slot:'top',layout:{visibility:'none'},paint:{'line-color':'#5eead4','line-width':2,'line-dasharray':[2,2]}}); }
+      sm.addSource('nb',{type:'geojson',data:fcol([])});
+      addL(sm,{id:'nb-3d',type:'fill-extrusion',source:'nb',slot:'top',layout:{visibility:'none'},paint:{'fill-extrusion-color':'#5eead4','fill-extrusion-height':['get','h'],'fill-extrusion-vertical-gradient':false}});
       sm.addSource('route',{type:'geojson',data:fcol([])}); sm.addSource('rlab',{type:'geojson',data:fcol([])});
       addL(sm,{id:'route-c',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-opacity':.5,'line-width':10}});
       addL(sm,{id:'route',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':6}});
@@ -508,7 +532,6 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
       sm.addSource('pts',{type:'geojson',data:fcol([pt(sd.home,{t:'Grünblick',c:'#ffb300'}),pt(sd.work,{t:'Работа',c:'#ec4899'})])});
       addL(sm,{id:'pts',type:'circle',source:'pts',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':10,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':3}});
       addL(sm,{id:'pts-l',type:'symbol',source:'pts',slot:'top',layout:{visibility:'none','text-field':['get','t'],'text-size':16,'text-offset':[0,1.2],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':2}});
-      const mh=hs.filter(h=>h.mh).map(h=>+h.mh); const tt=setInterval(()=>{ if(sm.style.fragments?.[0]?.style?.stylesheet){ sTint(mh.length?mh:[154,117.875]); clearInterval(tt);} },400);
       sready=true; window.__sm=sm; $('smap').classList.add('ready'); const k=sstep<0?0:sstep; sstep=-1; sGo(k);
     });
   }catch(err){ console.warn('story',err); }
@@ -564,47 +587,28 @@ function sunTimes(date, lat, lng) {
   return { riseAz: az, setAz: 360 - az, rise: fmt(rise), set: fmt(set) };
 }
 function destPt(lng, lat, az, m) { const r = az * Math.PI / 180; return [lng + Math.sin(r) * m / MX, lat + Math.cos(r) * m / MY]; }
-const CAP={
- tx:['Транспорт','Метро, S-Bahn, трамваи и автобусы Вены — линиями своего цвета, со станциями. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.'],
- noise:['Шум','Официальная шумовая карта Австрии: чем теплее цвет, тем громче. Приблизь к своей улице — видно, тихий двор или окна на магистраль. «Ночь» важна у вокзалов и Gürtel.'],
- dstat:['Районы: статистика','Все 23 района: заявления в полицию и доля жителей с иностранным гражданством. Нажми на район — увидишь цифры. Гражданство показано как справка и в оценку локации не входит.'],
- heat:['Жара летом','Температура поверхности в самый жаркий день по спутниковому снимку: синее — парки, лес и вода, красное — асфальт, крыши и промзоны.'],
- near:['Рядом с домом','Объявления из ленты, супермаркеты по сетям, аптеки, почта и посылочные боксы. Слой «Солнце» показывает стороны света, восход и закат у выбранного дома.'],
- kids:['Дети','Школы и детские сады — государственные и частные отдельно, детские площадки. Нажми на точку — название, тип и адрес.'],
- sport:['Спорт','Спортплощадки на улице, спортзалы, бассейны города и фитнес-центры.'],
- health:['Здоровье','Больницы, врачи общей практики, детские врачи и специалисты — по открытым данным города.'],
- city:['Город','Зелёные зоны, зоны для собак, заправки, места, где переждать жару, и твои собственные точки: работа, школа, спортзал.']};
-const chk=(id,g,sw,t,on,sm)=>`<label class="check"><input type="checkbox" data-l="${id}" data-g="${g}"${on?' checked':''}> ${sw} ${t}${sm?` <small>${sm}</small>`:''}</label>`;
-const dot=c=>`<span class="sw" style="background:${c}"></span>`, ln=(c,d)=>`<span class="sw ln" style="background:${d?`repeating-linear-gradient(90deg,${c} 0 5px,transparent 5px 9px)`:c}"></span>`;
+const mpI=g=>MP.filter(d=>d.g===g).map(d=>[d.id,d.t.replace(/ \(.*\)|: где.*/,''),d.c,'d']);
+const DG=[
+ {k:'tx',t:'Транспорт',h:'Все линии города — и те, что строятся',p:'Метро, S-Bahn, трамваи и автобусы — линиями своего цвета, со станциями. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.',s:'OpenStreetMap, сроки — Wiener Linien, велодорожки — Stadt Wien',
+  o:[['subway','Метро — линии и станции','#e3000f','l',1],['sbahn','S-Bahn — линии и станции','#5fa8e8','l',1],['tram','Трамваи — линии и остановки','#e05a4f','l'],['bus','Автобусы — линии и остановки','#7aa2f7','l'],['planned','Строящиеся U5 и новая U2','#3cc8c0','l',1],['newtram','Новые трамваи: 12, 27, продление 18','#ff4d6d','l'],['bike','Велодорожки','#22c55e','l']]},
+ {k:'noise',t:'Шум',h:'Тихий двор или окна на Gürtel',p:'Официальная шумовая карта: чем теплее цвет, тем громче. Приблизь к своей улице — зоны видны с точностью до дома. «Ночь» важна у вокзалов и магистралей.',s:'Стратегические шумовые карты Австрии 2022, laerminfo.at',seg:['np',[['day','сутки'],['night','ночь']]],
+  o:[['n_strasse','Улицы и дороги','#b05cc8','d'],['n_schiene','Железная дорога и трамваи','#f08a5d','d'],['n_industrie','Заводы и промышленность','#9ca3af','d'],['n_flug','Самолёты','#7dd3fc','d']]},
+ {k:'dstat',t:'Районы',h:'Статистика всех 23 районов',p:'Нажми на район на карте — увидишь цифры. Доля иностранцев показана как справка и в оценку локации не входит.',s:'Полицейская статистика 2024, статистика города Вены на 1.1.2025',r:'ds',
+  o:[['','Выключено','#4b5563','d'],['crime','Криминал — всего заявлений за 2024','#d73027','d'],['crime_rel','Криминал на 1 000 жителей','#fc8d59','d'],['foreign','Гражданство — доля иностранцев','#3182bd','d']]},
+ {k:'heat',t:'Жара',h:'Где летом раскалён асфальт',p:'Температура поверхности в самый жаркий день по спутниковому снимку: синее — парки, лес и вода, красное — асфальт, крыши и промзоны.',s:'Landsat (USGS/NASA)',r:'ht',
+  o:[['','Выключено','#4b5563','d'],['2026','Лето 2026 — снимок 9 августа','#f46d43','d'],['2025','Лето 2025 — снимок 14 августа','#fdae61','d']]},
+ {k:'near',t:'Рядом',h:'Что в двух шагах от дома',p:'Объявления из ленты, супермаркеты (цвет — сеть), аптеки, почта и посылочные боксы. «Солнце» показывает стороны света, восход и закат у дома.',s:'OpenStreetMap, Österreichische Post',
+  o:[['mk','Объявления из ленты на карте','#5eead4','d'],['shop','Супермаркеты','#facc15','d'],['pharmacy','Аптеки','#34d399','d'],['post','Почта: Postfiliale и Post Partner','#fbbf24','d'],['locker','Пункты выдачи и посылочные боксы','#c084fc','d'],['sun','Солнце: восход и закат у дома','#fb923c','d']]},
+ {k:'kids',t:'Дети',h:'Школы, сады и площадки',p:'Государственные и частные школы и детские сады — отдельно, плюс детские площадки. Нажми на точку — название и тип.',s:'Открытые данные Stadt Wien',o:mpI('Дети')},
+ {k:'sport',t:'Спорт',h:'Где заниматься рядом с домом',p:'Спортплощадки на улице, спортзалы, бассейны города и фитнес-центры.',s:'Открытые данные Stadt Wien, OpenStreetMap',o:mpI('Спорт')},
+ {k:'health',t:'Здоровье',h:'Врачи и больницы',p:'Больницы, врачи общей практики, детские врачи и специалисты.',s:'Открытые данные Stadt Wien',o:mpI('Здоровье')},
+ {k:'city',t:'Город',h:'Зелень, собаки, свои точки',p:'Зелёные зоны, зоны для собак, заправки, места, где переждать жару, и твои собственные точки: работа, школа, спортзал.',s:'Открытые данные Stadt Wien, OpenStreetMap',
+  o:[['green','Зелёные зоны','#2f6b3f','q'],...mpI('Город'),['poi','Мои точки (работа, школа, зал)','#ec4899','d'],['bez','Границы районов','#8b9199','q',1],['b3d','3D-здания','#3a3f46','q',1]]}];
 const MPG={'Дети':'kids','Спорт':'sport','Здоровье':'health','Город':'city'};
-const mpRows=g=>MP.filter(d=>d.g===g).map(d=>chk(d.id,MPG[g],dot(d.c),d.t.replace(/ \(.*\)|: где.*/,''))).join('');
-$('lp').innerHTML=`
- <div class="ftitle">Транспорт</div>
- ${chk('subway','tx','<span class="sw sw-u"></span>','Метро — линии и станции',1)}${chk('sbahn','tx','<span class="sw sw-s"></span>','S-Bahn — линии и станции',1)}
- ${chk('tram','tx',ln('#e05a4f'),'Трамваи — линии и остановки')}${chk('bus','tx',ln('#7aa2f7'),'Автобусы — линии и остановки')}
- ${chk('planned','tx',ln('#3cc8c0',1),'Строящиеся: U5 и новая U2',1,'(со сроками)')}${chk('newtram','tx',ln('#ff4d6d'),'Новые трамваи: 12, 27, продление 18')}
- ${chk('bike','tx',ln('#22c55e'),'Велодорожки')}
- <div class="ftitle">Шум <span class="seg2" id="npseg"><button data-v="day" class="on">сутки</button><button data-v="night">ночь</button></span></div>
- ${chk('n_strasse','noise',dot('#b05cc8'),'Улицы и дороги')}${chk('n_schiene','noise',dot('#f08a5d'),'Ж/д и трамваи')}${chk('n_industrie','noise',dot('#9ca3af'),'Заводы и промышленность')}${chk('n_flug','noise',dot('#7dd3fc'),'Самолёты')}
- <div class="src">Стратегические шумовые карты 2022 · Datenquelle: www.laerminfo.at</div>
- <div class="ftitle">Районы: статистика</div><div class="lhint">Закрасить 23 района Вены. Нажми на район на карте — подробности.</div>
- <div class="optgrid" id="dsg"><button data-v="" class="on"><i>✕</i><b>Выключено</b></button><button data-v="crime"><i>🛡️</i><b>Криминал</b><small>всего заявлений за 2024</small></button><button data-v="crime_rel"><i>⚖️</i><b>Криминал на 1 000</b><small>с учётом числа жителей</small></button><button data-v="foreign"><i>🌍</i><b>Гражданство</b><small>доля иностранцев</small></button></div><div id="dsleg"></div>
- <div class="ftitle">Жара летом</div><div class="lhint">Насколько нагревается земля и крыши в самый жаркий день — по снимку со спутника.</div>
- <div class="optgrid" id="htg"><button data-v="" class="on"><i>✕</i><b>Выключено</b></button><button data-v="2026"><i>🔥</i><b>Лето 2026</b><small>снимок 9 августа</small></button><button data-v="2025"><i>🔥</i><b>Лето 2025</b><small>снимок 14 августа</small></button></div>
- <div id="htleg" hidden><div class="hbar"></div><div class="hlab"><span>29 °C</span><span>37 °C</span><span>45 °C</span></div></div>
- <div class="ftitle">Рядом с домом</div>
- ${chk('mk','near',dot('#5eead4'),'Объявления из ленты на карте')}${chk('shop','near',dot('#facc15'),'Супермаркеты','', '(цвет — сеть)')}${chk('pharmacy','near',dot('#34d399'),'Аптеки')}${chk('post','near',dot('#fbbf24'),'Почта: Postfiliale и Post Partner')}${chk('locker','near',dot('#c084fc'),'Пункты выдачи и посылочные боксы')}${chk('sun','near',dot('#fb923c'),'Солнце: стороны света, восход и закат у дома')}
- <div class="ftitle sm2">Дети</div>${mpRows('Дети')}
- <div class="ftitle sm2">Спорт</div>${mpRows('Спорт')}
- <div class="ftitle sm2">Здоровье</div>${mpRows('Здоровье')}
- <div class="ftitle sm2">Город</div>${mpRows('Город')}
- ${chk('green','city','<span class="sw sq" style="background:#2f6b3f"></span>','Зелёные зоны')}${chk('bez','city','<span class="sw sq" style="border:1.5px solid #8b9199"></span>','Границы районов',1)}${chk('poi','city',dot('#ec4899'),'Мои точки (работа, школа, зал)')}${chk('b3d','city','<span class="sw sq" style="background:#3a3f46"></span>','3D-здания',1)}
- <div class="src">Школы, детсады, площадки, спорт, бассейны, больницы, врачи, зоны для собак, велодорожки — открытые данные Stadt Wien (data.wien.gv.at, CC BY 4.0). Магазины, аптеки, заправки, фитнес, маршруты транспорта — © участники OpenStreetMap. Жара — Landsat (USGS/NASA). Криминал — полицейская статистика 2024, гражданство — статистика города на 1.1.2025.</div>`;
-let lm=null,lready=false,dsoc=null; const LS={np:'day',ds:'',ht:''}; $('lp').querySelectorAll('input[data-l]').forEach(i=>LS[i.dataset.l]=i.checked);
+let lm=null,lready=false,dsoc=null,dg=0; const LS={np:'day',ds:'',ht:''}; DG.forEach(g=>{ if(!g.r) g.o.forEach(o=>LS[o[0]]=!!o[4]); });
 const cache={}, busy=n=>{ busy.n=(busy.n||0)+n; $('dload').classList.toggle('on',busy.n>0); };
 const once=(k,f)=>cache[k]||(cache[k]=(async()=>{ busy(1); try{ return await f(); }catch(e){ delete cache[k]; return null; } finally{ busy(-1); } })());
 const lv=(ids,on)=>ids.forEach(id=>lm.getLayer(id)&&lm.setLayoutProperty(id,'visibility',on?'visible':'none'));
-const cap=g=>{ const c=CAP[g]; if(c) $('dcap').innerHTML=`<b>${c[0]}</b><span>${c[1]}</span>`; };
 const near=z=>{ if(lm.getZoom()<z-.6) lm.easeTo({zoom:z,duration:1200}); }, far=()=>{ if(lm.getZoom()>12.4) lm.easeTo({center:[16.385,48.208],zoom:11.3,duration:1300}); };
 const MPON=()=>MP.filter(d=>LS[d.id]).map(d=>d.id), mpAll=[];
 async function lApply(id){ if(!lready) return; const on=!!LS[id];
@@ -618,7 +622,7 @@ async function lApply(id){ if(!lready) return; const on=!!LS[id];
   else if(id==='bike'){ lv(['bike-line','bike-mixed'],on); if(on){ const d=await once('ln-bike',()=>rpc('demo_lines',{md:'bike'})); if(d) lm.getSource('bike').setData(d); } }
   else if(id.startsWith('n_')||id==='np'){ for(const k of Object.keys(NOISE_L)) for(const p of ['day','night']) lv(['noise-'+k+'-'+p],!!LS['n_'+k]&&LS.np===p); if(on&&id!=='np'&&lm.getZoom()<13) lm.easeTo({center:[16.3395,48.1985],zoom:14,duration:1400}); }
   else if(id==='ds'){ const m=LS.ds; lv(['dstat-fill','dstat-label'],!!m&&!!dsoc);
-    $('dsleg').innerHTML=!m?'':`<div class="dleg">${(m==='crime'?['< 4 тыс.','4–6','6–9','9–11','11–15','15 тыс.+'].map((t,i)=>[t,CRIME_C[i]]):m==='crime_rel'?['< 65','65–80','80–100','100–120','120–160','160+'].map((t,i)=>[t,CRIME_C[i]]):[['< 30 %','#c6dbef'],['30–35','#9ecae1'],['35–40','#6baed6'],['40–45','#3182bd'],['45 %+','#08519c']]).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="src">${m==='crime'?'Всего заявлений в полицию за 2024. Большие районы набирают много просто из-за размера — сравни с режимом «на 1 000».':m==='crime_rel'?'Заявлений на 1 000 жителей, 2024. Центр и торговые улицы завышены туристами: считается по месту преступления.':'Доля жителей без австрийского гражданства на 1.1.2025. Справочный слой, в оценку локации не входит.'}</div>`;
+    $('dsleg').innerHTML=!m?'':`<div class="dleg">${(m==='crime'?['< 4 тыс.','4–6','6–9','9–11','11–15','15 тыс.+'].map((t,i)=>[t,CRIME_C[i]]):m==='crime_rel'?['< 65','65–80','80–100','100–120','120–160','160+'].map((t,i)=>[t,CRIME_C[i]]):[['< 30 %','#c6dbef'],['30–35','#9ecae1'],['35–40','#6baed6'],['40–45','#3182bd'],['45 %+','#08519c']]).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="src2">${m==='crime'?'Всего заявлений в полицию за 2024. Большие районы набирают много просто из-за размера — сравни с режимом «на 1 000».':m==='crime_rel'?'Заявлений на 1 000 жителей, 2024. Центр и торговые улицы завышены туристами: считается по месту преступления.':'Доля жителей без австрийского гражданства на 1.1.2025. Справочный слой, в оценку локации не входит.'}</div>`;
     if(m&&dsoc){ const col=['match',['get','district']],lab=['match',['get','district']]; for(const [k,d] of Object.entries(dsoc.d)){ const a=d.crime24,c=d.crime_per1000,f=d.foreign_pct;
         col.push(+k,m==='crime'?(a<4000?CRIME_C[0]:a<6000?CRIME_C[1]:a<9000?CRIME_C[2]:a<11000?CRIME_C[3]:a<15000?CRIME_C[4]:CRIME_C[5]):m==='crime_rel'?(c<65?CRIME_C[0]:c<80?CRIME_C[1]:c<100?CRIME_C[2]:c<120?CRIME_C[3]:c<160?CRIME_C[4]:CRIME_C[5]):(f<30?'#c6dbef':f<35?'#9ecae1':f<40?'#6baed6':f<45?'#3182bd':'#08519c'));
         lab.push(+k,m==='crime'?(a/1000).toFixed(1).replace('.',',')+' тыс.':m==='crime_rel'?String(c):f+' %'); }
@@ -638,9 +642,16 @@ async function lApply(id){ if(!lready) return; const on=!!LS[id];
   else if(id==='b3d') lm.setConfigProperty('basemap','show3dObjects',on);
   else { const d=MP.find(x=>x.id===id); if(!d) return; const ids=MPON(); lv(['mp-dot','mp-label'],ids.length>0); lm.setFilter('mp-dot',['in',['get','k'],['literal',ids]]); lm.setFilter('mp-label',['in',['get','k'],['literal',ids]]);
     if(on){ const g=MPG[d.g], r=await once('mp-'+g,()=>rpc('demo_points',{grp:g})); if(r&&!cache['set-'+g]){ cache['set-'+g]=1; for(const x of r){ const q=MP.find(m=>m.layer===x[2]&&(!m.sub||m.sub.includes(x[3]))); if(q) mpAll.push(pt([x[0],x[1]],{k:q.id,c:q.c,e:q.e,n:x[4]||'',t:q.t,priv:!!q.priv})); } lm.getSource('mp').setData(fcol(mpAll)); } near(13.2); } } }
-$('lp').addEventListener('change',e=>{ const i=e.target.closest('input[data-l]'); if(!i) return; LS[i.dataset.l]=i.checked; cap(i.dataset.g); lApply(i.dataset.l); });
-const seg=(box,key,g)=>$(box).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; [...$(box).querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b)); LS[key]=b.dataset.v; cap(g); lApply(key); });
-seg('npseg','np','noise'); seg('dsg','ds','dstat'); seg('htg','ht','heat');
+const gHas=g=>g.r?!!LS[g.r]:g.o.some(o=>LS[o[0]]);
+function dTabs(){ [...$('dtabs').children].forEach((c,i)=>{ c.classList.toggle('on',i===dg); c.classList.toggle('has',gHas(DG[i])); }); }
+function dGroup(k){ dg=k; const g=DG[k]; $('dh').textContent=g.h; $('dp').textContent=g.p; $('dsrc').textContent='Источник: '+g.s;
+  $('dsegw').innerHTML=g.seg?`<div class="dseg">${g.seg[1].map(([v,t])=>`<button data-v="${v}" class="${LS[g.seg[0]]===v?'on':''}">${t}</button>`).join('')}</div>`:'';
+  $('dopts').innerHTML=g.o.map(o=>`<label><input type="${g.r?'radio':'checkbox'}" name="dg${k}" data-k="${o[0]}" ${(g.r?LS[g.r]===o[0]:LS[o[0]])?'checked':''}><i class="${o[3]==='l'?'':o[3]}" style="background:${o[2]}"></i>${o[1]}</label>`).join('');
+  $('dsleg').style.display=g.k==='dstat'?'':'none'; $('htleg').style.display=g.k==='heat'?'':'none'; dTabs(); }
+$('dtabs').innerHTML=DG.map(g=>`<button class="chip">${g.t}</button>`).join(''); [...$('dtabs').children].forEach((c,i)=>c.onclick=()=>dGroup(i));
+$('dopts').addEventListener('change',e=>{ const i=e.target.closest('input'); if(!i) return; const g=DG[dg]; if(g.r){ LS[g.r]=i.dataset.k; lApply(g.r); } else { LS[i.dataset.k]=i.checked; lApply(i.dataset.k); } dTabs(); });
+$('dsegw').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const g=DG[dg]; LS[g.seg[0]]=b.dataset.v; [...$('dsegw').querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b)); lApply(g.seg[0]); });
+dGroup(0);
 const dPitch=p=>{ $('d2').classList.toggle('on',!p); $('d3').classList.toggle('on',!!p); lm&&lm.easeTo({pitch:p?58:0,duration:900}); }; $('d2').onclick=()=>dPitch(0); $('d3').onclick=()=>dPitch(1);
 let lInit=false;
 new IntersectionObserver(async([e])=>{ if(!e.isIntersecting||lInit) return; lInit=true; if(!TOK||!window.mapboxgl||!mapboxgl.supported()) return;
