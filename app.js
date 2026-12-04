@@ -439,7 +439,8 @@ function paintNow() {
     for (const f of parts) next.push({ type: 'Feature', properties: { id: b.id, h: +f.properties.h, mh: +f.properties.mh || 0 }, geometry: f.geometry });
   }
   const key = show.map(b => b.id).join(',') + '|' + next.length;
-  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); tintModels(models); }
+  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); }
+  tintModels(models);
   // своя коробка — только для домов без точных частей
   const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;
   map.setFilter('fp-3d', on ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', withParts]]]] : ['==', 1, 0]);
