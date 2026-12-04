@@ -358,8 +358,8 @@ map.on('style.load', async () => {
   // тёмная плита поверх частей детальной модели, которые не относятся к дому (мост, платформа над трассой)
   map.addSource('fpm', { type: 'geojson', data: fc([]) });
   map.addLayer({ id: 'fpm-3d', type: 'fill-extrusion', source: 'fpm', slot: 'top', minzoom: 12,
-    paint: { 'fill-extrusion-color': '#15171e', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1,
-             'fill-extrusion-emissive-strength': 0.25, 'fill-extrusion-vertical-gradient': false } });
+    paint: { 'fill-extrusion-color': '#3a3f46', 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 1,
+             'fill-extrusion-emissive-strength': 0, 'fill-extrusion-vertical-gradient': false } });
   map.addLayer({ id: 'fp-sel', type: 'line', source: 'fp', slot: 'top', filter: ['get', 'sel'], maxzoom: 14.8,
     paint: { 'line-color': '#fff', 'line-width': 2 } });
 

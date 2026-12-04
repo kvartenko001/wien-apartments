@@ -163,6 +163,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 .dcap{position:absolute;left:14px;top:14px;z-index:3;max-width:min(360px,calc(100% - 150px));background:#12141aee;border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(8px);pointer-events:none}.dcap b{display:block;font:700 15px/1.25 Inter}.dcap span{display:block;font-size:12.5px;color:#cfd2da;margin-top:5px;line-height:1.4}
 .dload{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:#12141aee;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#cfd2da;opacity:0;transition:opacity .3s;pointer-events:none}.dload.on{opacity:1}
 @media(max-width:900px){.demo{grid-template-columns:1fr}.lp{height:auto;max-height:52vh}.dmapw{height:62vh;order:-1}.dcap{max-width:calc(100% - 120px);padding:9px 11px}.dcap span{display:none}}
+#nbkv div{font-size:14px}
 </style>
 </head>
 <body>
@@ -240,13 +241,13 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
           <div class="kv" style="margin:0 0 10px" id="tkv"><div>2021<span>год</span></div><div>112 м<span>высота</span></div><div>A<span>энергия</span></div></div>
           <div class="tags" id="ttags"><b>Лифт</b><b>Паркинг</b><b>Бассейн</b><b>Консьерж</b></div><small style="display:block;margin-top:8px">Фото: are.at, triiiple.at</small></div>
         <div class="ov2" data-o="2"><h4>Квартиры в доме</h4><small id="tsum">аренда и покупка</small><div id="tflats" style="margin-top:8px"></div></div>
-        <div class="ov" data-o="3"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><span class="ring" id="ring">0</span><span><h4>Vienna Twentytwo</h4><small>оценка локации · пара без детей · «отлично»</small></span></div>
-          <div class="bar"><span>Транспорт</span><i><u style="--w:94%"></u></i><b>94</b></div><div class="bar"><span>Каждый день</span><i><u style="--w:99%"></u></i><b>99</b></div><div class="bar"><span>Зелень</span><i><u style="--w:81%"></u></i><b>81</b></div><div class="bar"><span>Спорт и больница</span><i><u style="--w:76%"></u></i><b>76</b></div><div class="bar"><span>Тишина</span><i><u style="--w:12%;background:#f87171"></u></i><b>12</b></div><div class="bar"><span>Климат летом</span><i><u style="--w:69%"></u></i><b>69</b></div><div class="bar"><span>Безопасность</span><i><u style="--w:94%"></u></i><b>94</b></div></div>
+        <div class="ov" data-o="3"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><span class="ring" id="ring">0</span><span><h4>Marina Tower</h4><small>оценка локации · пара без детей · «хорошо»</small></span></div>
+          <div class="bar"><span>Транспорт</span><i><u style="--w:90%"></u></i><b>90</b></div><div class="bar"><span>Каждый день</span><i><u style="--w:66%"></u></i><b>66</b></div><div class="bar"><span>Зелень</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Спорт и больница</span><i><u style="--w:84%"></u></i><b>84</b></div><div class="bar"><span>Тишина</span><i><u style="--w:0%;background:#f87171"></u></i><b>0</b></div><div class="bar"><span>Климат летом</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Безопасность</span><i><u style="--w:38%;background:#fbbf24"></u></i><b>38</b></div></div>
         <div class="ov" data-o="4"><small>Grünblick → Работа · по расписанию Wiener Linien</small><div class="big" style="margin:6px 0 8px">27 мин</div>
           <div class="leg"><span class="ln" style="background:#555">пешком</span>3 мин до Stadion</div><div class="leg"><span class="ln" style="background:#a862a4">U2</span>12 мин до Volkstheater</div><div class="leg"><span class="ln" style="background:#ef7c00">U3</span>4 мин до Westbahnhof</div><div class="leg"><span class="ln" style="background:#555">пешком</span>4 мин</div></div>
         <div class="ov" data-o="5" id="nbov"><span class="nbt">новостройка · строится</span><h4 id="nbn">GOOD MUTH</h4><small id="nba">Muthgasse 109b · 19-й район</small>
-          <div class="kv" style="margin:10px 0" id="nbkv"></div>
-          <div class="row" style="border-top:0"><span>Квартира от</span><b id="nbp"></b></div><div class="row"><span>Свой взнос 20 %</span><b id="nbd"></b></div><div class="row"><span>Срок · ставка (пример)</span><b>30 лет · 3,5 %</b></div><div class="row" style="align-items:end"><span>Платёж в месяц</span><span class="big" id="nbm"></span></div></div>
+          <div class="kv" style="margin:10px 0;font-size:14px" id="nbkv"></div>
+          <div class="row" style="border-top:0"><span>Квартира от</span><b id="nbp"></b></div><div class="row"><span>Свой взнос 20 %</span><b id="nbd"></b></div><div class="row"><span>Пример: срок · ставка</span><b>30 лет · 3,5 %</b></div><div class="row" style="align-items:end"><span>Платёж в месяц</span><span class="big" id="nbm"></span></div></div>
       </div>
       <div class="stexts">
         <div class="st" data-k="0"><div class="eyebrow">Аренда и покупка</div><h3>Вся Вена в одной ленте</h3>
@@ -256,7 +257,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
         <div class="st" data-k="2"><div class="eyebrow">Карточка дома</div><h3>Всё о доме в одном месте</h3>
           <ul><li>Дом подсвечивается <b>янтарным в 3D по настоящей форме</b>: башни, ступени, корпуса.</li><li><b>Год постройки, высота здания, энергокласс</b> и фотографии дома.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса на крыше, консьерж.</li><li><b>Все квартиры в доме</b> — карточками и таблицей: цена, площадь, комнаты, этаж, цена за м².</li><li>Кнопка <b>«Облёт»</b> — камера обходит дом по кругу, видно всё вокруг.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
         <div class="st" data-k="3"><div class="eyebrow">Оценка локации</div><h3>Место — в одной цифре от 0 до 100</h3>
-          <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li><li>Оценка честная: у башни рядом с трассой «Тишина» будет низкой, даже если всё остальное отлично.</li></ul></div>
+          <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li><li>Оценка честная: у башни рядом с трассой «Тишина» будет нулевой, даже если всё остальное отлично.</li></ul></div>
         <div class="st" data-k="4"><div class="eyebrow">Дорога</div><h3>Сколько ехать до твоей жизни</h3>
           <ul><li>Отметь <b>свои точки</b>: работа, школа, детский сад, спортзал.</li><li>Для каждого дома Grätzl считает дорогу <b>по расписанию Wiener Linien</b>: линии, пересадки, сколько идти пешком.</li><li>Маршрут <b>рисуется на карте</b> цветами линий.</li><li>Рядом — время <b>на машине с пробками</b>, для сравнения.</li></ul></div>
         <div class="st" data-k="5"><div class="eyebrow">Покупка</div><h3>Новостройки и ипотека</h3>
@@ -422,7 +423,7 @@ function sTint(hs){try{const st=sm.style.fragments[0].style,L=st.stylesheet.laye
 function grow(layer,total,dur,my,cb){ const t0=performance.now(); const f=now=>{ if(my!==tok) return; const p=reduce?1:Math.min(1,(now-t0)/dur), n=Math.round(p*p*total); sm.setFilter(layer,['<',['get','i'],n]); cb&&cb(n); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function sRoute(){cancelAnimationFrame(sdraw);const legs=[[[sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
   const total=legs.reduce((a,l)=>a+l[0].length,0),t0=performance.now(),dur=reduce?1:4600; let shown=0;
-  const mid=a=>a[Math.floor(a.length/2)], labs=[[sd.u2.length+2,pt(mid(sd.u2),{n:'U2',c:'#a862a4'})],[sd.u2.length+sd.u3.length+2,pt(mid(sd.u3),{n:'U3',c:'#ef7c00'})]];
+  const li=a=>Math.floor(a.length*.45), labs=[[2+li(sd.u2),pt(sd.u2[li(sd.u2)],{n:'U2',c:'#a862a4'})],[2+sd.u2.length+li(sd.u3),pt(sd.u3[li(sd.u3)],{n:'U3',c:'#ef7c00'})]];
   const f=now=>{const n=Math.max(2,Math.round(Math.min(1,(now-t0)/dur)*total));let left=n;const fs=[];
     for(const [p,c] of legs){if(left<2)break;const k=Math.min(p.length,left);fs.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:p.slice(0,k)}});left-=k;}
     sm.getSource('route').setData(fcol(fs)); const ls=labs.filter(l=>n>=l[0]).map(l=>l[1]); if(ls.length!==shown){shown=ls.length;sm.getSource('rlab').setData(fcol(ls));}
@@ -436,17 +437,17 @@ async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList
   const v=(ids,on)=>ids.forEach(id=>sm.getLayer(id)&&sm.setLayoutProperty(id,'visibility',on?'visible':'none'));
   v(['mk'],k===0); v(['pins-h','pins','pins-l'],k===1); v(['dev','pick-h','pick','pick-l'],k===5); v(['pts','pts-l'],k===4);
   sm.getSource('route').setData(fcol([])); sm.getSource('rlab').setData(fcol([]));
-  const T=H['TrIIIple'], V=H['Vienna Twentytwo'], P=SD&&SD.pick;
-  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly(CITY,1800); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
-  if(k===1){ await fly({center:[16.404,48.212],zoom:11.55,pitch:46,bearing:-14},2400); if(my!==tok) return; sRotate(.012); }
-  if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.35,pitch:60,bearing:140},3000); if(my!==tok) return; ovOn(2); sRotate(); }
-  if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.43235,48.24388],zoom:15.9,pitch:62,bearing:-30},3000); if(my!==tok) return; ovOn(3);
-    const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(80,x+2);r.textContent=x;if(x>=80)clearInterval(sGo.t)},35); sRotate(); }
-  if(k===4){ await fly({center:sd.home,zoom:16.2,pitch:60,bearing:-35},2600); if(my!==tok) return; sRotate(); await wait(1800); if(my!==tok) return; cancelAnimationFrame(sspin);
+  const T=H['TrIIIple'], V=H['Marina Tower'], P=SD&&SD.pick, pad=innerWidth<900?{top:0,left:0,right:110,bottom:130}:{top:0,left:0,right:300,bottom:0};
+  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:{top:0,left:0,right:0,bottom:0}},1800); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
+  if(k===1){ await fly({center:[16.404,48.212],zoom:11.55,pitch:46,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},2400); if(my!==tok) return; sRotate(.012); }
+  if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.35,pitch:60,bearing:140,padding:pad},3000); if(my!==tok) return; ovOn(2); sRotate(); }
+  if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.4302,48.2068],zoom:16.3,pitch:62,bearing:40,padding:pad},3000); if(my!==tok) return; ovOn(3);
+    const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(74,x+2);r.textContent=x;if(x>=74)clearInterval(sGo.t)},35); sRotate(); }
+  if(k===4){ await fly({center:sd.home,zoom:16.2,pitch:60,bearing:-35,padding:pad},2600); if(my!==tok) return; sRotate(); await wait(1800); if(my!==tok) return; cancelAnimationFrame(sspin);
     const bb=new mapboxgl.LngLatBounds(); [sd.home,sd.work,...sd.u2,...sd.u3].forEach(c=>bb.extend(c));
-    const sm_=innerWidth<900; sm.fitBounds(bb,{padding:sm_?{top:50,bottom:150,left:40,right:40}:{top:80,bottom:90,left:70,right:340},pitch:30,bearing:0,duration:reduce?0:2600}); await wait(2300); if(my!==tok) return; ovOn(4); sRoute(); }
-  if(k===5){ sm.setFilter('dev',['<',['get','i'],0]); await fly({center:[16.375,48.218],zoom:11.1,pitch:0,bearing:0},2000); if(my!==tok) return; grow('dev',devN,2000,my); await wait(3000); if(my!==tok) return;
-    await fly({center:P?[P.lng,P.lat]:[16.36959,48.253],zoom:15.7,pitch:56,bearing:20},3200); if(my!==tok) return; ovOn(5); sRotate(.035); } }
+    const sm_=innerWidth<900; sm.setPadding({top:0,left:0,right:0,bottom:0}); sm.fitBounds(bb,{padding:sm_?{top:50,bottom:150,left:40,right:40}:{top:80,bottom:90,left:70,right:340},pitch:30,bearing:0,duration:reduce?0:2600}); await wait(2300); if(my!==tok) return; ovOn(4); sRoute(); }
+  if(k===5){ sm.setFilter('dev',['<',['get','i'],0]); await fly({center:[16.375,48.218],zoom:11.1,pitch:0,bearing:0,padding:{top:0,left:0,right:0,bottom:0}},2000); if(my!==tok) return; grow('dev',devN,2000,my); await wait(3000); if(my!==tok) return;
+    await fly({center:P?[P.lng,P.lat]:[16.36959,48.253],zoom:15.7,pitch:56,bearing:20,padding:pad},3200); if(my!==tok) return; ovOn(5); sRotate(.035); } }
 sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:'-45% 0px -45% 0px'}).observe(e));
 function sFill(){ if(!SD) return;
   const hs=SD.houses.filter(h=>!/Tower Homes/.test(h.name)); hs.forEach(h=>H[hname(h.name)]=h);
@@ -478,7 +479,7 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
       try{ sm.addLayer({id:'hs-clip',type:'clip',source:'hs',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
       addL(sm,{id:'hs-3d',type:'fill-extrusion',source:'hs',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','mh'],'fill-extrusion-vertical-gradient':false}});
       sm.addSource('mask',{type:'geojson',data:fcol(masks)});
-      sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#15171e','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':.25,'fill-extrusion-vertical-gradient':false}});
+      sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#3a3f46','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':0,'fill-extrusion-vertical-gradient':false}});
       mkN=c.length; sm.addSource('mk',{type:'geojson',data:fcol(c.map((x,i)=>pt([x[0],x[1]],{i,fit:x[2]<=1800&&x[3]>=50,nw:!!x[5]})))});
       addL(sm,{id:'mk',type:'circle',source:'mk',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,['case',['get','nw'],3.6,2.6],16,7],'circle-color':['case',['get','fit'],'#5eead4','#8a93a3'],'circle-stroke-color':['case',['get','nw'],'#ffffff','#0b0d10'],'circle-stroke-width':['case',['get','nw'],1.6,.8]}});
       sm.addSource('pins',{type:'geojson',data:fcol(hs.map(h=>pt([+h.lng,+h.lat],{n:hname(h.name)})))});
@@ -500,7 +501,7 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
       addL(sm,{id:'pts',type:'circle',source:'pts',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':10,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':3}});
       addL(sm,{id:'pts-l',type:'symbol',source:'pts',slot:'top',layout:{visibility:'none','text-field':['get','t'],'text-size':16,'text-offset':[0,1.2],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':2}});
       const mh=hs.filter(h=>h.mh).map(h=>+h.mh); const tt=setInterval(()=>{ if(sm.style.fragments?.[0]?.style?.stylesheet){ sTint(mh.length?mh:[154,117.875]); clearInterval(tt);} },400);
-      sready=true; $('smap').classList.add('ready'); const k=sstep<0?0:sstep; sstep=-1; sGo(k);
+      sready=true; window.__sm=sm; $('smap').classList.add('ready'); const k=sstep<0?0:sstep; sstep=-1; sGo(k);
     });
   }catch(err){ console.warn('story',err); }
 },{rootMargin:'300px'}).observe(document.querySelector('.story'));
@@ -707,7 +708,7 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting||lInit) return; lIni
       lm.on('click','pl-stn',ev=>{ const p=ev.features[0].properties; pop(ev.lngLat,`<b>${esc(p.name)}</b><br>${esc(p.line)}, ${esc(p.open)}<br><small>${esc(p.note||'')}</small>`); });
       for(const id of ['nt-line','tp-line']) lm.on('click',id,ev=>pop(ev.lngLat,esc(ev.features[0].properties.note)));
       ['mp-dot','osm-dot','mk-dot','pl-stn','nt-line','tp-line'].forEach(hand);
-      lready=true; for(const id of ['subway','sbahn','planned','bez']) lApply(id);
+      lready=true; window.__lm=lm; for(const id of ['subway','sbahn','planned','bez']) lApply(id);
     });
   }catch(err){ console.warn('layers',err); }
 },{rootMargin:'400px'}).observe($('lmap'));
