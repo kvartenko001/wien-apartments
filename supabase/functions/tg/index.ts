@@ -2,6 +2,7 @@
 // Токен бота читается из секретов функции; наружу не выдаётся.
 const APP = "https://kvartenko001.github.io/wien-apartments/";
 const IMG = APP + "assets/tg/";
+const SITE = APP + "site/";
 const NAMES = ["TELEGRAM_BOT_TOKEN", "GRAETZL_BOT_TOKEN", "GRATZL_BOT_TOKEN", "TG_BOT_TOKEN", "BOT_TOKEN", "TELEGRAM_TOKEN"];
 function token(): string | null {
   for (const n of NAMES) { const v = Deno.env.get(n); if (v) return v.trim(); }
@@ -25,7 +26,7 @@ async function guide(): Promise<Record<string, Node>> {
 function markup(g: Record<string, Node>, n: Node) {
   let kb = n.kb; if (typeof kb === "string") kb = g[kb]?.kb as [string, string][][];
   if (!Array.isArray(kb)) kb = [[["🏠 Открыть Grätzl", "open"]], [["← Все разделы", "menu"]]];
-  return { inline_keyboard: kb.map((row) => row.map(([text, key]) => key === "open" ? { text, web_app: { url: APP } } : { text, callback_data: key })) };
+  return { inline_keyboard: kb.map((row) => row.map(([text, key]) => key === "open" ? { text, web_app: { url: APP } } : key === "site" ? { text, url: SITE } : /^https:\/\//.test(key) ? { text, url: key } : { text, callback_data: key })) };
 }
 async function send(tok: string, chat: number, key: string) {
   const g = await guide(), n = g[key] || g.menu || g.start, kb = markup(g, n);
@@ -49,7 +50,8 @@ Deno.serve(async (req: Request) => {
         { command: "start", description: "Открыть Grätzl и инструкции" }, { command: "rent", description: "Аренда: лента и фильтры" },
         { command: "buy", description: "Покупка и новостройки" }, { command: "houses", description: "Мои дома" },
         { command: "map", description: "3D-карта" }, { command: "layers", description: "Слои карты" },
-        { command: "calc", description: "Расчёты: мебель и ипотека" }, { command: "help", description: "Все разделы" } ] }),
+        { command: "calc", description: "Расчёты: мебель и ипотека" }, { command: "site", description: "Сайт Grätzl: всё о сервисе" },
+        { command: "help", description: "Все разделы" } ] }),
       menu: await api(tok, "setChatMenuButton", { menu_button: { type: "web_app", text: "Открыть", web_app: { url: APP } } }),
     });
   }
@@ -61,7 +63,7 @@ Deno.serve(async (req: Request) => {
       if (c.message?.chat?.id) await send(tok, c.message.chat.id, String(c.data || "menu"));
     } else if (u.message?.chat?.id) {
       const txt = String(u.message.text || "").trim().toLowerCase().split(/[\s@]/)[0];
-      const key = ({ "/start": "start", "/help": "menu", "/rent": "rent", "/buy": "buy", "/houses": "houses", "/calc": "calc", "/map": "map3d", "/layers": "layers" } as Record<string, string>)[txt] || "menu";
+      const key = ({ "/start": "start", "/help": "menu", "/rent": "rent", "/buy": "buy", "/houses": "houses", "/calc": "calc", "/map": "map3d", "/layers": "layers", "/site": "site" } as Record<string, string>)[txt] || "menu";
       await send(tok, u.message.chat.id, key);
     }
   } catch (e) { console.error("tg", e); }
