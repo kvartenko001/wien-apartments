@@ -36,7 +36,7 @@ section{padding:clamp(64px,9vw,120px) 0;position:relative}
 
 /* hero */
 .hero{min-height:100svh;padding:0;display:flex;align-items:flex-end;overflow:hidden}
-#map,.hero .fallback{position:absolute;inset:0}.hero .fallback{background:#0a0b0f url(../assets/tg/g_3d.jpg) center/cover;opacity:0;transition:opacity .6s}.hero.nomap .fallback{opacity:.55}
+#map,.hero .fallback{position:absolute;inset:0}#map{opacity:0;transition:opacity 1s}#map.ready{opacity:1}.hero .fallback{background:#0a0b0f url(../assets/tg/g_3d.jpg) center/cover;opacity:0;transition:opacity .6s}.hero.nomap .fallback{opacity:.55}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08090cf2 0,#08090cb3 34%,#08090c00 62%),linear-gradient(0deg,#08090c 0,#08090c00 30%);pointer-events:none}
 .hero .wrap{position:relative;z-index:3;padding:120px 0 64px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:end}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
@@ -66,10 +66,29 @@ section{padding:clamp(64px,9vw,120px) 0;position:relative}
 .feat:nth-of-type(even) .pic{order:2}
 .pic{position:relative}.pic img{width:100%;display:block;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 30px 70px #0009}
 .pic.duo img+img{position:absolute;width:52%;right:-4%;bottom:-8%;box-shadow:0 24px 60px #000c}
-.feat ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}.feat li{padding-left:22px;position:relative;color:#cfd2da}.feat li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.feat li b{color:var(--ink)}
+.feat ul,.st ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}.feat li,.st li{padding-left:22px;position:relative;color:#cfd2da}.feat li::before,.st li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.feat li b,.st li b{color:var(--ink)}
 @media(max-width:860px){.feat{grid-template-columns:1fr}.feat:nth-of-type(even) .pic{order:0}.pic.duo img+img{position:static;width:100%;margin-top:14px}}
 
+
+/* story */
+.story{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,64px);margin-top:36px}
+.smapw{position:sticky;top:11vh;height:78vh;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#0b0c10 url(../assets/tg/welcome.jpg) center/cover}
+#smap{position:absolute;inset:0;opacity:0;transition:opacity .8s}#smap.ready{opacity:1}
+.st{min-height:84vh;display:flex;flex-direction:column;justify-content:center;opacity:.3;transition:opacity .45s}.st.on{opacity:1}.st h3{font-size:clamp(24px,2.5vw,32px);font-weight:700}
+.ov{position:absolute;right:18px;bottom:18px;width:min(320px,calc(100% - 36px));background:#12141af0;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 30px 70px #000b;backdrop-filter:blur(10px);opacity:0;transform:perspective(900px) rotateY(-9deg) translateY(30px);transform-origin:right center;transition:opacity .6s .2s,transform .6s .2s;pointer-events:none}
+.ov.on{opacity:1;transform:perspective(900px) rotateY(-9deg)}.ov.late{transition-delay:1.6s}
+.ov h4{margin:0;font:700 17px/1.2 Inter}.ov small{color:var(--mute);font-size:12px}
+.fwin{height:292px;overflow:hidden;margin-top:10px;mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000)}.flist{display:grid;gap:8px;animation:fscroll 22s linear infinite}
+@keyframes fscroll{to{transform:translateY(-50%)}}
+.fc{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;border-left:3px solid transparent}.fc.new{border-left-color:#6fd36f}.fc b{font:700 15px/1.2 Inter}.fc span{font-size:12px;color:var(--mute);display:block;margin-top:3px}.fc em{font:600 11px/1 Inter;font-style:normal;color:var(--mute);align-self:center}
+.pwin{overflow:hidden;border-radius:12px;margin:12px 0;aspect-ratio:16/10;background:var(--panel2)}.ptrack{display:flex;height:100%;animation:pslide 9s infinite}.ptrack img{flex:0 0 100%;width:100%;height:100%;object-fit:cover}
+@keyframes pslide{0%,28%{transform:translateX(0)}33%,61%{transform:translateX(-100%)}66%,94%{transform:translateX(-200%)}100%{transform:translateX(0)}}
+.bar{display:grid;grid-template-columns:1fr 84px 30px;gap:10px;align-items:center;font-size:13px;padding:5px 0}.bar i{height:5px;border-radius:5px;background:var(--line);overflow:hidden;display:block}.bar i u{display:block;height:100%;width:0;background:#6fd36f;border-radius:5px;transition:width 1.1s .5s}.ov.on .bar i u{width:var(--w)}.bar b{font:600 13px/1 ui-monospace,Menlo,monospace;text-align:right}
+.leg{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 0;opacity:0;transform:translateX(10px);transition:opacity .4s,transform .4s}.ov.on .leg{opacity:1;transform:none}.leg:nth-child(3){transition-delay:1.2s}.leg:nth-child(4){transition-delay:2.6s}.leg:nth-child(5){transition-delay:3.6s}.leg:nth-child(6){transition-delay:4.3s}
+.ln{font:700 12px/1 Inter;padding:5px 8px;border-radius:6px;color:#fff;min-width:34px;text-align:center}
+@media(max-width:900px){.story{grid-template-columns:1fr;gap:0}.smapw{top:62px;height:52vh;z-index:2;box-shadow:0 20px 40px #000c}.st{min-height:64vh;justify-content:flex-start;padding-top:34px}.ov{right:10px;bottom:10px;width:min(270px,calc(100% - 20px));padding:12px;transform:translateY(20px)}.ov.on{transform:none}.fwin{height:180px}}
+@media(prefers-reduced-motion:reduce){.flist,.ptrack{animation:none}}
 /* layers */
 .layers{background:linear-gradient(#0c0d12,#08090c)}
 .ltabs{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 26px}
@@ -177,40 +196,37 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
   <div class="wrap">
     <div class="rv"><div class="eyebrow">Как это работает</div><h2>От ленты до дома, <span class="am">в котором хочется жить</span></h2></div>
 
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_feedmap.jpg" alt="Объявления из ленты на карте Вены"></div>
-      <div><div class="eyebrow">Аренда и покупка</div><h3 style="font-size:28px;font-weight:700">Вся Вена в одной ленте</h3>
-      <ul><li><b>Два режима</b> — аренда и покупка, у каждого своя лента и свои фильтры.</li><li><b>Фильтры по делу:</b> цена, площадь, комнаты, районы, только от частника, цена снижалась, новые за два дня.</li><li><b>Лента = карта.</b> На карте ровно те квартиры, что прошли фильтр; несколько квартир по одному адресу видны каждая.</li><li><b>Избранное</b> и сортировка по цене, новизне и выгоде относительно района.</li></ul></div>
-    </div>
-
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_myhouses.jpg" alt="Список отслеживаемых домов и Marina Tower в 3D"></div>
-      <div><div class="eyebrow">Мои дома</div><h3 style="font-size:28px;font-weight:700">Следи за домом, а не за объявлением</h3>
-      <ul><li>Понравился дом — <b>добавь его одним нажатием</b> из объявления, по названию ЖК или кликом на карте.</li><li>Дом <b>подсвечивается янтарным в 3D</b> по настоящей форме: башни, ступени, корпуса.</li><li>Все квартиры, которые в нём сдаются и продаются, <b>собираются сами</b> — с ценой, площадью и этажом.</li><li>Дома для аренды и для покупки — <b>отдельные списки</b>.</li></ul></div>
-    </div>
-
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_house.jpg" alt="Карточка дома TrIIIple"></div>
-      <div><div class="eyebrow">Карточка дома</div><h3 style="font-size:28px;font-weight:700">Всё о доме в одном месте</h3>
-      <ul><li><b>Год постройки, высота, энергокласс</b> и фотографии.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса, консьерж.</li><li><b>Что рядом</b> — минуты пешком до магазина, аптеки, школы, врача, парка.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
-    </div>
-
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_score.jpg" alt="Оценка локации дома: 81 из 100"></div>
-      <div><div class="eyebrow">Оценка локации</div><h3 style="font-size:28px;font-weight:700">Место — в одной цифре от 0 до 100</h3>
-      <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li></ul></div>
-    </div>
-
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_commute.jpg" alt="Маршрут от дома до работы: 27 минут на U2 и U3"></div>
-      <div><div class="eyebrow">Дорога</div><h3 style="font-size:28px;font-weight:700">Сколько ехать до твоей жизни</h3>
-      <ul><li>Отметь <b>свои точки</b>: работа, школа, детский сад, спортзал.</li><li>Для каждого дома Grätzl считает дорогу <b>по расписанию Wiener Linien</b>: линии, пересадки, сколько идти пешком.</li><li>Рядом — время <b>на машине с пробками</b>, для сравнения.</li></ul></div>
-    </div>
-
-    <div class="feat rv">
-      <div class="pic"><img loading="lazy" src="../assets/tg/g_mortgage.jpg" alt="Расчёт ипотеки"></div>
-      <div><div class="eyebrow">Покупка</div><h3 style="font-size:28px;font-weight:700">Ипотека и новостройки</h3>
-      <ul><li>Задай <b>взнос, ставку и срок</b> один раз — платёж в месяц появится у каждой квартиры.</li><li><b>Расходы при покупке</b> считаются сами: налог, Grundbuch, маклер, договор — обычно 9–12 % сверху.</li><li><b>Новостройки Вены</b> на карте: тип проекта, срок сдачи, застройщик, что ещё в продаже.</li></ul></div>
+    <div class="story">
+      <div class="smapw"><div id="smap" aria-hidden="true"></div>
+        <div class="ov" data-o="0"><small>Лента · аренда · 2-й и 3-й район</small><div class="fwin"><div class="flist" id="flist"></div></div></div>
+        <div class="ov" data-o="1"><small>Наши дома</small>
+          <div class="fc" style="margin-top:10px;border-left-color:var(--amber)"><div><b>Danube Flats</b><span>22-й район · 180 м</span></div><em>от 1 900 €</em></div>
+          <div class="fc" style="margin-top:8px;border-left-color:var(--amber)"><div><b>TrIIIple</b><span>3-й район · 112 м</span></div><em>3 башни</em></div>
+          <div class="fc" style="margin-top:8px;border-left-color:var(--amber)"><div><b>Marina Tower</b><span>2-й район · 140 м</span></div><em>у Дуная</em></div></div>
+        <div class="ov late" data-o="2"><h4>TrIIIple</h4><small>Schnirchgasse 9–11 · 3-й район</small>
+          <div class="pwin"><div class="ptrack"><img referrerpolicy="no-referrer" loading="lazy" src="https://www.are.at/fileadmin/user_upload/01_Immobilien/002_Triiiple/TrIIIple_1_Pichlkastner.jpg" alt="TrIIIple снаружи"><img referrerpolicy="no-referrer" loading="lazy" src="https://triiiple.at/wp_contents/uploads/2019/10/triiiple_navimage_wohnungen360.jpg" alt="Квартира в TrIIIple"><img referrerpolicy="no-referrer" loading="lazy" src="https://triiiple.at/wp_contents/uploads/2021/12/zugeschnitten-1_hs_triiiple_fin-01c-christian-pichlkastner.jpg" alt="TrIIIple"></div></div>
+          <div class="kv" style="margin:0 0 10px"><div>2021<span>год</span></div><div>112 м<span>высота</span></div><div>A<span>энергия</span></div></div>
+          <div class="tags"><b>Лифт</b><b>Паркинг</b><b>Бассейн</b><b>Консьерж</b></div><small style="display:block;margin-top:8px">Фото: are.at, triiiple.at</small></div>
+        <div class="ov late" data-o="3"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><span class="ring" id="ring">0</span><span><h4>Danube Flats</h4><small>оценка локации · пара без детей</small></span></div>
+          <div class="bar"><span>Транспорт</span><i><u style="--w:82%"></u></i><b>82</b></div><div class="bar"><span>Каждый день</span><i><u style="--w:93%"></u></i><b>93</b></div><div class="bar"><span>Зелень</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Спорт и здоровье</span><i><u style="--w:85%"></u></i><b>85</b></div><div class="bar"><span>Тишина</span><i><u style="--w:0%"></u></i><b>0</b></div><div class="bar"><span>Климат летом</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Безопасность</span><i><u style="--w:94%"></u></i><b>94</b></div></div>
+        <div class="ov" data-o="4"><small>Дом → Работа · будни, 8:00</small><div class="big" style="margin:6px 0 8px">27 мин</div>
+          <div class="leg"><span class="ln" style="background:#555">пешком</span>3 мин до Stadion</div><div class="leg"><span class="ln" style="background:#a862a4">U2</span>12 мин до Volkstheater</div><div class="leg"><span class="ln" style="background:#ef7c00">U3</span>4 мин до Westbahnhof</div><div class="leg"><span class="ln" style="background:#555">пешком</span>4 мин</div></div>
+        <div class="ov late" data-o="5"><small>Пример расчёта ипотеки</small><div class="row" style="margin-top:10px;border-top:0"><span>Квартира</span><b>420 000 €</b></div><div class="row"><span>Свой взнос 20 %</span><b>84 000 €</b></div><div class="row"><span>Срок · ставка</span><b>30 лет · 3,5 %</b></div><div class="row"><span>Расходы при покупке ~10 %</span><b>42 000 €</b></div><div class="row" style="align-items:end"><span>Платёж в месяц</span><span class="big">1 509 €</span></div></div>
+      </div>
+      <div class="stexts">
+        <div class="st" data-k="0"><div class="eyebrow">Аренда и покупка</div><h3>Вся Вена в одной ленте</h3>
+          <ul><li><b>Два режима</b> — аренда и покупка, у каждого своя лента и свои фильтры.</li><li><b>Фильтры по делу:</b> цена, площадь, комнаты, районы, только от частника, цена снижалась, новые за два дня.</li><li><b>Лента = карта.</b> На карте ровно те квартиры, что прошли фильтр. Несколько квартир по одному адресу видны каждая.</li><li><b>Избранное</b> и сортировка: новые, дешёвые, дешевле за м², выгоднее района.</li><li>Из любого объявления — <b>переход к оригиналу</b> на сайте-источнике.</li></ul></div>
+        <div class="st" data-k="1"><div class="eyebrow">Мои дома</div><h3>Следи за домом, а не за объявлением</h3>
+          <ul><li>Понравился дом — <b>добавь его одним нажатием</b>: из объявления, по названию ЖК или кликом на карте.</li><li>Дом появляется в списке и <b>подсвечивается янтарным в 3D</b> — по настоящей форме: башни, ступени, корпуса.</li><li>Все квартиры, которые в нём сдаются и продаются, <b>собираются сами</b>.</li><li>Дома для аренды и для покупки — <b>отдельные списки</b>; метки «Хотим снять», «Дома мечты», «Наблюдаем».</li></ul></div>
+        <div class="st" data-k="2"><div class="eyebrow">Карточка дома</div><h3>Всё о доме в одном месте</h3>
+          <ul><li><b>Год постройки, высота здания, энергокласс</b> и фотографии дома.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса на крыше, консьерж.</li><li><b>Все квартиры в доме</b> — карточками и таблицей: цена, площадь, комнаты, этаж, цена за м².</li><li><b>Что рядом:</b> минуты пешком до магазина, аптеки, школы, врача и парка.</li><li>Кнопка <b>«Облёт»</b> — камера обходит дом по кругу, видно всё вокруг.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
+        <div class="st" data-k="3"><div class="eyebrow">Оценка локации</div><h3>Место — в одной цифре от 0 до 100</h3>
+          <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li><li>Оценка честная: у дома над трассой «Тишина» будет ноль, даже если всё остальное отлично.</li></ul></div>
+        <div class="st" data-k="4"><div class="eyebrow">Дорога</div><h3>Сколько ехать до твоей жизни</h3>
+          <ul><li>Отметь <b>свои точки</b>: работа, школа, детский сад, спортзал.</li><li>Для каждого дома Grätzl считает дорогу <b>по расписанию Wiener Linien</b>: линии, пересадки, сколько идти пешком.</li><li>Маршрут <b>рисуется на карте</b> цветами линий.</li><li>Рядом — время <b>на машине с пробками</b>, для сравнения.</li></ul></div>
+        <div class="st" data-k="5"><div class="eyebrow">Покупка</div><h3>Ипотека и новостройки</h3>
+          <ul><li>Задай <b>взнос, ставку и срок</b> один раз — платёж в месяц появится у каждой квартиры.</li><li><b>Расходы при покупке</b> считаются сами: налог, Grundbuch, маклер, договор — обычно 9–12 % сверху.</li><li><b>Новостройки Вены</b> на карте: тип проекта, срок сдачи, застройщик, что ещё в продаже.</li><li>Отдельный список домов <b>для покупки</b>.</li></ul></div>
+      </div>
     </div>
   </div>
 </section>
@@ -301,19 +317,23 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 
 /* ---------- герой: подлёт к дому и шаги ---------- */
-const HOME=[16.41425,48.23045], reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HOME=[16.41425,48.23045], START={center:[16.39,48.2],zoom:10.6,pitch:0,bearing:0}, DEST={center:[16.41425,48.23045],zoom:15.9,pitch:62,bearing:-35}, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let map=null, step=0, timer=null, spin=null;
 const chips=[...document.querySelectorAll('.steps .chip')], mocks=[...document.querySelectorAll('.mock')];
 function show(s){step=s;chips.forEach((c,i)=>c.classList.toggle('on',i===s));mocks.forEach(m=>m.classList.toggle('on',+m.dataset.m===s))}
 const hud=m=>document.querySelectorAll('#hud b').forEach(b=>b.classList.toggle('on',m.includes(b.dataset.h)));
 function rotate(){hud(['3d','fly']);cancelAnimationFrame(spin);if(!map||reduce)return;let b=map.getBearing();const f=()=>{b+=.035;map.setBearing(b);spin=requestAnimationFrame(f)};spin=requestAnimationFrame(f)}
 function play(from=0){clearTimeout(timer);cancelAnimationFrame(spin);show(from);
-  if(from===0){hud(['2d']);clearTimeout(play.t);play.t=setTimeout(()=>hud(['3d']),reduce?0:4200);}
-  if(from===0&&map){ if(reduce){map.jumpTo({center:HOME,zoom:15.9,pitch:60,bearing:-35});} else {map.jumpTo({center:[16.39,48.2],zoom:10.6,pitch:0,bearing:0});map.flyTo({center:HOME,zoom:15.9,pitch:62,bearing:-35,duration:9000,essential:true,curve:1.5});} }
-  const wait=from===0?(map&&!reduce?9400:1500):4200;
-  timer=setTimeout(()=>{ if(from<3) play(from+1); },wait); if(from>0) rotate(); }
+  if(from===0){hud(['2d']);clearTimeout(play.t);
+    if(map&&!reduce){map.stop();map.jumpTo(START);play.t=setTimeout(()=>hud(['3d']),4200);
+      map.flyTo({...DEST,duration:9000,essential:true,curve:1.5});
+      map.once('moveend',()=>{ if(step===0) timer=setTimeout(()=>play(1),1400); });}
+    else {if(map)map.jumpTo(DEST);hud(['3d']);timer=setTimeout(()=>play(1),1800);}
+    return;}
+  rotate(); if(from<3) timer=setTimeout(()=>play(from+1),4400); }
 chips.forEach(c=>c.onclick=()=>{ if(+c.dataset.s===0) play(0); else {clearTimeout(timer);show(+c.dataset.s);if(map){map.stop();map.easeTo({center:HOME,zoom:15.9,pitch:62,duration:900});rotate();}} });
 function noMap(){ $('hero').classList.add('nomap'); play(0); }
+show(0);
 (async()=>{
   const tok=window.APP_CONFIG&&window.APP_CONFIG.MAPBOX_TOKEN;
   if(!tok||!window.mapboxgl||!mapboxgl.supported()) return noMap();
@@ -329,12 +349,72 @@ function noMap(){ $('hero').classList.add('nomap'); play(0); }
       map.addSource('home',{type:'geojson',data:{type:'FeatureCollection',features:parts.map(([h,ring])=>({type:'Feature',properties:{h},geometry:{type:'Polygon',coordinates:[ring]}}))}});
       try{ map.addLayer({id:'home-clip',type:'clip',source:'home',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
       map.addLayer({id:'home-3d',type:'fill-extrusion',source:'home',slot:'top',paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1,'fill-extrusion-emissive-strength':1,'fill-extrusion-vertical-gradient':false}});
-      play(0);
+      // предзагрузка: сначала грузим всё вокруг дома, потом показываем карту и летим — здания не «допрыгивают»
+      const idle=ms=>new Promise(r=>{const t=setTimeout(r,ms);map.once('idle',()=>{clearTimeout(t);r()})});
+      map.jumpTo(DEST); await idle(7000); map.jumpTo({...DEST,zoom:13.4,pitch:40}); await idle(3500); map.jumpTo(START); await idle(4000);
+      $('map').classList.add('ready'); play(0);
     });
     // не крутим карту, когда герой не на экране
     new IntersectionObserver(([e])=>{ if(!e.isIntersecting) cancelAnimationFrame(spin); else if(step>0) rotate(); },{threshold:.05}).observe($('hero'));
   }catch(e){ noMap(); }
 })();
+
+
+/* ---------- история: одна карта, шаги при прокрутке ---------- */
+const FEED=[[2085,72,3,3,1],[1200,82,2,3,0],[1879,82,4,3,0],[1499,74,3,3,1],[945,55,2,3,0],[2133,43,2,2,0],[1299,44,2,2,1],[1349,66,3,2,0],[990,50,2.5,2,0]];
+$('flist').innerHTML=[...FEED,...FEED].map(f=>`<div class="fc ${f[4]?'new':''}"><div><b>${eur(f[0])}</b><span>${f[1]} м² · ${String(f[2]).replace('.',',')} комн. · ${f[3]}-й район</span></div><em>${(f[0]/f[1]).toFixed(1).replace('.',',')} €/м²</em></div>`).join('');
+let sm=null, sd=null, sstep=-1, sspin=null, sdraw=null, sready=false;
+const sts=[...document.querySelectorAll('.st')], ovs=[...document.querySelectorAll('.ov')];
+const fcol=f=>({type:'FeatureCollection',features:f});
+function sRotate(){cancelAnimationFrame(sspin);if(reduce)return;let b=sm.getBearing();const f=()=>{b+=.05;sm.setBearing(b);sspin=requestAnimationFrame(f)};sspin=requestAnimationFrame(f)}
+function sTint(hs){try{const st=sm.style.fragments[0].style,L=st.stylesheet.layers.find(l=>l.id==='building-models');if(!sTint.o)sTint.o={c:JSON.parse(JSON.stringify(L.paint['model-color'])),m:JSON.parse(JSON.stringify(L.paint['model-color-mix-intensity'])),e:JSON.parse(JSON.stringify(L.paint['model-emissive-strength']))};
+  const hit=['any',...hs.map(h=>['all',['>',['get','height'],h-.02],['<',['get','height'],h+.02]])];
+  st.setPaintProperty('building-models','model-color',['case',hit,'#ff9500',sTint.o.c]);st.setPaintProperty('building-models','model-color-mix-intensity',['case',hit,1,sTint.o.m]);st.setPaintProperty('building-models','model-emissive-strength',['case',hit,1.15,sTint.o.e]);}catch(e){}}
+function sRoute(){cancelAnimationFrame(sdraw);const legs=[[ [sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
+  const total=legs.reduce((a,l)=>a+l[0].length,0),t0=performance.now(),dur=reduce?1:4600;
+  const f=now=>{const n=Math.max(2,Math.round(Math.min(1,(now-t0)/dur)*total));let left=n;const fs=[];
+    for(const [p,c] of legs){if(left<2)break;const k=Math.min(p.length,left);fs.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:p.slice(0,k)}});left-=k;}
+    sm.getSource('route').setData(fcol(fs)); if(n<total) sdraw=requestAnimationFrame(f);};
+  sdraw=requestAnimationFrame(f);}
+const CAM=[
+ {center:[16.398,48.206],zoom:12.6,pitch:0,bearing:0},
+ {center:[16.421,48.2135],zoom:13.15,pitch:58,bearing:-18},
+ {center:[16.4113,48.1946],zoom:16.5,pitch:60,bearing:140},
+ {center:[16.41425,48.23045],zoom:15.9,pitch:62,bearing:-35},
+ null,
+ {center:[16.4302,48.2068],zoom:16.5,pitch:62,bearing:40}];
+function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList.toggle('on',+e.dataset.k===k)); ovs.forEach(e=>e.classList.toggle('on',+e.dataset.o===k));
+  if(k===3){const r=$('ring');let v=0;clearInterval(sGo.t);sGo.t=setInterval(()=>{v=Math.min(81,v+3);r.textContent=v;if(v>=81)clearInterval(sGo.t)},40);}
+  if(!sready) return; cancelAnimationFrame(sspin); cancelAnimationFrame(sdraw); sm.stop();
+  sm.setLayoutProperty('dots','visibility',k===0?'visible':'none'); sm.setLayoutProperty('pts','visibility',k===4?'visible':'none'); sm.setLayoutProperty('pts-l','visibility',k===4?'visible':'none');
+  sm.getSource('route').setData(fcol([]));
+  if(k===4){ const bb=new mapboxgl.LngLatBounds(); [sd.home,sd.work,...sd.u2].forEach(c=>bb.extend(c)); sm.fitBounds(bb,{padding:{top:70,bottom:70,left:60,right:60},pitch:30,bearing:0,duration:reduce?0:2200}); setTimeout(()=>{ if(sstep===4) sRoute(); },reduce?0:1500); return; }
+  sm.flyTo({...CAM[k],duration:reduce?0:2600,essential:true}); if(k>=2) sm.once('moveend',()=>{ if(sstep===k) sRotate(); }); }
+sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:'-45% 0px -45% 0px'}).observe(e));
+let sInit=false;
+new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFrame(sspin);return;} if(sInit){ if(sready&&sstep>=2&&sstep!==4) sRotate(); return; } sInit=true;
+  const tok=window.APP_CONFIG&&window.APP_CONFIG.MAPBOX_TOKEN; if(!tok||!window.mapboxgl||!mapboxgl.supported()) return;
+  try{ sd=await fetch('story.json').then(r=>r.json()); const parts=await fetch('danube.json').then(r=>r.json());
+    mapboxgl.accessToken=tok;
+    sm=new mapboxgl.Map({container:'smap',style:'mapbox://styles/mapbox/standard',...CAM[0],interactive:false,config:{basemap:{lightPreset:'night',showPointOfInterestLabels:false,showTransitLabels:false,showRoadLabels:false}}});
+    sm.on('style.load',()=>{
+      sm.addSource('home',{type:'geojson',data:fcol(parts.map(([h,ring])=>({type:'Feature',properties:{h},geometry:{type:'Polygon',coordinates:[ring]}})))});
+      try{ sm.addLayer({id:'home-clip',type:'clip',source:'home',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
+      sm.addLayer({id:'home-3d',type:'fill-extrusion',source:'home',slot:'top',paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':1,'fill-extrusion-vertical-gradient':false}});
+      sm.addSource('mask',{type:'geojson',data:fcol(sd.masks.map(m=>({type:'Feature',properties:{h:m.h},geometry:{type:'Polygon',coordinates:m.c}})))});
+      sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',paint:{'fill-extrusion-color':'#15171e','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':.25,'fill-extrusion-vertical-gradient':false}});
+      sm.addSource('dots',{type:'geojson',data:fcol(sd.dots.map(c=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:c}})))});
+      sm.addLayer({id:'dots',type:'circle',source:'dots',slot:'top',paint:{'circle-radius':6,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':2,'circle-emissive-strength':1}});
+      sm.addSource('route',{type:'geojson',data:fcol([])});
+      sm.addLayer({id:'route',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':6,'line-emissive-strength':1}});
+      sm.addSource('pts',{type:'geojson',data:fcol([{type:'Feature',properties:{t:'Дом',c:'#ffb300'},geometry:{type:'Point',coordinates:sd.home}},{type:'Feature',properties:{t:'Работа',c:'#ec4899'},geometry:{type:'Point',coordinates:sd.work}}])});
+      sm.addLayer({id:'pts',type:'circle',source:'pts',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':10,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':3,'circle-emissive-strength':1}});
+      sm.addLayer({id:'pts-l',type:'symbol',source:'pts',slot:'top',layout:{visibility:'none','text-field':['get','t'],'text-size':16,'text-offset':[0,1.2],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':2}});
+      const tt=setInterval(()=>{ if(sm.style.fragments?.[0]?.style?.stylesheet){ sTint([154,117.875]); clearInterval(tt);} },400);
+      sready=true; $('smap').classList.add('ready'); const k=sstep<0?0:sstep; sstep=-1; sGo(k);
+    });
+  }catch(err){}
+},{rootMargin:'300px'}).observe(document.querySelector('.story'));
 
 /* ---------- слои ---------- */
 var lk=0,lj=0,lt=null;
