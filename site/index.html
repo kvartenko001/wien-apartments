@@ -435,11 +435,11 @@ async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList
   if(!sready){ ovOn(k); return; }
   const my=++tok; cancelAnimationFrame(sspin); cancelAnimationFrame(sdraw); sm.stop(); ovOn(k<2?k:-1);
   const v=(ids,on)=>ids.forEach(id=>sm.getLayer(id)&&sm.setLayoutProperty(id,'visibility',on?'visible':'none'));
-  v(['mk'],k===0); v(['pins-h','pins','pins-l'],k===1); v(['dev','pick-h','pick','pick-l'],k===5); v(['pts','pts-l'],k===4);
+  v(['mk'],k===0); v(['big-3d','pins-h','pins-l'],k===1); v(['dev','pick-h','pick','pick-l'],k===5); v(['pts','pts-l'],k===4);
   sm.getSource('route').setData(fcol([])); sm.getSource('rlab').setData(fcol([]));
   const T=H['TrIIIple'], V=H['Marina Tower'], P=SD&&SD.pick, pad=innerWidth<900?{top:0,left:0,right:110,bottom:130}:{top:0,left:0,right:300,bottom:0};
   if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:{top:0,left:0,right:0,bottom:0}},1800); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
-  if(k===1){ await fly({center:[16.404,48.212],zoom:11.55,pitch:46,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},2400); if(my!==tok) return; sRotate(.012); }
+  if(k===1){ await fly({center:[16.404,48.212],zoom:11.65,pitch:52,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},2400); if(my!==tok) return; sRotate(.012); }
   if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.35,pitch:60,bearing:140,padding:pad},3000); if(my!==tok) return; ovOn(2); sRotate(); }
   if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.4302,48.2068],zoom:16.3,pitch:62,bearing:40,padding:pad},3000); if(my!==tok) return; ovOn(3);
     const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(74,x+2);r.textContent=x;if(x>=74)clearInterval(sGo.t)},35); sRotate(); }
@@ -480,12 +480,20 @@ new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFram
       addL(sm,{id:'hs-3d',type:'fill-extrusion',source:'hs',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','mh'],'fill-extrusion-vertical-gradient':false}});
       sm.addSource('mask',{type:'geojson',data:fcol(masks)});
       sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#3a3f46','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':0,'fill-extrusion-vertical-gradient':false}});
-      mkN=c.length; sm.addSource('mk',{type:'geojson',data:fcol(c.map((x,i)=>pt([x[0],x[1]],{i,fit:x[2]<=1800&&x[3]>=50,nw:!!x[5]})))});
-      addL(sm,{id:'mk',type:'circle',source:'mk',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,['case',['get','nw'],3.6,2.6],16,7],'circle-color':['case',['get','fit'],'#5eead4','#8a93a3'],'circle-stroke-color':['case',['get','nw'],'#ffffff','#0b0d10'],'circle-stroke-width':['case',['get','nw'],1.6,.8]}});
-      sm.addSource('pins',{type:'geojson',data:fcol(hs.map(h=>pt([+h.lng,+h.lat],{n:hname(h.name)})))});
-      addL(sm,{id:'pins-h',type:'circle',source:'pins',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':26,'circle-color':'#ffb300','circle-blur':1,'circle-opacity':.55}});
+      mkN=c.length; sm.addSource('mk',{type:'geojson',data:fcol(c.map((x,i)=>pt([x[0],x[1]],{i,fit:x[2]<=1500&&x[3]>=60&&x[4]>=3,nw:!!x[5]})))});
+      addL(sm,{id:'mk',type:'circle',source:'mk',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,['case',['get','nw'],3,2.2],16,7],'circle-opacity':.85,'circle-color':['case',['get','fit'],'#5eead4','#8a93a3'],'circle-stroke-color':['case',['get','nw'],'#ffffff','#0b0d10'],'circle-stroke-width':['case',['get','nw'],1.6,.8]}});
+      // «Мои дома»: на масштабе города настоящий дом — пара пикселей, поэтому рисуем его же силуэт увеличенным (форма и пропорции настоящие)
+      const K=6, MXs=111320*Math.cos(48.2*Math.PI/180), MYs=110574, cs=hs.map(h=>[+h.lng,+h.lat]);
+      for(let it=0;it<40;it++) for(let a=0;a<cs.length;a++) for(let b=a+1;b<cs.length;b++){ const dx=(cs[b][0]-cs[a][0])*MXs, dy=(cs[b][1]-cs[a][1])*MYs, d=Math.hypot(dx,dy)||1, need=620; if(d<need){ const p=(need-d)/2/d; cs[a][0]-=dx*p/MXs; cs[a][1]-=dy*p/MYs; cs[b][0]+=dx*p/MXs; cs[b][1]+=dy*p/MYs; } }
+      const big=[]; hs.forEach((h,i)=>{ const c=[+h.lng,+h.lat], t=cs[i], mv=q=>typeof q[0]==='number'?[t[0]+(q[0]-c[0])*K,t[1]+(q[1]-c[1])*K]:q.map(mv);
+        const fs=h.parts&&h.parts.features&&h.parts.features.length?h.parts.features:(h.foot?[{geometry:h.foot.geometry||h.foot,properties:{h:h.h,mh:0}}]:[]);
+        fs.forEach(f=>big.push({type:'Feature',properties:{h:f.properties.h*K,mh:(f.properties.mh||0)*K},geometry:{type:f.geometry.type,coordinates:mv(f.geometry.coordinates)}})); });
+      sm.addSource('big',{type:'geojson',data:fcol(big)});
+      addL(sm,{id:'big-3d',type:'fill-extrusion',source:'big',slot:'top',maxzoom:13.2,layout:{visibility:'none'},paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','mh'],'fill-extrusion-vertical-gradient':false}});
+      sm.addSource('pins',{type:'geojson',data:fcol(hs.map((h,i)=>pt(cs[i],{n:hname(h.name)})))});
+      addL(sm,{id:'pins-h',type:'circle',source:'pins',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':34,'circle-color':'#ffb300','circle-blur':1,'circle-opacity':.4,'circle-pitch-alignment':'map'}});
       addL(sm,{id:'pins',type:'circle',source:'pins',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':7,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':2.5}});
-      addL(sm,{id:'pins-l',type:'symbol',source:'pins',slot:'top',layout:{visibility:'none','text-field':['get','n'],'text-size':13,'text-offset':[0,1.1],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':false,'text-padding':1},paint:{'text-color':'#ffcf66','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
+      addL(sm,{id:'pins-l',type:'symbol',source:'pins',slot:'top',layout:{visibility:'none','text-field':['get','n'],'text-size':13,'text-offset':[0,.9],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':'#ffcf66','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
       const dv=SD?SD.dev:[]; devN=dv.length; sm.addSource('dev',{type:'geojson',data:fcol(dv.map((x,i)=>pt([x[0],x[1]],{i,fut:x[3]>=2026})))});
       addL(sm,{id:'dev',type:'circle',source:'dev',slot:'top',layout:{visibility:'none'},maxzoom:14.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4,14,7],'circle-color':['case',['get','fut'],'#5eead4','#8a93a3'],'circle-stroke-color':'#0b0d10','circle-stroke-width':1.2}});
       const P=SD&&SD.pick; sm.addSource('pick',{type:'geojson',data:fcol(P?[pt([P.lng,P.lat],{n:P.name+'\nстроится · сдача '+(P.cy||'')})]:[])});
