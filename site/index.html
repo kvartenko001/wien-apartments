@@ -136,6 +136,33 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.mock{transition:none}}
 .mapboxgl-ctrl-logo,.mapboxgl-ctrl-attrib{opacity:.55}
+/* --- v3: история и слои как в сервисе --- */
+.ov{transition:opacity .5s,transform .5s}.ov.late{transition-delay:0s}
+.ov.wide{width:min(360px,calc(100% - 36px))}
+.ohead{display:flex;align-items:center;gap:8px;font:700 15px/1 Inter}.ohead span{font:600 12px/1 Inter;color:#111;background:var(--amber);border-radius:999px;padding:4px 8px}.ohead .fseg{margin-left:auto;display:flex;background:var(--panel2);border-radius:9px;padding:2px;font:500 11px/1 Inter;color:var(--mute)}.ohead .fseg i{font-style:normal;padding:5px 8px;border-radius:7px}.ohead .fseg i.on{background:#2a2e38;color:var(--ink)}
+.fcard{background:#22262c;border:1px solid #2e333a;border-radius:12px;padding:9px 10px}.fcard.new{border-left:3px solid #5eead4}
+.ftop{display:flex;align-items:baseline;gap:8px}.ftop b{font:700 15px/1.2 Inter}.fm{font-size:12px;color:#9aa1aa;flex:1}.star{color:#4b5563;font-size:15px}.star.on{color:#facc15}
+.ft{font-size:12.5px;margin-top:4px;color:#e8eaed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fit{background:rgba(94,234,212,.15);color:#5eead4;border-radius:5px;padding:0 5px;font-size:10px;font-weight:600}
+.fmeta{font-size:11px;color:#6b7280;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fmeta .ours{color:var(--amber);margin-right:4px}.newb{color:#5eead4;font-style:normal}.drop{color:#4ade80;font-style:normal}
+.bcard{background:#22262c;border:1px solid #2e333a;border-left:3px solid var(--amber);border-radius:12px;padding:10px 12px}.bhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.bname{font:600 14px/1.25 Inter}.bmeta{font-size:11.5px;color:#9aa1aa;margin-top:3px}.bprice{font:700 14px/1.2 Inter;text-align:right;white-space:nowrap;color:var(--amber)}.bprice small{display:block;font:400 10.5px/1.3 Inter;color:#6b7280}
+.ov2{position:absolute;left:18px;bottom:18px;width:min(250px,calc(100% - 36px));background:#12141af0;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 30px 70px #000b;backdrop-filter:blur(10px);opacity:0;transform:perspective(900px) rotateY(9deg) translateY(30px);transform-origin:left center;transition:opacity .6s 2.4s,transform .6s 2.4s;pointer-events:none}.ov2.on{opacity:1;transform:perspective(900px) rotateY(9deg)}
+.ov2 h4{margin:0 0 8px;font:700 14px/1.2 Inter}.ov2 small{color:var(--mute);font-size:11.5px}.flat{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.flat b{font-weight:700}.flat span{color:var(--mute)}
+.nbt{display:inline-block;font:600 11px/1 Inter;color:#111;background:#5eead4;border-radius:999px;padding:4px 8px;margin-bottom:8px}
+@media(max-width:900px){.ov2{display:none}.ov.wide{width:min(290px,calc(100% - 20px))}}
+.demo{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+.lp{height:min(78vh,720px);overflow:auto;background:#1c1f24;border:1px solid #2e333a;border-radius:var(--r);padding:16px 16px 20px;scrollbar-width:thin;scrollbar-color:#3a3f46 transparent}
+.dmapw{height:min(78vh,720px)}
+.lp .ftitle{color:#9aa1aa;font:600 12px/1.2 Inter;text-transform:uppercase;letter-spacing:.04em;margin:18px 0 7px;display:flex;align-items:center;justify-content:space-between;gap:8px}.lp .ftitle:first-child{margin-top:0}.lp .ftitle.sm2{font-size:11.5px;letter-spacing:.06em;margin:12px 0 2px}
+.lp .check{display:flex;gap:9px;align-items:center;padding:8px 0;color:#e8eaed;border-bottom:1px solid #2e333a;font-size:14px;cursor:pointer}.lp .check input{accent-color:var(--amber);width:18px;height:18px;flex:none}.lp .check small{color:#6b7280}
+.sw{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%}.sw.ln{height:4px;border-radius:2px}.sw.sq{border-radius:4px}.sw-u{background:url(../img/ubahn.png) center/contain no-repeat;border-radius:0}.sw-s{background:url(../img/sbahn.png) center/contain no-repeat;border-radius:0}
+.lp .lhint{font-size:12.5px;color:#9aa1aa;margin:0 0 8px;line-height:1.45}.lp .src{font-size:11px;color:#6b7280;margin:8px 0 0;line-height:1.5}
+.lp .seg2{display:flex;background:#22262c;border-radius:8px;padding:2px;text-transform:none;letter-spacing:0;font-weight:500}.lp .seg2 button{font:500 11px/1 Inter;color:#9aa1aa;background:none;border:0;padding:5px 9px;border-radius:6px;cursor:pointer}.lp .seg2 button.on{background:var(--amber);color:#111;font-weight:600}
+.optgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.optgrid button{display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:center;text-align:left;background:#22262c;border:1px solid #2e333a;border-radius:10px;padding:8px 9px;color:#e5e7eb;cursor:pointer;font-family:Inter}.optgrid button i{font-style:normal;font-size:16px;grid-row:span 2;text-align:center}.optgrid button b{font-size:13px;font-weight:600}.optgrid button small{font-size:11px;color:#9aa1aa;grid-column:2}.optgrid button.on{background:rgba(251,191,36,.14);border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}.optgrid button.on b{color:var(--amber)}
+.lp .dleg{margin:6px 0 2px;font-size:12px;gap:4px 10px}.lp .dleg i{width:12px;height:12px}
+.hbar{height:10px;border-radius:5px;background:linear-gradient(90deg,#313695,#74add1,#e0f3f8,#fee090,#f46d43,#a50026)}.hlab{display:flex;justify-content:space-between;font-size:11px;color:#9aa1aa;margin-top:4px}
+.dcap{position:absolute;left:14px;top:14px;z-index:3;max-width:min(360px,calc(100% - 150px));background:#12141aee;border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(8px);pointer-events:none}.dcap b{display:block;font:700 15px/1.25 Inter}.dcap span{display:block;font-size:12.5px;color:#cfd2da;margin-top:5px;line-height:1.4}
+.dload{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:3;background:#12141aee;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#cfd2da;opacity:0;transition:opacity .3s;pointer-events:none}.dload.on{opacity:1}
+@media(max-width:900px){.demo{grid-template-columns:1fr}.lp{height:auto;max-height:52vh}.dmapw{height:62vh;order:-1}.dcap{max-width:calc(100% - 120px);padding:9px 11px}.dcap span{display:none}}
 </style>
 </head>
 <body>
@@ -206,34 +233,34 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 
     <div class="story">
       <div class="smapw"><div id="smap" aria-hidden="true"></div>
-        <div class="ov" data-o="0"><small>Лента · аренда · 2-й и 3-й район</small><div class="fwin"><div class="flist" id="flist"></div></div></div>
-        <div class="ov" data-o="1"><small>Наши дома</small>
-          <div class="fc" style="margin-top:10px;border-left-color:var(--amber)"><div><b>Danube Flats</b><span>22-й район · 180 м</span></div><em>от 1 900 €</em></div>
-          <div class="fc" style="margin-top:8px;border-left-color:var(--amber)"><div><b>TrIIIple</b><span>3-й район · 112 м</span></div><em>3 башни</em></div>
-          <div class="fc" style="margin-top:8px;border-left-color:var(--amber)"><div><b>Marina Tower</b><span>2-й район · 140 м</span></div><em>у Дуная</em></div></div>
-        <div class="ov late" data-o="2"><h4>TrIIIple</h4><small>Schnirchgasse 9–11 · 3-й район</small>
+        <div class="ov wide" data-o="0"><div class="ohead">Лента <span id="fcnt">…</span><div class="fseg"><i class="on">Аренда</i><i>Покупка</i></div></div><div class="fwin"><div class="flist" id="flist"></div></div></div>
+        <div class="ov wide" data-o="1"><div class="ohead">Наши дома <span id="hcnt">…</span><div class="fseg"><i class="on">Аренда</i><i>Покупка</i></div></div><div class="fwin"><div class="flist" id="hlist" style="animation-duration:30s"></div></div></div>
+        <div class="ov" data-o="2"><h4>TrIIIple</h4><small>Schnirchgasse 9–11 · 3-й район</small>
           <div class="pwin"><div class="ptrack"><img referrerpolicy="no-referrer" loading="lazy" src="https://www.are.at/fileadmin/user_upload/01_Immobilien/002_Triiiple/TrIIIple_1_Pichlkastner.jpg" alt="TrIIIple снаружи"><img referrerpolicy="no-referrer" loading="lazy" src="https://triiiple.at/wp_contents/uploads/2019/10/triiiple_navimage_wohnungen360.jpg" alt="Квартира в TrIIIple"><img referrerpolicy="no-referrer" loading="lazy" src="https://triiiple.at/wp_contents/uploads/2021/12/zugeschnitten-1_hs_triiiple_fin-01c-christian-pichlkastner.jpg" alt="TrIIIple"></div></div>
-          <div class="kv" style="margin:0 0 10px"><div>2021<span>год</span></div><div>112 м<span>высота</span></div><div>A<span>энергия</span></div></div>
-          <div class="tags"><b>Лифт</b><b>Паркинг</b><b>Бассейн</b><b>Консьерж</b></div><small style="display:block;margin-top:8px">Фото: are.at, triiiple.at</small></div>
-        <div class="ov late" data-o="3"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><span class="ring" id="ring">0</span><span><h4>Danube Flats</h4><small>оценка локации · пара без детей</small></span></div>
-          <div class="bar"><span>Транспорт</span><i><u style="--w:82%"></u></i><b>82</b></div><div class="bar"><span>Каждый день</span><i><u style="--w:93%"></u></i><b>93</b></div><div class="bar"><span>Зелень</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Спорт и здоровье</span><i><u style="--w:85%"></u></i><b>85</b></div><div class="bar"><span>Тишина</span><i><u style="--w:0%"></u></i><b>0</b></div><div class="bar"><span>Климат летом</span><i><u style="--w:100%"></u></i><b>100</b></div><div class="bar"><span>Безопасность</span><i><u style="--w:94%"></u></i><b>94</b></div></div>
-        <div class="ov" data-o="4"><small>Дом → Работа · будни, 8:00</small><div class="big" style="margin:6px 0 8px">27 мин</div>
+          <div class="kv" style="margin:0 0 10px" id="tkv"><div>2021<span>год</span></div><div>112 м<span>высота</span></div><div>A<span>энергия</span></div></div>
+          <div class="tags" id="ttags"><b>Лифт</b><b>Паркинг</b><b>Бассейн</b><b>Консьерж</b></div><small style="display:block;margin-top:8px">Фото: are.at, triiiple.at</small></div>
+        <div class="ov2" data-o="2"><h4>Квартиры в доме</h4><small id="tsum">аренда и покупка</small><div id="tflats" style="margin-top:8px"></div></div>
+        <div class="ov" data-o="3"><div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><span class="ring" id="ring">0</span><span><h4>Vienna Twentytwo</h4><small>оценка локации · пара без детей · «отлично»</small></span></div>
+          <div class="bar"><span>Транспорт</span><i><u style="--w:94%"></u></i><b>94</b></div><div class="bar"><span>Каждый день</span><i><u style="--w:99%"></u></i><b>99</b></div><div class="bar"><span>Зелень</span><i><u style="--w:81%"></u></i><b>81</b></div><div class="bar"><span>Спорт и больница</span><i><u style="--w:76%"></u></i><b>76</b></div><div class="bar"><span>Тишина</span><i><u style="--w:12%;background:#f87171"></u></i><b>12</b></div><div class="bar"><span>Климат летом</span><i><u style="--w:69%"></u></i><b>69</b></div><div class="bar"><span>Безопасность</span><i><u style="--w:94%"></u></i><b>94</b></div></div>
+        <div class="ov" data-o="4"><small>Grünblick → Работа · по расписанию Wiener Linien</small><div class="big" style="margin:6px 0 8px">27 мин</div>
           <div class="leg"><span class="ln" style="background:#555">пешком</span>3 мин до Stadion</div><div class="leg"><span class="ln" style="background:#a862a4">U2</span>12 мин до Volkstheater</div><div class="leg"><span class="ln" style="background:#ef7c00">U3</span>4 мин до Westbahnhof</div><div class="leg"><span class="ln" style="background:#555">пешком</span>4 мин</div></div>
-        <div class="ov late" data-o="5"><small>Пример расчёта ипотеки</small><div class="row" style="margin-top:10px;border-top:0"><span>Квартира</span><b>420 000 €</b></div><div class="row"><span>Свой взнос 20 %</span><b>84 000 €</b></div><div class="row"><span>Срок · ставка</span><b>30 лет · 3,5 %</b></div><div class="row"><span>Расходы при покупке ~10 %</span><b>42 000 €</b></div><div class="row" style="align-items:end"><span>Платёж в месяц</span><span class="big">1 509 €</span></div></div>
+        <div class="ov" data-o="5" id="nbov"><span class="nbt">новостройка · строится</span><h4 id="nbn">GOOD MUTH</h4><small id="nba">Muthgasse 109b · 19-й район</small>
+          <div class="kv" style="margin:10px 0" id="nbkv"></div>
+          <div class="row" style="border-top:0"><span>Квартира от</span><b id="nbp"></b></div><div class="row"><span>Свой взнос 20 %</span><b id="nbd"></b></div><div class="row"><span>Срок · ставка (пример)</span><b>30 лет · 3,5 %</b></div><div class="row" style="align-items:end"><span>Платёж в месяц</span><span class="big" id="nbm"></span></div></div>
       </div>
       <div class="stexts">
         <div class="st" data-k="0"><div class="eyebrow">Аренда и покупка</div><h3>Вся Вена в одной ленте</h3>
-          <ul><li><b>Два режима</b> — аренда и покупка, у каждого своя лента и свои фильтры.</li><li><b>Фильтры по делу:</b> цена, площадь, комнаты, районы, только от частника, цена снижалась, новые за два дня.</li><li><b>Лента = карта.</b> На карте ровно те квартиры, что прошли фильтр. Несколько квартир по одному адресу видны каждая.</li><li><b>Избранное</b> и сортировка: новые, дешёвые, дешевле за м², выгоднее района.</li><li>Из любого объявления — <b>переход к оригиналу</b> на сайте-источнике.</li></ul></div>
+          <ul><li><b>Все объявления города</b> — точками на карте и списком рядом. Список и карта показывают одно и то же.</li><li><b>Два режима</b> — аренда и покупка, у каждого своя лента и свои фильтры.</li><li><b>Фильтры по делу:</b> цена, площадь, комнаты, районы, только от частника, цена снижалась, новые за два дня.</li><li><b>«Подходит»</b> — метка на квартирах, которые проходят твои требования.</li><li><b>Избранное</b> и сортировка: новые, дешёвые, дешевле за м², выгоднее района.</li><li>Из любого объявления — <b>переход к оригиналу</b> на сайте-источнике.</li></ul></div>
         <div class="st" data-k="1"><div class="eyebrow">Мои дома</div><h3>Следи за домом, а не за объявлением</h3>
-          <ul><li>Понравился дом — <b>добавь его одним нажатием</b>: из объявления, по названию ЖК или кликом на карте.</li><li>Дом появляется в списке и <b>подсвечивается янтарным в 3D</b> — по настоящей форме: башни, ступени, корпуса.</li><li>Все квартиры, которые в нём сдаются и продаются, <b>собираются сами</b>.</li><li>Дома для аренды и для покупки — <b>отдельные списки</b>; метки «Хотим снять», «Дома мечты», «Наблюдаем».</li></ul></div>
+          <ul><li>Понравился дом — <b>добавь его одним нажатием</b>: из объявления, по названию ЖК или кликом на карте.</li><li>Дома из разных районов собираются <b>в один список и светятся на карте</b> — видно, где они относительно друг друга.</li><li>У каждого дома — <b>цена «от» и число объявлений</b>: все квартиры, которые в нём сдаются и продаются, собираются сами.</li><li>Дома для аренды и для покупки — <b>отдельные списки</b>; метки «Хотим снять», «Дома мечты», «Наблюдаем».</li></ul></div>
         <div class="st" data-k="2"><div class="eyebrow">Карточка дома</div><h3>Всё о доме в одном месте</h3>
-          <ul><li><b>Год постройки, высота здания, энергокласс</b> и фотографии дома.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса на крыше, консьерж.</li><li><b>Все квартиры в доме</b> — карточками и таблицей: цена, площадь, комнаты, этаж, цена за м².</li><li><b>Что рядом:</b> минуты пешком до магазина, аптеки, школы, врача и парка.</li><li>Кнопка <b>«Облёт»</b> — камера обходит дом по кругу, видно всё вокруг.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
+          <ul><li>Дом подсвечивается <b>янтарным в 3D по настоящей форме</b>: башни, ступени, корпуса.</li><li><b>Год постройки, высота здания, энергокласс</b> и фотографии дома.</li><li><b>Удобства:</b> лифт, подземный паркинг, зал, бассейн, сауна, терраса на крыше, консьерж.</li><li><b>Все квартиры в доме</b> — карточками и таблицей: цена, площадь, комнаты, этаж, цена за м².</li><li>Кнопка <b>«Облёт»</b> — камера обходит дом по кругу, видно всё вокруг.</li><li>Данные о доме <b>сверяются по нескольким источникам</b>.</li></ul></div>
         <div class="st" data-k="3"><div class="eyebrow">Оценка локации</div><h3>Место — в одной цифре от 0 до 100</h3>
-          <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li><li>Оценка честная: у дома над трассой «Тишина» будет ноль, даже если всё остальное отлично.</li></ul></div>
+          <ul><li>Восемь частей: <b>транспорт, быт, дети, зелень, спорт и здоровье, тишина, климат летом, безопасность района</b>.</li><li>У каждой части свой вес; профиль «пара без детей» или «общий» меняет веса.</li><li>Видно, <b>лучше скольких квартир рынка</b> это место — сравнение с тысячами реальных адресов.</li><li>Оценка честная: у башни рядом с трассой «Тишина» будет низкой, даже если всё остальное отлично.</li></ul></div>
         <div class="st" data-k="4"><div class="eyebrow">Дорога</div><h3>Сколько ехать до твоей жизни</h3>
           <ul><li>Отметь <b>свои точки</b>: работа, школа, детский сад, спортзал.</li><li>Для каждого дома Grätzl считает дорогу <b>по расписанию Wiener Linien</b>: линии, пересадки, сколько идти пешком.</li><li>Маршрут <b>рисуется на карте</b> цветами линий.</li><li>Рядом — время <b>на машине с пробками</b>, для сравнения.</li></ul></div>
-        <div class="st" data-k="5"><div class="eyebrow">Покупка</div><h3>Ипотека и новостройки</h3>
-          <ul><li>Задай <b>взнос, ставку и срок</b> один раз — платёж в месяц появится у каждой квартиры.</li><li><b>Расходы при покупке</b> считаются сами: налог, Grundbuch, маклер, договор — обычно 9–12 % сверху.</li><li><b>Новостройки Вены</b> на карте: тип проекта, срок сдачи, застройщик, что ещё в продаже.</li><li>Отдельный список домов <b>для покупки</b>.</li></ul></div>
+        <div class="st" data-k="5"><div class="eyebrow">Покупка</div><h3>Новостройки и ипотека</h3>
+          <ul><li><b>Все новостройки Вены на карте</b> — и те, что уже сданы, и те, что только строятся.</li><li>У каждого проекта: <b>срок сдачи, застройщик, сколько квартир ещё в продаже</b>, площади и цены.</li><li>Задай <b>взнос, ставку и срок</b> один раз — платёж в месяц появится у каждой квартиры.</li><li><b>Расходы при покупке</b> считаются сами: налог, Grundbuch, маклер, договор — обычно 9–12 % сверху.</li></ul></div>
       </div>
     </div>
   </div>
@@ -242,19 +269,15 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 <section class="layers" id="layers">
   <div class="wrap">
     <div class="rv"><div class="eyebrow">Слои карты</div><h2>Город, каким его <span class="am">не показывают в объявлениях</span></h2>
-    <p class="lead">Каждый слой включается галочкой, их можно сочетать: квартиры из ленты, шум и метро на одной карте.</p></div>
+    <p class="lead">Это та же карта, что в сервисе. Включай слои галочками, двигай и приближай — их можно сочетать как угодно.</p></div>
     <div class="demo rv">
-      <div class="dside">
-        <div class="ltabs" id="dtabs" style="margin:0 0 18px"></div>
-        <h3 id="dh" style="font-size:24px;font-weight:700"></h3><p id="dp" style="color:#cfd2da;margin-top:10px"></p>
-        <div id="dopts" class="dopts"></div><div id="dleg" class="dleg"></div><p class="src" id="dsrc" style="font-size:13px;color:var(--mute);margin-top:14px"></p>
-      </div>
-      <div class="dmapw"><div id="lmap"></div><div class="dhint">Карту можно двигать и приближать · Ctrl + колесо или два пальца</div>
+      <div class="lp" id="lp"></div>
+      <div class="dmapw"><div id="lmap"></div>
+        <div class="dcap" id="dcap"><b>Транспорт</b><span>Метро, S-Bahn, трамваи и автобусы Вены. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.</span></div>
+        <div class="dload" id="dload">загружаю слой…</div>
+        <div class="dhint">Карту можно двигать и приближать · Ctrl + колесо или два пальца</div>
         <div class="hud" style="top:14px;right:14px"><b id="d2" class="on" role="button" tabindex="0">2D</b><b id="d3" role="button" tabindex="0">3D</b></div></div>
     </div>
-    <div class="rv" style="margin-top:clamp(50px,7vw,90px)"><h3 style="font-size:26px;font-weight:700">И ещё три десятка слоёв</h3><p class="lead" style="margin-top:10px">Магазины, школы, врачи, спорт, зелень, солнце — всё включается в приложении так же, одной галочкой.</p></div>
-    <div class="ltabs" id="ltabs"></div><div class="lbar" id="lbar"><i></i></div>
-    <div class="lview rv"><img id="limg" alt=""><div><h3 id="lh"></h3><p id="lp"></p><p class="src" id="ls"></p><div class="thumbs" id="lth"></div></div></div>
   </div>
 </section>
 
@@ -328,6 +351,9 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 <script src="https://api.mapbox.com/mapbox-gl-js/v3.25.0/mapbox-gl.js"></script>
 <script>
 const $=id=>document.getElementById(id), V='?v=3', IMG='../assets/tg/';
+const TH={theme:'default',lightPreset:'dusk',colorLand:'#1c1f24',colorWater:'#121a24',colorRoads:'#2e333a',colorMotorways:'#3a4049',colorBuildings:'#3a3f46',colorPlaceLabels:'#8b9199',colorRoadLabels:'#5f666e',colorGreenspace:'#22262b',showPointOfInterestLabels:false,showTransitLabels:false};
+const CFG=window.APP_CONFIG||{}, TOK=CFG.MAPBOX_TOKEN, SBK=Object.values(CFG).find(v=>/^sb_publishable/.test(v));
+const rpc=(fn,body={})=>fetch(CFG.SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{ if(!r.ok) throw new Error(fn+' '+r.status); return r.json(); });
 const eur=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' €';
 
 /* ---------- появление блоков ---------- */
@@ -358,7 +384,7 @@ show(0);
   try{
     mapboxgl.accessToken=tok;
     map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/standard',center:[16.39,48.2],zoom:10.6,pitch:0,interactive:false,attributionControl:true,
-      config:{basemap:{lightPreset:'night',showPointOfInterestLabels:false,showTransitLabels:false,showRoadLabels:false}}});
+      config:{basemap:{...TH,showRoadLabels:false}}});
     map.on('error',e=>{ if(!map.loaded()) {/* токен или сеть */} });
     const fail=setTimeout(()=>{ if(!map.loaded()){ map.remove(); map=null; noMap(); } },9000);
     map.on('style.load',async()=>{
@@ -379,142 +405,313 @@ show(0);
 
 
 /* ---------- история: одна карта, шаги при прокрутке ---------- */
-const FEED=[[2085,72,3,3,1],[1200,82,2,3,0],[1879,82,4,3,0],[1499,74,3,3,1],[945,55,2,3,0],[2133,43,2,2,0],[1299,44,2,2,1],[1349,66,3,2,0],[990,50,2.5,2,0]];
-$('flist').innerHTML=[...FEED,...FEED].map(f=>`<div class="fc ${f[4]?'new':''}"><div><b>${eur(f[0])}</b><span>${f[1]} м² · ${String(f[2]).replace('.',',')} комн. · ${f[3]}-й район</span></div><em>${(f[0]/f[1]).toFixed(1).replace('.',',')} €/м²</em></div>`).join('');
-let sm=null, sd=null, sstep=-1, sspin=null, sdraw=null, sready=false;
-const sts=[...document.querySelectorAll('.st')], ovs=[...document.querySelectorAll('.ov')];
-const fcol=f=>({type:'FeatureCollection',features:f});
-function sRotate(){cancelAnimationFrame(sspin);if(reduce)return;let b=sm.getBearing();const f=()=>{b+=.05;sm.setBearing(b);sspin=requestAnimationFrame(f)};sspin=requestAnimationFrame(f)}
+const fcol=f=>({type:'FeatureCollection',features:f}), pt=(c,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:c}});
+const num=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ');
+const hname=n=>n.replace(/ \(.*\)| – .*| im Viertel Zwei| am Belvedere| Apartments| — Living/g,'').replace('VIENNA TWENTYTWO','Vienna Twentytwo');
+// все наши слои светятся сами — освещение карты (сумерки) иначе их гасит
+function addL(m,l){ const k={line:['line'],circle:['circle'],fill:['fill'],'fill-extrusion':['fill-extrusion'],raster:['raster'],symbol:['text','icon']}[l.type]||[]; l.paint=l.paint||{}; k.forEach(p=>{ if(l.paint[p+'-emissive-strength']==null) l.paint[p+'-emissive-strength']=1; }); m.addLayer(l); }
+let sm=null, sd=null, SD=null, sstep=-1, sspin=null, sdraw=null, sready=false, tok=0, mkN=0, devN=0;
+const sts=[...document.querySelectorAll('.st')], ovs=[...document.querySelectorAll('.ov,.ov2')];
+const ovOn=k=>ovs.forEach(e=>e.classList.toggle('on',+e.dataset.o===k));
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const fly=(o,d)=>new Promise(r=>{ if(reduce){sm.jumpTo(o);return r();} sm.flyTo({...o,duration:d,essential:true,curve:1.3}); sm.once('moveend',r); });
+function sRotate(v=.05){cancelAnimationFrame(sspin);if(reduce)return;let b=sm.getBearing();const f=()=>{b+=v;sm.setBearing(b);sspin=requestAnimationFrame(f)};sspin=requestAnimationFrame(f)}
 function sTint(hs){try{const st=sm.style.fragments[0].style,L=st.stylesheet.layers.find(l=>l.id==='building-models');if(!sTint.o)sTint.o={c:JSON.parse(JSON.stringify(L.paint['model-color'])),m:JSON.parse(JSON.stringify(L.paint['model-color-mix-intensity'])),e:JSON.parse(JSON.stringify(L.paint['model-emissive-strength']))};
   const hit=['any',...hs.map(h=>['all',['>',['get','height'],h-.02],['<',['get','height'],h+.02]])];
   st.setPaintProperty('building-models','model-color',['case',hit,'#ff9500',sTint.o.c]);st.setPaintProperty('building-models','model-color-mix-intensity',['case',hit,1,sTint.o.m]);st.setPaintProperty('building-models','model-emissive-strength',['case',hit,1.15,sTint.o.e]);}catch(e){}}
-function sRoute(){cancelAnimationFrame(sdraw);const legs=[[ [sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
-  const total=legs.reduce((a,l)=>a+l[0].length,0),t0=performance.now(),dur=reduce?1:4600;
+function grow(layer,total,dur,my,cb){ const t0=performance.now(); const f=now=>{ if(my!==tok) return; const p=reduce?1:Math.min(1,(now-t0)/dur), n=Math.round(p*p*total); sm.setFilter(layer,['<',['get','i'],n]); cb&&cb(n); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function sRoute(){cancelAnimationFrame(sdraw);const legs=[[[sd.home,sd.u2[0]],'#cfd2da'],[sd.u2,'#a862a4'],[sd.u3,'#ef7c00'],[[sd.u3[sd.u3.length-1],sd.work],'#cfd2da']];
+  const total=legs.reduce((a,l)=>a+l[0].length,0),t0=performance.now(),dur=reduce?1:4600; let shown=0;
+  const mid=a=>a[Math.floor(a.length/2)], labs=[[sd.u2.length+2,pt(mid(sd.u2),{n:'U2',c:'#a862a4'})],[sd.u2.length+sd.u3.length+2,pt(mid(sd.u3),{n:'U3',c:'#ef7c00'})]];
   const f=now=>{const n=Math.max(2,Math.round(Math.min(1,(now-t0)/dur)*total));let left=n;const fs=[];
     for(const [p,c] of legs){if(left<2)break;const k=Math.min(p.length,left);fs.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:p.slice(0,k)}});left-=k;}
-    sm.getSource('route').setData(fcol(fs)); if(n<total) sdraw=requestAnimationFrame(f);};
+    sm.getSource('route').setData(fcol(fs)); const ls=labs.filter(l=>n>=l[0]).map(l=>l[1]); if(ls.length!==shown){shown=ls.length;sm.getSource('rlab').setData(fcol(ls));}
+    if(n<total) sdraw=requestAnimationFrame(f);};
   sdraw=requestAnimationFrame(f);}
-const CAM=[
- {center:[16.398,48.206],zoom:12.6,pitch:0,bearing:0},
- {center:[16.421,48.2135],zoom:13.15,pitch:58,bearing:-18},
- {center:[16.4113,48.1946],zoom:16.5,pitch:60,bearing:140},
- {center:[16.41425,48.23045],zoom:15.9,pitch:62,bearing:-35},
- null,
- {center:[16.4302,48.2068],zoom:16.5,pitch:62,bearing:40}];
-function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList.toggle('on',+e.dataset.k===k)); ovs.forEach(e=>e.classList.toggle('on',+e.dataset.o===k));
-  if(k===3){const r=$('ring');let v=0;clearInterval(sGo.t);sGo.t=setInterval(()=>{v=Math.min(81,v+3);r.textContent=v;if(v>=81)clearInterval(sGo.t)},40);}
-  if(!sready) return; cancelAnimationFrame(sspin); cancelAnimationFrame(sdraw); sm.stop();
-  sm.setLayoutProperty('dots','visibility',k===0?'visible':'none'); sm.setLayoutProperty('pts','visibility',k===4?'visible':'none'); sm.setLayoutProperty('pts-l','visibility',k===4?'visible':'none');
-  sm.getSource('route').setData(fcol([]));
-  if(k===4){ const bb=new mapboxgl.LngLatBounds(); [sd.home,sd.work,...sd.u2].forEach(c=>bb.extend(c)); sm.fitBounds(bb,{padding:{top:70,bottom:70,left:60,right:60},pitch:30,bearing:0,duration:reduce?0:2200}); setTimeout(()=>{ if(sstep===4) sRoute(); },reduce?0:1500); return; }
-  sm.flyTo({...CAM[k],duration:reduce?0:2600,essential:true}); if(k>=2) sm.once('moveend',()=>{ if(sstep===k) sRotate(); }); }
+const CITY={center:[16.385,48.212],zoom:10.9,pitch:0,bearing:0};
+const H={}; // дома по короткому имени
+async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList.toggle('on',+e.dataset.k===k)); clearInterval(sGo.t);
+  if(!sready){ ovOn(k); return; }
+  const my=++tok; cancelAnimationFrame(sspin); cancelAnimationFrame(sdraw); sm.stop(); ovOn(k<2?k:-1);
+  const v=(ids,on)=>ids.forEach(id=>sm.getLayer(id)&&sm.setLayoutProperty(id,'visibility',on?'visible':'none'));
+  v(['mk'],k===0); v(['pins-h','pins','pins-l'],k===1); v(['dev','pick-h','pick','pick-l'],k===5); v(['pts','pts-l'],k===4);
+  sm.getSource('route').setData(fcol([])); sm.getSource('rlab').setData(fcol([]));
+  const T=H['TrIIIple'], V=H['Vienna Twentytwo'], P=SD&&SD.pick;
+  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly(CITY,1800); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
+  if(k===1){ await fly({center:[16.404,48.212],zoom:11.55,pitch:46,bearing:-14},2400); if(my!==tok) return; sRotate(.012); }
+  if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.35,pitch:60,bearing:140},3000); if(my!==tok) return; ovOn(2); sRotate(); }
+  if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.43235,48.24388],zoom:15.9,pitch:62,bearing:-30},3000); if(my!==tok) return; ovOn(3);
+    const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(80,x+2);r.textContent=x;if(x>=80)clearInterval(sGo.t)},35); sRotate(); }
+  if(k===4){ await fly({center:sd.home,zoom:16.2,pitch:60,bearing:-35},2600); if(my!==tok) return; sRotate(); await wait(1800); if(my!==tok) return; cancelAnimationFrame(sspin);
+    const bb=new mapboxgl.LngLatBounds(); [sd.home,sd.work,...sd.u2,...sd.u3].forEach(c=>bb.extend(c));
+    const sm_=innerWidth<900; sm.fitBounds(bb,{padding:sm_?{top:50,bottom:150,left:40,right:40}:{top:80,bottom:90,left:70,right:340},pitch:30,bearing:0,duration:reduce?0:2600}); await wait(2300); if(my!==tok) return; ovOn(4); sRoute(); }
+  if(k===5){ sm.setFilter('dev',['<',['get','i'],0]); await fly({center:[16.375,48.218],zoom:11.1,pitch:0,bearing:0},2000); if(my!==tok) return; grow('dev',devN,2000,my); await wait(3000); if(my!==tok) return;
+    await fly({center:P?[P.lng,P.lat]:[16.36959,48.253],zoom:15.7,pitch:56,bearing:20},3200); if(my!==tok) return; ovOn(5); sRotate(.035); } }
 sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:'-45% 0px -45% 0px'}).observe(e));
+function sFill(){ if(!SD) return;
+  const hs=SD.houses.filter(h=>!/Tower Homes/.test(h.name)); hs.forEach(h=>H[hname(h.name)]=h);
+  // лента — как в сервисе
+  const fresh=f=>Date.now()-new Date(f.fs)<2*864e5, days=f=>Math.max(0,Math.round((Date.now()-new Date(f.fs))/864e5));
+  const card=f=>`<div class="fcard${fresh(f)?' new':''}"><div class="ftop"><b>${eur(f.p)}</b><span class="fm">${Math.round(f.a)} м² · ${f.r?String(f.r).replace('.',',')+' к.':'—'} · ${(f.p/f.a).toFixed(1).replace('.',',')} €/м²</span><span class="star${f.p<1300&&f.a>60?' on':''}">★</span></div><div class="ft">${f.p<=1800&&f.a>=50?'<span class="fit">подходит</span> ':''}${esc(f.t)}</div><div class="fmeta">${f.b?`<span class="ours">${esc(hname(f.b))}</span>`:''}${esc(f.st)} ${f.zip||''} · ${esc(f.src)} · ${fresh(f)?'<em class="newb">новое</em>':days(f)+' дн.'}${f.drop?' · <em class="drop">цена ↓</em>':''}</div></div>`;
+  if(SD.feed&&SD.feed.length){ const c=SD.feed.slice(0,12).map(card).join(''); $('flist').innerHTML=c+c; } $('fcnt').textContent=num(SD.counts.rent);
+  const hc=hs.slice().sort((a,b)=>(a.rmin||9e9)-(b.rmin||9e9)).map(h=>`<div class="bcard"><div class="bhead"><div><div class="bname">${esc(hname(h.name))}</div><div class="bmeta">${h.d}-й район${h.y?' · '+h.y:''}${h.h?' · '+Math.round(h.h)+' м':''} · ${h.rn} объявл.</div></div><div class="bprice">${h.rmin?'от '+eur(h.rmin):'—'}<small>брутто/мес</small></div></div></div>`).join('');
+  $('hlist').innerHTML=hc+hc; $('hcnt').textContent=hs.length;
+  const T=H['TrIIIple']; if(T){ $('tkv').innerHTML=`<div>${T.y}<span>год</span></div><div>${Math.round(T.h)} м<span>высота</span></div><div>${T.e||'—'}<span>энергия</span></div>`;
+    const tg=[['lift','Лифт'],['garage','Паркинг'],['gym','Зал'],['pool','Бассейн'],['sauna','Сауна'],['roof','Терраса на крыше'],['conc','Консьерж']].filter(x=>T[x[0]]).map(x=>`<b>${x[1]}</b>`).join(''); if(tg) $('ttags').innerHTML=tg;
+    $('tsum').textContent=`аренда ${T.rn} · покупка ${T.bn}`; $('tflats').innerHTML=(T.flats||[]).slice(0,5).map(f=>`<div class="flat"><b>${eur(f.p)}</b><span>${Math.round(f.a)} м² · ${f.r?String(f.r).replace('.',',')+' к.':'—'}</span></div>`).join(''); }
+  const P=SD.pick; if(P){ $('nbn').textContent=P.name; $('nba').textContent=`${P.addr} · ${+String(P.zip).slice(1,3)}-й район`;
+    $('nbkv').innerHTML=`<div>${P.cy||'—'}<span>сдача</span></div><div>${P.ua}/${P.ut}<span>в продаже</span></div><div>${Math.round(P.amin)}–${Math.round(P.amax)}<span>м²</span></div>`;
+    const loan=P.pmin*.8,r=.035/12,pay=loan*r/(1-Math.pow(1+r,-360)); $('nbp').textContent=eur(P.pmin); $('nbd').textContent=eur(P.pmin*.2); $('nbm').textContent=eur(pay); } }
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sInit=false;
-new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFrame(sspin);return;} if(sInit){ if(sready&&sstep>=2&&sstep!==4) sRotate(); return; } sInit=true;
-  const tok=window.APP_CONFIG&&window.APP_CONFIG.MAPBOX_TOKEN; if(!tok||!window.mapboxgl||!mapboxgl.supported()) return;
-  try{ sd=await fetch('story.json').then(r=>r.json()); const parts=await fetch('danube.json').then(r=>r.json());
-    mapboxgl.accessToken=tok;
-    sm=new mapboxgl.Map({container:'smap',style:'mapbox://styles/mapbox/standard',...CAM[0],interactive:false,config:{basemap:{lightPreset:'night',showPointOfInterestLabels:false,showTransitLabels:false,showRoadLabels:false}}});
+new IntersectionObserver(async([e])=>{ if(!e.isIntersecting){cancelAnimationFrame(sspin);return;} if(sInit){ if(sready&&sstep>=1&&sstep!==4) sRotate(sstep===1?.012:.05); return; } sInit=true;
+  if(!TOK||!window.mapboxgl||!mapboxgl.supported()) return;
+  try{ const [a,b,c]=await Promise.all([fetch('story.json').then(r=>r.json()), rpc('demo_site').catch(()=>null), rpc('demo_listings').catch(()=>[])]); sd=a; SD=b; sFill();
+    mapboxgl.accessToken=TOK;
+    sm=new mapboxgl.Map({container:'smap',style:'mapbox://styles/mapbox/standard',...CITY,interactive:false,config:{basemap:{...TH,showRoadLabels:false}}});
     sm.on('style.load',()=>{
-      sm.addSource('home',{type:'geojson',data:fcol(parts.map(([h,ring])=>({type:'Feature',properties:{h},geometry:{type:'Polygon',coordinates:[ring]}})))});
-      try{ sm.addLayer({id:'home-clip',type:'clip',source:'home',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
-      sm.addLayer({id:'home-3d',type:'fill-extrusion',source:'home',slot:'top',paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':1,'fill-extrusion-vertical-gradient':false}});
-      sm.addSource('mask',{type:'geojson',data:fcol(sd.masks.map(m=>({type:'Feature',properties:{h:m.h},geometry:{type:'Polygon',coordinates:m.c}})))});
-      sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',paint:{'fill-extrusion-color':'#15171e','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':.25,'fill-extrusion-vertical-gradient':false}});
-      sm.addSource('dots',{type:'geojson',data:fcol(sd.dots.map(c=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:c}})))});
-      sm.addLayer({id:'dots',type:'circle',source:'dots',slot:'top',paint:{'circle-radius':6,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':2,'circle-emissive-strength':1}});
-      sm.addSource('route',{type:'geojson',data:fcol([])});
-      sm.addLayer({id:'route',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':6,'line-emissive-strength':1}});
-      sm.addSource('pts',{type:'geojson',data:fcol([{type:'Feature',properties:{t:'Дом',c:'#ffb300'},geometry:{type:'Point',coordinates:sd.home}},{type:'Feature',properties:{t:'Работа',c:'#ec4899'},geometry:{type:'Point',coordinates:sd.work}}])});
-      sm.addLayer({id:'pts',type:'circle',source:'pts',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':10,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':3,'circle-emissive-strength':1}});
-      sm.addLayer({id:'pts-l',type:'symbol',source:'pts',slot:'top',layout:{visibility:'none','text-field':['get','t'],'text-size':16,'text-offset':[0,1.2],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':2}});
-      const tt=setInterval(()=>{ if(sm.style.fragments?.[0]?.style?.stylesheet){ sTint([154,117.875]); clearInterval(tt);} },400);
+      const hs=SD?SD.houses.filter(h=>!/Tower Homes/.test(h.name)):[], ex=[], masks=[];
+      for(const h of hs){ if(h.mask) masks.push({type:'Feature',properties:{h:h.mask.h},geometry:h.mask.geometry}); if(h.mh) continue;
+        const fs=h.parts&&h.parts.features&&h.parts.features.length?h.parts.features:(h.foot?[{geometry:h.foot.geometry||h.foot,properties:{h:h.h,mh:0}}]:[]);
+        fs.forEach(f=>ex.push({type:'Feature',properties:{h:f.properties.h,mh:f.properties.mh||0},geometry:f.geometry})); }
+      sm.addSource('hs',{type:'geojson',data:fcol(ex)});
+      try{ sm.addLayer({id:'hs-clip',type:'clip',source:'hs',slot:'top',layout:{'clip-layer-types':['model']}}); }catch(e){}
+      addL(sm,{id:'hs-3d',type:'fill-extrusion',source:'hs',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#ffb300','fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','mh'],'fill-extrusion-vertical-gradient':false}});
+      sm.addSource('mask',{type:'geojson',data:fcol(masks)});
+      sm.addLayer({id:'mask',type:'fill-extrusion',source:'mask',slot:'top',minzoom:12,paint:{'fill-extrusion-color':'#15171e','fill-extrusion-height':['get','h'],'fill-extrusion-emissive-strength':.25,'fill-extrusion-vertical-gradient':false}});
+      mkN=c.length; sm.addSource('mk',{type:'geojson',data:fcol(c.map((x,i)=>pt([x[0],x[1]],{i,fit:x[2]<=1800&&x[3]>=50,nw:!!x[5]})))});
+      addL(sm,{id:'mk',type:'circle',source:'mk',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,['case',['get','nw'],3.6,2.6],16,7],'circle-color':['case',['get','fit'],'#5eead4','#8a93a3'],'circle-stroke-color':['case',['get','nw'],'#ffffff','#0b0d10'],'circle-stroke-width':['case',['get','nw'],1.6,.8]}});
+      sm.addSource('pins',{type:'geojson',data:fcol(hs.map(h=>pt([+h.lng,+h.lat],{n:hname(h.name)})))});
+      addL(sm,{id:'pins-h',type:'circle',source:'pins',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':26,'circle-color':'#ffb300','circle-blur':1,'circle-opacity':.55}});
+      addL(sm,{id:'pins',type:'circle',source:'pins',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':7,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':2.5}});
+      addL(sm,{id:'pins-l',type:'symbol',source:'pins',slot:'top',layout:{visibility:'none','text-field':['get','n'],'text-size':13,'text-offset':[0,1.1],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':false,'text-padding':1},paint:{'text-color':'#ffcf66','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
+      const dv=SD?SD.dev:[]; devN=dv.length; sm.addSource('dev',{type:'geojson',data:fcol(dv.map((x,i)=>pt([x[0],x[1]],{i,fut:x[3]>=2026})))});
+      addL(sm,{id:'dev',type:'circle',source:'dev',slot:'top',layout:{visibility:'none'},maxzoom:14.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,4,14,7],'circle-color':['case',['get','fut'],'#5eead4','#8a93a3'],'circle-stroke-color':'#0b0d10','circle-stroke-width':1.2}});
+      const P=SD&&SD.pick; sm.addSource('pick',{type:'geojson',data:fcol(P?[pt([P.lng,P.lat],{n:P.name+'\nстроится · сдача '+(P.cy||'')})]:[])});
+      addL(sm,{id:'pick-h',type:'circle',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none'},paint:{'circle-radius':34,'circle-color':'#ffb300','circle-blur':1,'circle-opacity':.5}});
+      addL(sm,{id:'pick',type:'circle',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none'},paint:{'circle-radius':11,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':3}});
+      addL(sm,{id:'pick-l',type:'symbol',source:'pick',slot:'top',minzoom:13,layout:{visibility:'none','text-field':['get','n'],'text-size':14,'text-offset':[0,1.4],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':'#ffcf66','text-halo-color':'rgba(0,0,0,.9)','text-halo-width':1.6}});
+      sm.addSource('route',{type:'geojson',data:fcol([])}); sm.addSource('rlab',{type:'geojson',data:fcol([])});
+      addL(sm,{id:'route-c',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-opacity':.5,'line-width':10}});
+      addL(sm,{id:'route',type:'line',source:'route',slot:'top',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':6}});
+      addL(sm,{id:'rlab-b',type:'circle',source:'rlab',slot:'top',paint:{'circle-radius':17,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':2.5}});
+      addL(sm,{id:'rlab',type:'symbol',source:'rlab',slot:'top',layout:{'text-field':['get','n'],'text-size':15,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff'}});
+      sm.addSource('pts',{type:'geojson',data:fcol([pt(sd.home,{t:'Grünblick',c:'#ffb300'}),pt(sd.work,{t:'Работа',c:'#ec4899'})])});
+      addL(sm,{id:'pts',type:'circle',source:'pts',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':10,'circle-color':['get','c'],'circle-stroke-color':'#fff','circle-stroke-width':3}});
+      addL(sm,{id:'pts-l',type:'symbol',source:'pts',slot:'top',layout:{visibility:'none','text-field':['get','t'],'text-size':16,'text-offset':[0,1.2],'text-anchor':'top','text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':2}});
+      const mh=hs.filter(h=>h.mh).map(h=>+h.mh); const tt=setInterval(()=>{ if(sm.style.fragments?.[0]?.style?.stylesheet){ sTint(mh.length?mh:[154,117.875]); clearInterval(tt);} },400);
       sready=true; $('smap').classList.add('ready'); const k=sstep<0?0:sstep; sstep=-1; sGo(k);
     });
-  }catch(err){}
+  }catch(err){ console.warn('story',err); }
 },{rootMargin:'300px'}).observe(document.querySelector('.story'));
 
-
-/* ---------- живая карта слоёв ---------- */
-const NOISE='https://inspire.lfrz.gv.at/000804/wms', CR=['#1a9850','#91cf60','#d9ef8b','#fee08b','#fc8d59','#d73027'];
-const D=[
- {t:'Транспорт',h:'Все линии города — и те, что строятся',p:'Метро, S-Bahn и трамваи Вены. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.',s:'OpenStreetMap, сроки — Wiener Linien',
-  o:[['subway','Метро','#e3000f',1],['sbahn','S-Bahn','#5fa8e8',1],['tram','Трамваи','#e05a4f',0],['planned','Строящиеся U5 и U2','#3cc8c0',1]]},
- {t:'Шум',h:'Тихий двор или окна на Gürtel',p:'Официальная шумовая карта: чем ярче и теплее цвет, тем громче. Приблизь карту к своей улице — зоны видны с точностью до дома.',s:'Стратегические шумовые карты Австрии 2022, laerminfo.at',
-  o:[['strasse','Улицы и дороги','#b05cc8',1],['schiene','Железная дорога и трамваи','#f08a5d',0],['night','Ночной шум вместо суточного','#8892a6',0]]},
- {t:'Районы',h:'Статистика всех 23 районов',p:'Нажми на район — увидишь цифры. Доля иностранцев показана как справка и в оценку локации не входит.',s:'Полицейская статистика 2024, статистика города Вены',
-  o:[['crime','Криминал на 1000 жителей','#d73027',1,'r'],['cit','Доля жителей с иностранным гражданством','#3182bd',0,'r']]},
- {t:'Жара',h:'Где летом раскалён асфальт',p:'Температура поверхности в жаркий день по спутниковому снимку: синее — парки и вода, красное — крыши и асфальт.',s:'Landsat, снимок 9 августа 2026',o:[]}];
-let lm=null,lready=false,dg=0,dst={},dsoc=null;
-D.forEach(g=>g.o.forEach(o=>dst[o[0]]=!!o[3]));
-function dApply(){ if(!lready) return; const v=(id,on)=>lm.getLayer(id)&&lm.setLayoutProperty(id,'visibility',on?'visible':'none');
-  ['subway','sbahn','tram'].forEach(m=>{v('tx-'+m,dg===0&&dst[m]);v('tx-'+m+'-l',dg===0&&dst[m])}); ['pl','pl-s','pl-l'].forEach(l=>v(l,dg===0&&dst.planned));
-  const per=dst.night?'night':'day'; ['strasse','schiene'].forEach(k=>['day','night'].forEach(p=>v('n-'+k+'-'+p,dg===1&&dst[k]&&p===per)));
-  v('heat',dg===3); v('ds-fill',dg===2); v('ds-label',dg===2);
-  if(dg===2&&dsoc){ const mode=dst.cit?'cit':'crime', col=['match',['get','district']], lab=['match',['get','district']];
-    for(const [k,d] of Object.entries(dsoc.d)){ const c=d.crime_per1000,f=d.foreign_pct;
-      col.push(+k, mode==='crime'?(c<65?CR[0]:c<80?CR[1]:c<100?CR[2]:c<120?CR[3]:c<160?CR[4]:CR[5]):(f<30?'#c6dbef':f<35?'#9ecae1':f<40?'#6baed6':f<45?'#3182bd':'#08519c'));
-      lab.push(+k, mode==='crime'?String(c):f+' %'); }
-    col.push('#000'); lab.push(''); lm.setPaintProperty('ds-fill','fill-color',col); lm.setLayoutProperty('ds-label','text-field',lab); }
-  $('dleg').innerHTML=dg===2?(dst.cit?[['#c6dbef','до 30 %'],['#6baed6','35–40 %'],['#08519c','45 % и больше']]:[[CR[0],'меньше 65'],[CR[2],'80–100'],[CR[5],'160 и больше']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join(''):dg===3?'<span><i style="background:#4575b4"></i>прохладно</span><span><i style="background:#ffffbf"></i>тепло</span><span><i style="background:#d73027"></i>жарко</span>':''; }
-function dGroup(k){ dg=k; const g=D[k]; [...$('dtabs').children].forEach((c,i)=>c.classList.toggle('on',i===k)); $('dh').textContent=g.h; $('dp').textContent=g.p; $('dsrc').textContent='Источник: '+g.s;
-  $('dopts').innerHTML=g.o.map(o=>`<label><input type="${o[4]?'radio':'checkbox'}" name="dg${k}" data-k="${o[0]}" ${dst[o[0]]?'checked':''}><i style="background:${o[2]}"></i>${o[1]}</label>`).join('');
-  $('dopts').querySelectorAll('input').forEach(i=>i.onchange=()=>{ if(i.type==='radio') g.o.forEach(o=>dst[o[0]]=false); dst[i.dataset.k]=i.checked; dApply(); }); dApply();
-  if(lready&&k===1&&lm.getZoom()<13) lm.easeTo({center:[16.3395,48.1985],zoom:14,duration:1400}); if(lready&&k!==1&&lm.getZoom()>12.6) lm.easeTo({center:[16.385,48.208],zoom:k===3?12.2:11.3,duration:1400}); }
-$('dtabs').innerHTML=D.map(g=>`<button class="chip">${g.t}</button>`).join(''); [...$('dtabs').children].forEach((c,i)=>c.onclick=()=>dGroup(i)); dGroup(0);
+/* ---------- живая карта слоёв — те же слои и стили, что в сервисе ---------- */
+const NOISE='https://inspire.lfrz.gv.at/000804/wms', NOISE_L={strasse:'STRASSE',schiene:'SCHIENE',industrie:'IPPC',flug:'FLUGHAEFEN'};
+const CRIME_C=['#1a9850','#91cf60','#d9ef8b','#fee08b','#fc8d59','#d73027'];
+const SHOP_COL={Billa:'#facc15','Billa Plus':'#eab308',Spar:'#22c55e',Eurospar:'#16a34a',Interspar:'#15803d','Spar Gourmet':'#86efac',Hofer:'#60a5fa',Penny:'#f87171',Lidl:'#3b82f6','Другие':'#9ca3af'}, KIND_COL={pharmacy:'#34d399',post:'#fbbf24',locker:'#c084fc'};
+const MYPTS=[[16.392,48.219,'Работа — он','#60a5fa'],[16.3415,48.1965,'Работа — она','#ec4899'],[16.361,48.2105,'Спортзал','#fb923c'],[16.3835,48.193,'Школа — сын','#a78bfa'],[16.379,48.199,'Детский сад — дочка','#34d399'],[16.401,48.2105,'Бассейн','#3b82f6'],[16.355,48.201,'Кружки','#f472b6']];
+const SUNHOME=[16.41936,48.20969];
+const MP = [ // id чекбокса, слой в map_points, подвиды, подпись, цвет, значок
+  { id: 'lSchoolPub', layer: 'school', sub: ['public'], t: 'Школы — государственные', c: '#60a5fa', e: '🏫', g: 'Дети' },
+  { id: 'lSchoolPriv', layer: 'school', sub: ['private'], t: 'Школы — частные', c: '#a78bfa', e: '🏫', g: 'Дети', priv: 1 },
+  { id: 'lKigaPub', layer: 'kiga', sub: ['public'], t: 'Детсады — городские', c: '#34d399', e: '🧸', g: 'Дети' },
+  { id: 'lKigaPriv', layer: 'kiga', sub: ['private'], t: 'Детсады — частные, церковные', c: '#fbbf24', e: '🧸', g: 'Дети', priv: 1 },
+  { id: 'lPlay', layer: 'play', t: 'Детские площадки', c: '#f472b6', e: '🛝', g: 'Дети' },
+  { id: 'lSportOut', layer: 'sport', sub: ['outdoor'], t: 'Спортплощадки на улице', c: '#22d3ee', e: '⚽', g: 'Спорт' },
+  { id: 'lSportIn', layer: 'sport', sub: ['indoor', 'other'], t: 'Спортзалы и залы', c: '#38bdf8', e: '🏸', g: 'Спорт' },
+  { id: 'lPool', layer: 'pool', t: 'Бассейны города (крытые и летние)', c: '#3b82f6', e: '🏊', g: 'Спорт' },
+  { id: 'lFit', layer: 'fit', t: 'Фитнес-центры', c: '#fb923c', e: '💪', g: 'Спорт' },
+  { id: 'lHosp', layer: 'hosp', t: 'Больницы', c: '#ef4444', e: '🏥', g: 'Здоровье' },
+  { id: 'lDocGp', layer: 'doc', sub: ['gp'], t: 'Врачи общей практики', c: '#fca5a5', e: '🩺', g: 'Здоровье' },
+  { id: 'lDocKid', layer: 'doc', sub: ['kids'], t: 'Детские врачи', c: '#f9a8d4', e: '🩺', g: 'Здоровье' },
+  { id: 'lDocDent', layer: 'doc', sub: ['dent'], t: 'Стоматологи', c: '#e9d5ff', e: '🦷', g: 'Здоровье' },
+  { id: 'lDocGyn', layer: 'doc', sub: ['gyn'], t: 'Гинекологи', c: '#fbcfe8', e: '🩺', g: 'Здоровье' },
+  { id: 'lDocSpec', layer: 'doc', sub: ['spec'], t: 'Другие специалисты', c: '#d4d4d8', e: '🩺', g: 'Здоровье' },
+  { id: 'lDog', layer: 'dog', t: 'Зоны для собак', c: '#a3e635', e: '🐕', g: 'Город' },
+  { id: 'lFuel', layer: 'fuel', t: 'Заправки', c: '#facc15', e: '⛽', g: 'Город' },
+  { id: 'lCool', layer: 'cool', t: 'Coole Zonen: где переждать жару (кондиционер, вода)', c: '#67e8f9', e: '❄️', g: 'Город' },
+];
+const TRAM_NEW = { '12': ['осень 2025', 'Новая линия 12: Josefstädter Straße — Nordbahnviertel — Hillerstraße (2,2 км новых путей).'],
+  '27': ['осень 2025', 'Новая линия 27: Strebersdorf — U2 Aspernstraße через Donaustadt (2,4 км новых путей).'],
+  '18': ['с 5.09.2026', 'Продление 18: U3 Schlachthausgasse — через Prater — U2 Stadion. 3,1 км, 7 новых остановок.'] };
+const TRAM_PLAN = [
+  ['Wienerbergtangente', 'стройка с 2028', 'Новая линия: Schedifkaplatz — Stefan-Fadinger-Platz — Raxstraße — U1 Altes Landgut. Трасса примерная, дата открытия не названа.', [[16.3303, 48.1733], [16.344, 48.170], [16.3569, 48.1662], [16.370, 48.164], [16.383, 48.1628]]],
+  ['25 · Donaufeld', 'стройка ≥ 2028', 'Новая трасса линии 25 через Donaufeld: Prandaugasse — Fultonstraße. Трасса примерная.', [[16.4335, 48.2452], [16.425, 48.248], [16.412, 48.2507]]],
+  ['12 · 2-й участок', 'дата не названа', 'Второй участок линии 12: Rauscherstraße — Traisengasse. Трасса примерная.', [[16.3779, 48.2295], [16.3825, 48.2325], [16.387, 48.2352]]],
+];
+const MX = 111320 * Math.cos(48.2 * Math.PI / 180), MY = 110574;
+function sunTimes(date, lat, lng) {
+  const rad = Math.PI / 180, N = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 864e5);
+  const g = 2 * Math.PI / 365 * (N - 1);
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const eot = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const phi = lat * rad, z = 90.833 * rad;
+  const ha = Math.acos(Math.cos(z) / (Math.cos(phi) * Math.cos(decl)) - Math.tan(phi) * Math.tan(decl));
+  const noonUTC = 720 - 4 * lng - eot; // минуты
+  const rise = noonUTC - 4 * ha / rad, set = noonUTC + 4 * ha / rad;
+  const az = Math.acos(Math.sin(decl) / Math.cos(phi)) / rad; // азимут восхода от севера (без рефракции)
+  const tz = (d => { const jan = new Date(d.getFullYear(), 0, 1).getTimezoneOffset(), jul = new Date(d.getFullYear(), 6, 1).getTimezoneOffset(); return 60 + (d.getTimezoneOffset() < Math.max(jan, jul) ? 60 : 0); })(date);
+  const fmt = m => { m = ((m + tz) % 1440 + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0'); };
+  return { riseAz: az, setAz: 360 - az, rise: fmt(rise), set: fmt(set) };
+}
+function destPt(lng, lat, az, m) { const r = az * Math.PI / 180; return [lng + Math.sin(r) * m / MX, lat + Math.cos(r) * m / MY]; }
+const CAP={
+ tx:['Транспорт','Метро, S-Bahn, трамваи и автобусы Вены — линиями своего цвета, со станциями. Строящиеся U5 и новая U2 — пунктиром, со сроками открытия.'],
+ noise:['Шум','Официальная шумовая карта Австрии: чем теплее цвет, тем громче. Приблизь к своей улице — видно, тихий двор или окна на магистраль. «Ночь» важна у вокзалов и Gürtel.'],
+ dstat:['Районы: статистика','Все 23 района: заявления в полицию и доля жителей с иностранным гражданством. Нажми на район — увидишь цифры. Гражданство показано как справка и в оценку локации не входит.'],
+ heat:['Жара летом','Температура поверхности в самый жаркий день по спутниковому снимку: синее — парки, лес и вода, красное — асфальт, крыши и промзоны.'],
+ near:['Рядом с домом','Объявления из ленты, супермаркеты по сетям, аптеки, почта и посылочные боксы. Слой «Солнце» показывает стороны света, восход и закат у выбранного дома.'],
+ kids:['Дети','Школы и детские сады — государственные и частные отдельно, детские площадки. Нажми на точку — название, тип и адрес.'],
+ sport:['Спорт','Спортплощадки на улице, спортзалы, бассейны города и фитнес-центры.'],
+ health:['Здоровье','Больницы, врачи общей практики, детские врачи и специалисты — по открытым данным города.'],
+ city:['Город','Зелёные зоны, зоны для собак, заправки, места, где переждать жару, и твои собственные точки: работа, школа, спортзал.']};
+const chk=(id,g,sw,t,on,sm)=>`<label class="check"><input type="checkbox" data-l="${id}" data-g="${g}"${on?' checked':''}> ${sw} ${t}${sm?` <small>${sm}</small>`:''}</label>`;
+const dot=c=>`<span class="sw" style="background:${c}"></span>`, ln=(c,d)=>`<span class="sw ln" style="background:${d?`repeating-linear-gradient(90deg,${c} 0 5px,transparent 5px 9px)`:c}"></span>`;
+const MPG={'Дети':'kids','Спорт':'sport','Здоровье':'health','Город':'city'};
+const mpRows=g=>MP.filter(d=>d.g===g).map(d=>chk(d.id,MPG[g],dot(d.c),d.t.replace(/ \(.*\)|: где.*/,''))).join('');
+$('lp').innerHTML=`
+ <div class="ftitle">Транспорт</div>
+ ${chk('subway','tx','<span class="sw sw-u"></span>','Метро — линии и станции',1)}${chk('sbahn','tx','<span class="sw sw-s"></span>','S-Bahn — линии и станции',1)}
+ ${chk('tram','tx',ln('#e05a4f'),'Трамваи — линии и остановки')}${chk('bus','tx',ln('#7aa2f7'),'Автобусы — линии и остановки')}
+ ${chk('planned','tx',ln('#3cc8c0',1),'Строящиеся: U5 и новая U2',1,'(со сроками)')}${chk('newtram','tx',ln('#ff4d6d'),'Новые трамваи: 12, 27, продление 18')}
+ ${chk('bike','tx',ln('#22c55e'),'Велодорожки')}
+ <div class="ftitle">Шум <span class="seg2" id="npseg"><button data-v="day" class="on">сутки</button><button data-v="night">ночь</button></span></div>
+ ${chk('n_strasse','noise',dot('#b05cc8'),'Улицы и дороги')}${chk('n_schiene','noise',dot('#f08a5d'),'Ж/д и трамваи')}${chk('n_industrie','noise',dot('#9ca3af'),'Заводы и промышленность')}${chk('n_flug','noise',dot('#7dd3fc'),'Самолёты')}
+ <div class="src">Стратегические шумовые карты 2022 · Datenquelle: www.laerminfo.at</div>
+ <div class="ftitle">Районы: статистика</div><div class="lhint">Закрасить 23 района Вены. Нажми на район на карте — подробности.</div>
+ <div class="optgrid" id="dsg"><button data-v="" class="on"><i>✕</i><b>Выключено</b></button><button data-v="crime"><i>🛡️</i><b>Криминал</b><small>всего заявлений за 2024</small></button><button data-v="crime_rel"><i>⚖️</i><b>Криминал на 1 000</b><small>с учётом числа жителей</small></button><button data-v="foreign"><i>🌍</i><b>Гражданство</b><small>доля иностранцев</small></button></div><div id="dsleg"></div>
+ <div class="ftitle">Жара летом</div><div class="lhint">Насколько нагревается земля и крыши в самый жаркий день — по снимку со спутника.</div>
+ <div class="optgrid" id="htg"><button data-v="" class="on"><i>✕</i><b>Выключено</b></button><button data-v="2026"><i>🔥</i><b>Лето 2026</b><small>снимок 9 августа</small></button><button data-v="2025"><i>🔥</i><b>Лето 2025</b><small>снимок 14 августа</small></button></div>
+ <div id="htleg" hidden><div class="hbar"></div><div class="hlab"><span>29 °C</span><span>37 °C</span><span>45 °C</span></div></div>
+ <div class="ftitle">Рядом с домом</div>
+ ${chk('mk','near',dot('#5eead4'),'Объявления из ленты на карте')}${chk('shop','near',dot('#facc15'),'Супермаркеты','', '(цвет — сеть)')}${chk('pharmacy','near',dot('#34d399'),'Аптеки')}${chk('post','near',dot('#fbbf24'),'Почта: Postfiliale и Post Partner')}${chk('locker','near',dot('#c084fc'),'Пункты выдачи и посылочные боксы')}${chk('sun','near',dot('#fb923c'),'Солнце: стороны света, восход и закат у дома')}
+ <div class="ftitle sm2">Дети</div>${mpRows('Дети')}
+ <div class="ftitle sm2">Спорт</div>${mpRows('Спорт')}
+ <div class="ftitle sm2">Здоровье</div>${mpRows('Здоровье')}
+ <div class="ftitle sm2">Город</div>${mpRows('Город')}
+ ${chk('green','city','<span class="sw sq" style="background:#2f6b3f"></span>','Зелёные зоны')}${chk('bez','city','<span class="sw sq" style="border:1.5px solid #8b9199"></span>','Границы районов',1)}${chk('poi','city',dot('#ec4899'),'Мои точки (работа, школа, зал)')}${chk('b3d','city','<span class="sw sq" style="background:#3a3f46"></span>','3D-здания',1)}
+ <div class="src">Школы, детсады, площадки, спорт, бассейны, больницы, врачи, зоны для собак, велодорожки — открытые данные Stadt Wien (data.wien.gv.at, CC BY 4.0). Магазины, аптеки, заправки, фитнес, маршруты транспорта — © участники OpenStreetMap. Жара — Landsat (USGS/NASA). Криминал — полицейская статистика 2024, гражданство — статистика города на 1.1.2025.</div>`;
+let lm=null,lready=false,dsoc=null; const LS={np:'day',ds:'',ht:''}; $('lp').querySelectorAll('input[data-l]').forEach(i=>LS[i.dataset.l]=i.checked);
+const cache={}, busy=n=>{ busy.n=(busy.n||0)+n; $('dload').classList.toggle('on',busy.n>0); };
+const once=(k,f)=>cache[k]||(cache[k]=(async()=>{ busy(1); try{ return await f(); }catch(e){ delete cache[k]; return null; } finally{ busy(-1); } })());
+const lv=(ids,on)=>ids.forEach(id=>lm.getLayer(id)&&lm.setLayoutProperty(id,'visibility',on?'visible':'none'));
+const cap=g=>{ const c=CAP[g]; if(c) $('dcap').innerHTML=`<b>${c[0]}</b><span>${c[1]}</span>`; };
+const near=z=>{ if(lm.getZoom()<z-.6) lm.easeTo({zoom:z,duration:1200}); }, far=()=>{ if(lm.getZoom()>12.4) lm.easeTo({center:[16.385,48.208],zoom:11.3,duration:1300}); };
+const MPON=()=>MP.filter(d=>LS[d.id]).map(d=>d.id), mpAll=[];
+async function lApply(id){ if(!lready) return; const on=!!LS[id];
+  if(['subway','sbahn','tram','bus'].includes(id)){ const st={subway:['stn-u-dot','stn-u-icon','stn-u-name'],sbahn:['stn-s-dot','stn-s-icon','stn-s-name'],tram:['stop-tram'],bus:['stop-bus']}[id];
+    lv(['tx-'+id+'-casing','tx-'+id,'tx-'+id+'-label',...st],on); if(on){ const d=await once('ln-'+id,()=>rpc('demo_lines',{md:id})); if(d) lm.getSource('tx-'+id).setData(d); if(id==='bus'||id==='tram') near(id==='bus'?13:12.2); } }
+  else if(id==='planned') lv(['pl-line','pl-line-label','pl-stn','pl-stn-label'],on);
+  else if(id==='newtram'){ lv(['nt-glow','nt-line','tp-line','nt-label'],on); if(on){ const d=await once('ln-tram',()=>rpc('demo_lines',{md:'tram'})); const fs=[];
+      for(const f of (d?d.features:[])){ const ref=f.properties.ref; if(!TRAM_NEW[ref]) continue; let g=f.geometry; if(ref==='18') g={type:'MultiLineString',coordinates:(g.type==='MultiLineString'?g.coordinates:[g.coordinates]).map(l=>l.filter(c=>c[0]>16.4036)).filter(l=>l.length>1)};
+        fs.push({type:'Feature',properties:{st:'open',line:ref,open:TRAM_NEW[ref][0],note:TRAM_NEW[ref][1]},geometry:g}); }
+      for(const [line,open,note,co] of TRAM_PLAN) fs.push({type:'Feature',properties:{st:'plan',line,open,note},geometry:{type:'LineString',coordinates:co}}); lm.getSource('nt').setData(fcol(fs)); } }
+  else if(id==='bike'){ lv(['bike-line','bike-mixed'],on); if(on){ const d=await once('ln-bike',()=>rpc('demo_lines',{md:'bike'})); if(d) lm.getSource('bike').setData(d); } }
+  else if(id.startsWith('n_')||id==='np'){ for(const k of Object.keys(NOISE_L)) for(const p of ['day','night']) lv(['noise-'+k+'-'+p],!!LS['n_'+k]&&LS.np===p); if(on&&id!=='np'&&lm.getZoom()<13) lm.easeTo({center:[16.3395,48.1985],zoom:14,duration:1400}); }
+  else if(id==='ds'){ const m=LS.ds; lv(['dstat-fill','dstat-label'],!!m&&!!dsoc);
+    $('dsleg').innerHTML=!m?'':`<div class="dleg">${(m==='crime'?['< 4 тыс.','4–6','6–9','9–11','11–15','15 тыс.+'].map((t,i)=>[t,CRIME_C[i]]):m==='crime_rel'?['< 65','65–80','80–100','100–120','120–160','160+'].map((t,i)=>[t,CRIME_C[i]]):[['< 30 %','#c6dbef'],['30–35','#9ecae1'],['35–40','#6baed6'],['40–45','#3182bd'],['45 %+','#08519c']]).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div><div class="src">${m==='crime'?'Всего заявлений в полицию за 2024. Большие районы набирают много просто из-за размера — сравни с режимом «на 1 000».':m==='crime_rel'?'Заявлений на 1 000 жителей, 2024. Центр и торговые улицы завышены туристами: считается по месту преступления.':'Доля жителей без австрийского гражданства на 1.1.2025. Справочный слой, в оценку локации не входит.'}</div>`;
+    if(m&&dsoc){ const col=['match',['get','district']],lab=['match',['get','district']]; for(const [k,d] of Object.entries(dsoc.d)){ const a=d.crime24,c=d.crime_per1000,f=d.foreign_pct;
+        col.push(+k,m==='crime'?(a<4000?CRIME_C[0]:a<6000?CRIME_C[1]:a<9000?CRIME_C[2]:a<11000?CRIME_C[3]:a<15000?CRIME_C[4]:CRIME_C[5]):m==='crime_rel'?(c<65?CRIME_C[0]:c<80?CRIME_C[1]:c<100?CRIME_C[2]:c<120?CRIME_C[3]:c<160?CRIME_C[4]:CRIME_C[5]):(f<30?'#c6dbef':f<35?'#9ecae1':f<40?'#6baed6':f<45?'#3182bd':'#08519c'));
+        lab.push(+k,m==='crime'?(a/1000).toFixed(1).replace('.',',')+' тыс.':m==='crime_rel'?String(c):f+' %'); }
+      col.push('#555'); lab.push(''); lm.setPaintProperty('dstat-fill','fill-color',col); lm.setLayoutProperty('dstat-label','text-field',lab); far(); } }
+  else if(id==='ht'){ lv(['heat-2026'],LS.ht==='2026'); lv(['heat-2025'],LS.ht==='2025'); $('htleg').hidden=!LS.ht; if(LS.ht) far(); }
+  else if(id==='mk'){ lv(['mk-dot'],on); if(on){ const d=await once('mk',()=>rpc('demo_listings')); if(d) lm.getSource('mk').setData(fcol(d.map(x=>pt([x[0],x[1]],{p:x[2],a:x[3],r:x[4],fit:x[2]<=1800&&x[3]>=50,nw:!!x[5]})))); } }
+  else if(['shop','pharmacy','post','locker'].includes(id)){ const ks=['shop','pharmacy','post','locker'].filter(k=>LS[k]); lv(['osm-dot','osm-label'],ks.length>0); lm.setFilter('osm-dot',['in',['get','kind'],['literal',ks]]); lm.setFilter('osm-label',['in',['get','kind'],['literal',ks]]);
+    if(on){ const d=await once('osm',()=>rpc('demo_points',{grp:'shops'})); if(d&&!cache.osmSet){ cache.osmSet=1; lm.getSource('osm').setData(fcol(d.map(x=>pt([x[0],x[1]],{kind:x[2],label:x[2]==='shop'?(x[3]==='Другие'?(x[4]||'Супермаркет'):x[3]):x[2]==='pharmacy'?'✚ '+(x[4]||'Apotheke'):x[2]==='post'?'Post':'📦 '+(x[3]==='Другие'?(x[4]||'Paketbox'):x[3]),name:x[4]||'',color:x[2]==='shop'?(SHOP_COL[x[3]]||'#9ca3af'):KIND_COL[x[2]]})))); } near(13.2); } }
+  else if(id==='sun'){ lv(['sun-ring','sun-line','sun-label','sun-home'],on); if(on){ const c=SUNHOME,y=new Date().getFullYear(),R=260,fs=[],ring=[]; for(let a=0;a<=360;a+=6) ring.push(destPt(c[0],c[1],a,R));
+      fs.push({type:'Feature',properties:{t:'ring'},geometry:{type:'LineString',coordinates:ring}}); for(const [a,t] of [[0,'С'],[90,'В'],[180,'Ю'],[270,'З']]) fs.push(pt(destPt(c[0],c[1],a,R+35),{t:'label',text:t,size:15,color:'#e8eaed'}));
+      for(const [d,name,color,w] of [[new Date(y,5,21),'лето','#fbbf24',2],[new Date(),'сегодня','#fb923c',3.5],[new Date(y,11,21),'зима','#93c5fd',2]]){ const st=sunTimes(d,c[1],c[0]);
+        for(const [az,kind,time] of [[st.riseAz,'☀↑',st.rise],[st.setAz,'☀↓',st.set]]){ fs.push({type:'Feature',properties:{t:'ray',color,w},geometry:{type:'LineString',coordinates:[c,destPt(c[0],c[1],az,R)]}}); fs.push(pt(destPt(c[0],c[1],az,R+(name==='сегодня'?75:120)),{t:'label',text:`${kind} ${name} ${time}`,size:11,color})); } }
+      fs.push(pt(c,{t:'home'})); lm.getSource('sun').setData(fcol(fs)); lm.easeTo({center:c,zoom:15.4,duration:1600}); } }
+  else if(id==='green') lm.setConfigProperty('basemap','colorGreenspace',on?'#2f6b3f':TH.colorGreenspace);
+  else if(id==='bez') lv(['district-line','district-label'],on);
+  else if(id==='poi'){ lv(['poi-dot','poi-label'],on); if(on) far(); }
+  else if(id==='b3d') lm.setConfigProperty('basemap','show3dObjects',on);
+  else { const d=MP.find(x=>x.id===id); if(!d) return; const ids=MPON(); lv(['mp-dot','mp-label'],ids.length>0); lm.setFilter('mp-dot',['in',['get','k'],['literal',ids]]); lm.setFilter('mp-label',['in',['get','k'],['literal',ids]]);
+    if(on){ const g=MPG[d.g], r=await once('mp-'+g,()=>rpc('demo_points',{grp:g})); if(r&&!cache['set-'+g]){ cache['set-'+g]=1; for(const x of r){ const q=MP.find(m=>m.layer===x[2]&&(!m.sub||m.sub.includes(x[3]))); if(q) mpAll.push(pt([x[0],x[1]],{k:q.id,c:q.c,e:q.e,n:x[4]||'',t:q.t,priv:!!q.priv})); } lm.getSource('mp').setData(fcol(mpAll)); } near(13.2); } } }
+$('lp').addEventListener('change',e=>{ const i=e.target.closest('input[data-l]'); if(!i) return; LS[i.dataset.l]=i.checked; cap(i.dataset.g); lApply(i.dataset.l); });
+const seg=(box,key,g)=>$(box).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; [...$(box).querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b)); LS[key]=b.dataset.v; cap(g); lApply(key); });
+seg('npseg','np','noise'); seg('dsg','ds','dstat'); seg('htg','ht','heat');
 const dPitch=p=>{ $('d2').classList.toggle('on',!p); $('d3').classList.toggle('on',!!p); lm&&lm.easeTo({pitch:p?58:0,duration:900}); }; $('d2').onclick=()=>dPitch(0); $('d3').onclick=()=>dPitch(1);
 let lInit=false;
-new IntersectionObserver(async([e])=>{ if(!e.isIntersecting||lInit) return; lInit=true; const C=window.APP_CONFIG||{}, tok=C.MAPBOX_TOKEN; if(!tok||!window.mapboxgl||!mapboxgl.supported()) return;
-  try{ mapboxgl.accessToken=tok;
-    lm=new mapboxgl.Map({container:'lmap',style:'mapbox://styles/mapbox/standard',center:[16.385,48.208],zoom:11.3,minZoom:9.5,maxBounds:[[15.9,47.95],[16.9,48.45]],cooperativeGestures:true,config:{basemap:{lightPreset:'night',showPointOfInterestLabels:false,showTransitLabels:false}}});
+new IntersectionObserver(async([e])=>{ if(!e.isIntersecting||lInit) return; lInit=true; if(!TOK||!window.mapboxgl||!mapboxgl.supported()) return;
+  try{ mapboxgl.accessToken=TOK;
+    lm=new mapboxgl.Map({container:'lmap',style:'mapbox://styles/mapbox/standard',center:[16.385,48.208],zoom:11.3,minZoom:9.5,maxBounds:[[15.9,47.95],[16.9,48.45]],cooperativeGestures:true,config:{basemap:TH}});
     lm.addControl(new mapboxgl.NavigationControl({showCompass:false}),'bottom-right');
     lm.on('style.load',async()=>{
-      const key=Object.values(C).find(v=>/^sb_publishable/.test(v)), j=u=>fetch(u).then(r=>r.json());
-      const [bez,soc,pl,tx]=await Promise.all([j('../data/wien_bezirke.json'),j('../data/district_social.json'),j('../data/planned.json'),
-        fetch(C.SUPABASE_URL+'/rest/v1/rpc/demo_transit',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():{type:'FeatureCollection',features:[]}).catch(()=>({type:'FeatureCollection',features:[]}))]);
-      dsoc=soc;
-      for(const k of ['strasse','schiene']) for(const [p,code] of [['day','24H'],['night','NACHT']]){ const id='n-'+k+'-'+p;
-        lm.addSource(id,{type:'raster',tileSize:256,minzoom:10,maxzoom:17,attribution:'Datenquelle: www.laerminfo.at',tiles:[`${NOISE}?service=WMS&version=1.3.0&request=GetMap&layers=2022_${k.toUpperCase()}_${code}_ZONEN_OE&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=1024&height=1024&format=image/png&transparent=true`]});
-        lm.addLayer({id,type:'raster',source:id,slot:'middle',minzoom:10.5,layout:{visibility:'none'},paint:{'raster-opacity':.78,'raster-emissive-strength':1,'raster-brightness-min':.18,'raster-saturation':.25}}); }
-      lm.addSource('heat',{type:'raster',tileSize:256,minzoom:9,maxzoom:14,bounds:[16.15,48.09,16.6,48.34],attribution:'Landsat: USGS/NASA via Microsoft Planetary Computer',tiles:['https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=landsat-c2-l2&item=LC08_L2SP_190026_20260809_02_T1&assets=lwir11&rescale=44764,49478&colormap_name=rdylbu_r&nodata=0']});
-      lm.addLayer({id:'heat',type:'raster',source:'heat',slot:'middle',layout:{visibility:'none'},paint:{'raster-opacity':.62,'raster-emissive-strength':1}});
-      lm.addSource('bez',{type:'geojson',data:bez});
-      lm.addLayer({id:'ds-fill',type:'fill',source:'bez',slot:'middle',layout:{visibility:'none'},paint:{'fill-color':'#000','fill-opacity':.45,'fill-emissive-strength':1}});
-      lm.addLayer({id:'ds-label',type:'symbol',source:'bez',slot:'top',layout:{visibility:'none','text-field':'','text-size':13,'text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':'#fff','text-halo-color':'rgba(0,0,0,.8)','text-halo-width':1.4}});
-      lm.on('click','ds-fill',ev=>{ const n=ev.features[0].properties.district,d=soc.d[n]; if(!d) return; new mapboxgl.Popup({closeButton:false,maxWidth:'260px'}).setLngLat(ev.lngLat).setHTML(`<b>${n}-й район · ${d.name}</b><br>Жителей: ${d.pop.toLocaleString('ru-RU')}<br>Заявлений в полицию за 2024: ${d.crime24.toLocaleString('ru-RU')} (${d.crime_per1000} на 1000)<br>Иностранное гражданство: ${d.foreign_pct} % — ${d.top.slice(0,3).map(t=>t.c).join(', ')}`).addTo(lm); });
-      lm.addSource('tx',{type:'geojson',data:tx});
-      const W={subway:[10,2.6,16,6],sbahn:[10,1.9,16,4.5],tram:[10,1,16,3.2]}, DEF={subway:'#e8eaed',sbahn:'#5fa8e8',tram:'#e05a4f'};
-      for(const m of ['tram','sbahn','subway']){ lm.addLayer({id:'tx-'+m,type:'line',source:'tx',slot:'middle',filter:['==',['get','mode'],m],layout:{visibility:'none','line-join':'round','line-cap':'round'},paint:{'line-color':['coalesce',['get','colour'],DEF[m]],'line-width':['interpolate',['linear'],['zoom'],...W[m]],'line-emissive-strength':1,...(m==='sbahn'?{'line-dasharray':[3,1.2]}:{})}});
-        lm.addLayer({id:'tx-'+m+'-l',type:'symbol',source:'tx',slot:'top',minzoom:m==='tram'?14:12,filter:['==',['get','mode'],m],layout:{visibility:'none','symbol-placement':'line','symbol-spacing':320,'text-field':['get','ref'],'text-size':11,'text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':'#fff','text-halo-color':'#000','text-halo-width':1.6}}); }
-      lm.addSource('pl',{type:'geojson',data:pl.lines}); lm.addSource('pls',{type:'geojson',data:pl.stations});
-      lm.addLayer({id:'pl',type:'line',source:'pl',slot:'middle',layout:{visibility:'none','line-join':'round','line-cap':'round'},paint:{'line-color':['get','color'],'line-width':['interpolate',['linear'],['zoom'],10,2.6,16,6],'line-dasharray':[1.4,1.2],'line-emissive-strength':1}});
-      lm.addLayer({id:'pl-s',type:'circle',source:'pls',slot:'top',minzoom:11.5,layout:{visibility:'none'},paint:{'circle-radius':5,'circle-color':'#0b0c10','circle-stroke-color':['get','color'],'circle-stroke-width':2.5,'circle-emissive-strength':1}});
-      lm.addLayer({id:'pl-l',type:'symbol',source:'pls',slot:'top',minzoom:12.5,layout:{visibility:'none','text-field':['get','label'],'text-size':12,'text-offset':[0.9,0],'text-anchor':'left','text-font':['DIN Pro Bold','Arial Unicode MS Bold']},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.5}});
-      lready=true; dApply();
+      const j=u=>fetch(u).then(r=>r.json()), A=l=>addL(lm,l), E=()=>lm.addSource.bind(lm), src=(id,d)=>lm.addSource(id,{type:'geojson',data:d||fcol([])});
+      const [bez,soc,pl,ust]=await Promise.all([j('../data/wien_bezirke.json'),j('../data/district_social.json'),j('../data/planned.json'),j('../data/ubahn_stations.json')]); dsoc=soc;
+      await Promise.all([['badge-u','../img/ubahn.png'],['badge-s','../img/sbahn.png']].map(([n,u])=>new Promise(res=>lm.loadImage(u,(err,img)=>{ if(!err&&!lm.hasImage(n)) lm.addImage(n,img,{pixelRatio:2}); res(); }))));
+      const F=['DIN Pro Medium','Arial Unicode MS Regular'], FB=['DIN Pro Bold','Arial Unicode MS Bold'];
+      // районы
+      src('districts',bez);
+      A({id:'district-line',type:'line',source:'districts',slot:'middle',paint:{'line-color':'#8b9199','line-opacity':.4,'line-width':1}});
+      A({id:'dstat-fill',type:'fill',source:'districts',slot:'middle',layout:{visibility:'none'},paint:{'fill-color':'#000','fill-opacity':.42}});
+      A({id:'dstat-label',type:'symbol',source:'districts',slot:'top',maxzoom:13.5,layout:{visibility:'none','text-field':'','text-size':12,'text-font':FB,'text-max-width':9,'text-offset':[0,1.2]},paint:{'text-color':'#fff','text-halo-color':'rgba(0,0,0,.8)','text-halo-width':1.4}});
+      A({id:'district-label',type:'symbol',source:'districts',slot:'top',maxzoom:12.5,layout:{'text-field':['to-string',['get','district']],'text-size':13,'text-font':FB},paint:{'text-color':'#8b9199','text-halo-color':'rgba(0,0,0,.65)','text-halo-width':1}});
+      // шум и жара
+      for(const k of Object.keys(NOISE_L)) for(const [p,code] of [['day','24H'],['night','NACHT']]){ const id='noise-'+k+'-'+p;
+        lm.addSource(id,{type:'raster',tileSize:256,minzoom:10,maxzoom:17,attribution:'<a href="https://www.laerminfo.at" target="_blank" rel="noopener">Datenquelle: www.laerminfo.at</a>',tiles:[`${NOISE}?service=WMS&version=1.3.0&request=GetMap&layers=2022_${NOISE_L[k]}_${code}_ZONEN_OE&styles=&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=1024&height=1024&format=image/png&transparent=true`]});
+        A({id,type:'raster',source:id,slot:'middle',minzoom:10.5,layout:{visibility:'none'},paint:{'raster-opacity':.78,'raster-fade-duration':150,'raster-brightness-min':.18,'raster-saturation':.25,'raster-resampling':'linear'}}); }
+      for(const [y,item] of [['2026','LC08_L2SP_190026_20260809_02_T1'],['2025','LC09_L2SP_190026_20250814_02_T1']]){
+        lm.addSource('heat-'+y,{type:'raster',tileSize:256,minzoom:9,maxzoom:14,bounds:[16.15,48.09,16.6,48.34],attribution:'Landsat: USGS/NASA via Microsoft Planetary Computer',tiles:[`https://planetarycomputer.microsoft.com/api/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=landsat-c2-l2&item=${item}&assets=lwir11&rescale=44764,49478&colormap_name=rdylbu_r&nodata=0`]});
+        A({id:'heat-'+y,type:'raster',source:'heat-'+y,slot:'middle',layout:{visibility:'none'},paint:{'raster-opacity':.62,'raster-resampling':'linear','raster-fade-duration':150}}); }
+      // транспорт
+      const T={subway:{color:['coalesce',['get','colour'],'#e8eaed'],w:[10,2.4,16,6],min:0,labelMin:12},sbahn:{color:['coalesce',['get','colour'],'#5fa8e8'],w:[10,1.8,16,4.5],min:0,labelMin:12.5,dash:[3,1.2]},tram:{color:['coalesce',['get','colour'],'#e05a4f'],w:[11,1,16,3.2],min:11,labelMin:14.5},bus:{color:'#7aa2f7',w:[12,.8,16,2.4],min:12,labelMin:15.5,opacity:.7}};
+      for(const m of ['bus','tram','sbahn','subway']){ const st=T[m], vz={visibility:LS[m]?'visible':'none'}; src('tx-'+m);
+        if(m==='subway'||m==='sbahn') A({id:`tx-${m}-casing`,type:'line',source:'tx-'+m,slot:'middle',minzoom:st.min,layout:{...vz,'line-join':'round','line-cap':'round'},paint:{'line-color':'#000','line-opacity':.4,'line-width':['interpolate',['linear'],['zoom'],st.w[0],st.w[1]+2,st.w[2],st.w[3]+3]}});
+        A({id:`tx-${m}`,type:'line',source:'tx-'+m,slot:'middle',minzoom:st.min,layout:{...vz,'line-join':'round','line-cap':'round'},paint:{'line-color':st.color,'line-opacity':st.opacity||.95,'line-width':['interpolate',['linear'],['zoom'],...st.w],...(st.dash?{'line-dasharray':st.dash}:{})}});
+        A({id:`tx-${m}-label`,type:'symbol',source:'tx-'+m,slot:'top',minzoom:st.labelMin,layout:{...vz,'symbol-placement':'line','symbol-spacing':320,'text-field':['get','ref'],'text-size':10.5,'text-font':FB,'text-keep-upright':true},paint:{'text-color':'#fff','text-halo-color':m==='bus'?'#2b4a8a':'#000','text-halo-width':1.6}}); }
+      src('planned-lines',pl.lines); src('planned-stations',pl.stations);
+      A({id:'pl-line',type:'line',source:'planned-lines',slot:'middle',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['get','color'],'line-opacity':['case',['==',['get','stage'],1],.7,.45],'line-width':['interpolate',['linear'],['zoom'],10,2.4,16,6],'line-dasharray':['literal',[1.4,1.2]]}});
+      A({id:'pl-line-label',type:'symbol',source:'planned-lines',slot:'top',minzoom:12,layout:{'symbol-placement':'line','symbol-spacing':260,'text-field':['concat',['get','line'],' · ',['get','open']],'text-size':11,'text-font':FB},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.6}});
+      A({id:'pl-stn',type:'circle',source:'planned-stations',slot:'top',minzoom:10.5,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3,15,6.5],'circle-color':'#15171a','circle-stroke-color':['get','color'],'circle-stroke-width':2.2}});
+      A({id:'pl-stn-label',type:'symbol',source:'planned-stations',slot:'top',minzoom:12.5,layout:{'text-field':['get','label'],'text-size':11,'text-anchor':'left','text-offset':[.9,0],'text-optional':true,'text-font':F},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.4}});
+      lm.addSource('streets',{type:'vector',url:'mapbox://mapbox.mapbox-streets-v8'});
+      const stop=(id,f,x)=>A({id,source:'streets','source-layer':'transit_stop_label',slot:'top',filter:f,...x});
+      stop('stop-bus',['==',['get','mode'],'bus'],{type:'circle',minzoom:14.5,layout:{visibility:'none'},paint:{'circle-radius':2.6,'circle-color':'#7aa2f7','circle-stroke-color':'#0b1220','circle-stroke-width':1}});
+      stop('stop-tram',['==',['get','mode'],'tram'],{type:'circle',minzoom:13.5,layout:{visibility:'none'},paint:{'circle-radius':3.2,'circle-color':'#e05a4f','circle-stroke-color':'#fff','circle-stroke-width':1}});
+      src('ustations',ust); const SF=['all',['==',['get','mode'],'rail'],['==',['get','stop_type'],'station']];
+      for(const [k,c] of Object.entries({u:{s:{source:'ustations'},min:10,nameMin:12.5,side:-1},s:{s:{source:'streets','source-layer':'transit_stop_label',filter:SF},min:11,nameMin:13,side:1}})){
+        A({id:`stn-${k}-dot`,type:'circle',slot:'top',minzoom:c.min,...c.s,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,2.4,15,5],'circle-color':'#fff','circle-stroke-color':'#0b0d10','circle-stroke-width':1.4}});
+        A({id:`stn-${k}-icon`,type:'symbol',slot:'top',minzoom:c.min,...c.s,layout:{'icon-image':`badge-${k}`,'icon-size':['interpolate',['linear'],['zoom'],10,.36,15,.62],'icon-allow-overlap':true,'icon-offset':[c.side*14,0]}});
+        A({id:`stn-${k}-name`,type:'symbol',slot:'top',minzoom:c.nameMin,...c.s,layout:{'text-field':['get','name'],'text-size':11,'text-font':F,'text-optional':true,'text-anchor':c.side<0?'right':'left','text-offset':[c.side*1.6,0]},paint:{'text-color':'#cfe4fb','text-halo-color':'#000','text-halo-width':1.2}}); }
+      src('nt'); const NV={visibility:'none','line-join':'round','line-cap':'round'};
+      A({id:'nt-glow',type:'line',source:'nt',slot:'middle',filter:['==',['get','st'],'open'],layout:NV,paint:{'line-color':'#ff4d6d','line-width':['interpolate',['linear'],['zoom'],10,7,16,16],'line-opacity':.25,'line-blur':3}});
+      A({id:'nt-line',type:'line',source:'nt',slot:'middle',filter:['==',['get','st'],'open'],layout:NV,paint:{'line-color':'#ff4d6d','line-width':['interpolate',['linear'],['zoom'],10,2.5,16,6]}});
+      A({id:'tp-line',type:'line',source:'nt',slot:'middle',filter:['==',['get','st'],'plan'],layout:NV,paint:{'line-color':'#ff8fa3','line-width':['interpolate',['linear'],['zoom'],10,2.2,16,5],'line-opacity':.75,'line-dasharray':['literal',[1.2,1.2]]}});
+      A({id:'nt-label',type:'symbol',source:'nt',slot:'top',minzoom:11.5,layout:{visibility:'none','symbol-placement':'line','symbol-spacing':280,'text-field':['concat',['get','line'],' · ',['get','open']],'text-size':11,'text-font':FB},paint:{'text-color':'#ffb3c1','text-halo-color':'#000','text-halo-width':1.6}});
+      src('bike'); const bw=['interpolate',['linear'],['zoom'],10,['match',['get','k'],'sep',1.4,.8],16,['match',['get','k'],'sep',4.5,3]];
+      A({id:'bike-line',type:'line',source:'bike',slot:'middle',minzoom:9,filter:['!=',['get','k'],'mixed'],layout:{visibility:'none','line-join':'round','line-cap':'round'},paint:{'line-color':['match',['get','k'],'sep','#22c55e','lane','#86efac','#a3a3a3'],'line-width':bw,'line-opacity':.9}});
+      A({id:'bike-mixed',type:'line',source:'bike',slot:'middle',minzoom:9,filter:['==',['get','k'],'mixed'],layout:{visibility:'none','line-join':'round'},paint:{'line-color':'#fde68a','line-width':bw,'line-opacity':.9,'line-dasharray':[2,1.5]}});
+      // точки
+      src('osm'); A({id:'osm-dot',type:'circle',source:'osm',slot:'top',minzoom:11,layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,2.5,16,6],'circle-color':['get','color'],'circle-stroke-color':'#0b0d10','circle-stroke-width':1.2}});
+      A({id:'osm-label',type:'symbol',source:'osm',slot:'top',minzoom:14.5,layout:{visibility:'none','text-field':['get','label'],'text-size':10.5,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true,'text-font':F},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.2}});
+      src('mk'); A({id:'mk-dot',type:'circle',source:'mk',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,['case',['get','nw'],4,3],16,['case',['get','nw'],8,6]],'circle-color':['case',['get','fit'],'#5eead4','#6b7280'],'circle-stroke-color':['case',['get','nw'],'#ffffff','#0b0d10'],'circle-stroke-width':['case',['get','nw'],2,1]}});
+      src('mp'); A({id:'mp-dot',type:'circle',source:'mp',slot:'top',minzoom:10.5,layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],11,2.6,16,6.5],'circle-color':['get','c'],'circle-stroke-color':['case',['get','priv'],'#fff','#0b0d10'],'circle-stroke-width':['case',['get','priv'],1.6,1.1]}});
+      A({id:'mp-label',type:'symbol',source:'mp',slot:'top',minzoom:15,layout:{visibility:'none','text-field':['concat',['get','e'],' ',['get','n']],'text-size':10.5,'text-offset':[0,1.1],'text-anchor':'top','text-optional':true,'text-max-width':12,'text-font':F},paint:{'text-color':['get','c'],'text-halo-color':'#000','text-halo-width':1.2}});
+      src('sun'); A({id:'sun-ring',type:'line',source:'sun',slot:'top',filter:['==',['get','t'],'ring'],layout:{visibility:'none'},paint:{'line-color':'#e8eaed','line-opacity':.35,'line-width':1,'line-dasharray':[1,2]}});
+      A({id:'sun-line',type:'line',source:'sun',slot:'top',filter:['==',['get','t'],'ray'],layout:{visibility:'none','line-cap':'round'},paint:{'line-color':['get','color'],'line-width':['get','w'],'line-dasharray':[2,1.2]}});
+      A({id:'sun-label',type:'symbol',source:'sun',slot:'top',filter:['==',['get','t'],'label'],layout:{visibility:'none','text-field':['get','text'],'text-size':['get','size'],'text-font':FB,'text-allow-overlap':true},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.4}});
+      A({id:'sun-home',type:'circle',source:'sun',slot:'top',filter:['==',['get','t'],'home'],layout:{visibility:'none'},paint:{'circle-radius':8,'circle-color':'#ffb300','circle-stroke-color':'#111','circle-stroke-width':3}});
+      src('poi',fcol(MYPTS.map(p=>pt([p[0],p[1]],{label:p[2],color:p[3]}))));
+      A({id:'poi-dot',type:'circle',source:'poi',slot:'top',layout:{visibility:'none'},paint:{'circle-radius':7,'circle-color':['get','color'],'circle-stroke-color':'#fff','circle-stroke-width':2}});
+      A({id:'poi-label',type:'symbol',source:'poi',slot:'top',layout:{visibility:'none','text-field':['get','label'],'text-size':12,'text-offset':[0,1.3],'text-anchor':'top','text-font':F,'text-allow-overlap':true},paint:{'text-color':['get','color'],'text-halo-color':'#000','text-halo-width':1.2}});
+      // нажатия
+      const pop=(ll,h)=>new mapboxgl.Popup({closeButton:false,maxWidth:'270px'}).setLngLat(ll).setHTML(h).addTo(lm), hand=id=>{ lm.on('mouseenter',id,()=>lm.getCanvas().style.cursor='pointer'); lm.on('mouseleave',id,()=>lm.getCanvas().style.cursor=''); };
+      lm.on('click','dstat-fill',ev=>{ if(lm.queryRenderedFeatures(ev.point,{layers:['mk-dot','mp-dot','osm-dot'].filter(l=>lm.getLayer(l))}).length) return; const n=ev.features[0].properties.district,d=soc.d[n]; if(!d) return;
+        pop(ev.lngLat,`<b>${n}. ${esc(d.name)}</b><br><small>${d.pop.toLocaleString('ru-RU')} жителей</small><br><br><b>Заявления в полицию 2024: ${d.crime24.toLocaleString('ru-RU')}</b><br>на 1 000 жителей: ${d.crime_per1000}<br><br><b>Иностранное гражданство:</b> ${d.foreign_pct} %<br>${(d.top||[]).slice(0,3).map(t=>esc(t.c)+' — '+String(t.pct).replace('.',',')+' %').join('<br>')}`); });
+      lm.on('click','mp-dot',ev=>{ const p=ev.features[0].properties; pop(ev.lngLat,`<b>${p.e} ${esc(p.n||p.t)}</b><br><small>${esc(p.t)}</small>`); });
+      lm.on('click','osm-dot',ev=>{ const p=ev.features[0].properties; pop(ev.lngLat,`<b>${esc(p.label)}</b>${p.name&&p.name!==p.label?'<br>'+esc(p.name):''}`); });
+      lm.on('click','mk-dot',ev=>{ const p=ev.features[0].properties; pop(ev.lngLat,`<b>${eur(p.p)}</b><br>${p.a?p.a+' м²':''}${p.r?' · '+String(p.r).replace('.',',')+' к.':''}${p.a?'<br><small>'+(p.p/p.a).toFixed(1).replace('.',',')+' €/м²</small>':''}`); });
+      lm.on('click','pl-stn',ev=>{ const p=ev.features[0].properties; pop(ev.lngLat,`<b>${esc(p.name)}</b><br>${esc(p.line)}, ${esc(p.open)}<br><small>${esc(p.note||'')}</small>`); });
+      for(const id of ['nt-line','tp-line']) lm.on('click',id,ev=>pop(ev.lngLat,esc(ev.features[0].properties.note)));
+      ['mp-dot','osm-dot','mk-dot','pl-stn','nt-line','tp-line'].forEach(hand);
+      lready=true; for(const id of ['subway','sbahn','planned','bez']) lApply(id);
     });
-  }catch(err){}
+  }catch(err){ console.warn('layers',err); }
 },{rootMargin:'400px'}).observe($('lmap'));
 
-/* ---------- слои ---------- */
-var lk=0,lj=0,lt=null;
-const L=[
- {t:'Рядом',h:'Магазины, аптеки, почта',p:'Супермаркеты по сетям — Billa, Spar, Hofer, Penny, Lidl, аптеки и дежурные ночные аптеки, почта и пункты выдачи посылок.',s:'OpenStreetMap, Österreichische Post, аптечная палата',i:['g_shops']},
- {t:'Дети',h:'Школы, садики, площадки',p:'Государственные и частные школы, городские и частные детские сады, детские площадки — разным цветом. По нажатию: тип школы, оператор и число мест в саду.',s:'Открытые данные города Вены',i:['g_kids']},
- {t:'Спорт и здоровье',h:'Залы, бассейны, врачи',p:'Фитнес-клубы, спортзалы, бассейны и площадки; больницы, домашние и детские врачи, гинекологи и другие специалисты.',s:'Открытые данные города Вены, OpenStreetMap',i:['g_sport','g_health']},
- {t:'Зелень и город',h:'Парки, собаки, прохлада',p:'Зелёные зоны в 2D и 3D, зоны для собак, заправки и Coole Zonen — места, где можно переждать жару.',s:'Открытые данные города Вены',i:['g_green','g_city']},
- {t:'Солнце',h:'Куда выходят окна',p:'Линии восхода и заката у дома — для лета, зимы и сегодняшнего дня. Сразу понятно, когда в квартире солнце.',s:'Астрономический расчёт',i:['g_sun']},
- {t:'Мои точки',h:'Твоя жизнь на карте',p:'Работа, школа, детский сад, спортзал — у каждой точки свой цвет и подпись. От них считается дорога в карточке каждого дома.',s:'',i:['g_points']}
-];
-function setLayer(k,j=0,auto){const d=L[k];if(!auto&&typeof stopAuto==='function'&&lt)stopAuto();lk=k;lj=j;[...$('ltabs').children].forEach((c,i)=>c.classList.toggle('on',i===k));
-  $('limg').src=IMG+d.i[j]+'.jpg'+V;$('limg').alt=d.h;$('lh').textContent=d.h;$('lp').textContent=d.p;$('ls').textContent=d.s?'Источник: '+d.s:'';
-  $('lth').innerHTML=d.i.length>1?d.i.map((n,x)=>`<button class="${x===j?'on':''}" aria-label="Картинка ${x+1}"><img loading="lazy" src="${IMG+n}.jpg${V}" alt=""></button>`).join(''):'';
-  [...$('lth').children].forEach((b,x)=>b.onclick=()=>{stopAuto();setLayer(k,x)});}
-$('ltabs').innerHTML=L.map(d=>`<button class="chip">${d.t}</button>`).join('');let lauto=!reduce,lvis=false;
-function ltick(){clearTimeout(lt);const b=$('lbar');b.classList.remove('run');if(!lauto||!lvis)return;void b.offsetWidth;b.classList.add('run');
-  lt=setTimeout(()=>{ if(lj+1<L[lk].i.length) lj++; else {lk=(lk+1)%L.length;lj=0;} setLayer(lk,lj,true); ltick(); },4600);}
-const stopAuto=()=>{lauto=false;clearTimeout(lt);$('lbar').classList.remove('run')};
-[...$('ltabs').children].forEach((c,i)=>c.onclick=()=>{stopAuto();setLayer(i)});setLayer(0);
-new IntersectionObserver(([e])=>{lvis=e.isIntersecting;ltick()},{threshold:.35}).observe($('layers'));
 
 /* ---------- расчёт реальной цены ---------- */
 let months=36;const MON=[12,18,24,30,36,42,48,54,60];
