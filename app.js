@@ -100,6 +100,8 @@ const T = { // стили транспорта
   bus:    { color: '#7aa2f7', w: [12, 0.8, 16, 2.4], min: 12, labelMin: 15.5, opacity: 0.7 }
 };
 
+map.on('idle', () => { if (TRIMS.length) trimModelsOn(map, TRIMS); });
+setInterval(() => { if (TRIMS.length) trimModelsOn(map, TRIMS); }, 2000);
 map.on('style.load', async () => {
   // освещение Mapbox гасит наши слои — даём им собственное свечение
   const _add = map.addLayer.bind(map);
@@ -416,6 +418,22 @@ function partsOf(b) {
 /* Дома с детальной 3D-моделью карты (landmark: Marina Tower, TrIIIple): перекрашиваем саму модель в янтарный.
    Модель находим по её свойству height (buildings.model_h) — у моделей нет удобного id. Оригинальные выражения слоя сохраняем и возвращаем. */
 let tintOrig = null, tintKey = '';
+// у детальной 3D-модели карты убираем всё, что не башни (платформа над трассой, мост, подиум): оставляем только треугольники внутри контуров высоких частей
+function trimModel(N,zmin){ const me=N.node&&N.node.meshes&&N.node.meshes[0]; if(!me||me.__trim||!me.indexBuffer||!me.vertexBuffer) return; const ctx=me.indexBuffer.context, gl=ctx.gl; if(!gl.getBufferSubData) return; ctx.unbindVAO();
+  gl.bindBuffer(gl.ARRAY_BUFFER,me.vertexBuffer.buffer); const P=new Float32Array(gl.getBufferParameter(gl.ARRAY_BUFFER,gl.BUFFER_SIZE)/4); gl.getBufferSubData(gl.ARRAY_BUFFER,0,P); gl.bindBuffer(gl.ARRAY_BUFFER,null);
+  ctx.bindElementBuffer.set(me.indexBuffer.buffer); const I=new Uint16Array(gl.getBufferParameter(gl.ELEMENT_ARRAY_BUFFER,gl.BUFFER_SIZE)/2); gl.getBufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,I);
+  const nv=P.length/3, nt=I.length/3, cell=6, cells=new Map(); for(let i=0;i<nv;i++) if(P[i*3+2]>zmin){ const k=Math.round(P[i*3]/cell)+','+Math.round(P[i*3+1]/cell); if(!cells.has(k)) cells.set(k,[]); cells.get(k).push(i); }
+  const seen=new Set(), cl=[]; for(const k of cells.keys()){ if(seen.has(k)) continue; const q=[k], pts=[]; seen.add(k); while(q.length){ const c=q.pop(); pts.push(...cells.get(c)); const [cx,cy]=c.split(',').map(Number); for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){ const n=(cx+dx)+','+(cy+dy); if(cells.has(n)&&!seen.has(n)){ seen.add(n); q.push(n); } } } cl.push(pts); }
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const hull=pts=>{ const p=pts.map(i=>[P[i*3],P[i*3+1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]), lo=[], up=[]; for(const q of p){ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0) lo.pop(); lo.push(q); } for(let i=p.length-1;i>=0;i--){ const q=p[i]; while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0) up.pop(); up.push(q); } lo.pop(); up.pop(); return lo.concat(up); };
+  const hulls=cl.filter(c=>c.length>30).map(hull); if(!hulls.length){ me.__trim=1; return; }
+  const ins=(h,x,y)=>{ for(let i=0;i<h.length;i++){ const a=h[i], b=h[(i+1)%h.length], ex=b[0]-a[0], ey=b[1]-a[1], L=Math.hypot(ex,ey)||1; if((ex*(y-a[1])-ey*(x-a[0]))/L<-1.2) return false; } return true; };
+  const out=new Uint16Array(I.length); let k=0; for(let t=0;t<nt;t++){ const a=I[t*3], b=I[t*3+1], c=I[t*3+2], x=(P[a*3]+P[b*3]+P[c*3])/3, y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3; if(hulls.some(h=>ins(h,x,y))){ out[k*3]=a; out[k*3+1]=b; out[k*3+2]=c; k++; } }
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,out.subarray(0,k*3),gl.STATIC_DRAW); me.segments.segments[0].primitiveLength=k; me.__trim=1; return true; }
+function trimModelsOn(m,list){ try{ const sc=m.style.fragments[0].style._sourceCaches['other:3dbuildings']; if(!sc) return; let ch=false;
+  for(const t of Object.values(sc._tiles)) for(const b of Object.values(t.buckets||{})) for(const n of (b.nodesInfo||[])){ const h=n.feature&&n.feature.properties&&n.feature.properties.height; const hit=list.find(x=>Math.abs(x[0]-h)<.02); if(hit&&trimModel(n,hit[1])) ch=true; }
+  if(ch) m.triggerRepaint(); }catch(e){} }
+let TRIMS = [];
 function tintModels(hs) {
   try {
     const st = map.style.fragments?.[0]?.style, L = st?.stylesheet?.layers?.find(l => l.id === 'building-models'); if (!L) return;
@@ -446,6 +464,8 @@ function paintNow() {
   const key = show.map(b => b.id).join(',') + '|' + next.length;
   if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); map.getSource('fpm')?.setData(fc(masks)); }
   tintModels(models);
+  TRIMS = S.buildings.filter(b => +b.model_h).map(b => { const k = typeof b.model_mask === 'string' ? JSON.parse(b.model_mask) : b.model_mask; return [+b.model_h, k?.trim_z || 20]; });
+  trimModelsOn(map, TRIMS);
   // своя коробка — только для домов без точных частей
   const noParts = ['!', ['in', ['get', 'id'], ['literal', withParts]]];
   map.setFilter('fp-3d', on ? (S.selected ? ['all', ['==', ['get', 'id'], S.selected], noParts] : noParts) : ['==', ['get', 'id'], '']);
