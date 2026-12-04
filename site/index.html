@@ -169,6 +169,47 @@ footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mute);fo
 .dseg{display:inline-flex;background:var(--panel2);border-radius:999px;padding:3px;margin-top:16px}.dseg button{font:500 13px/1 Inter;color:var(--mute);background:none;border:0;padding:8px 14px;border-radius:999px;cursor:pointer}.dseg button.on{background:var(--amber);color:#111;font-weight:600}
 #dtabs .chip{position:relative}#dtabs .chip.has::after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}#dtabs .chip.on.has::after{background:#111}
 .dside .dleg{margin-top:14px}.dside .src2{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.45}
+
+/* ===== телефон: отдельная вёрстка ===== */
+@media(max-width:900px){
+ .nav{padding:10px 14px;background:#08090ce8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff0d}
+ .brand{font-size:17px}.brand img{width:28px;height:28px}.nav .btn{padding:9px 14px;font-size:13px}
+ section{padding:56px 0}
+ /* герой: карта — отдельный кадр сверху, текст под ним */
+ .hero{display:block;min-height:0}
+ .hero #map,.hero .fallback{inset:0 0 auto 0;height:68svh}
+ .hero::after{inset:0 0 auto 0;height:68svh;background:linear-gradient(0deg,#08090c 0,#08090c00 26%),linear-gradient(180deg,#08090cb3 0,#08090c00 18%)}
+ .hero .wrap{display:block;padding:calc(68svh - 46px) 0 30px}
+ .hero h1{font-size:clamp(30px,8.6vw,40px)}.hero .lead{font-size:15.5px;margin-top:14px}
+ .hero .cta{margin-top:22px}.hero .cta .btn{flex:1 1 100%;justify-content:center;padding:15px 18px}
+ .hud{top:auto;bottom:calc(32svh + 58px);right:12px;padding:4px;border-radius:12px}.hud b{font-size:11.5px;padding:7px 10px}
+ .steps{flex-wrap:nowrap;overflow-x:auto;margin:22px -20px 0;padding:0 20px;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.steps .chip{flex:none}
+ .stage{min-height:0;width:100%;margin-top:16px;display:grid}.stage .mock{position:relative;inset:auto;grid-area:1/1;padding:16px}
+ /* история: карта закреплена сверху, карточка — компактная полоса внизу карты */
+ .story{display:block;margin-top:24px}
+ .smapw{position:sticky;top:54px;height:60svh;z-index:2;border-radius:18px;box-shadow:0 18px 36px #000d;margin:0 -8px}
+ .stexts{position:relative;z-index:1}
+ .st{min-height:78svh;justify-content:flex-start;padding-top:22px;opacity:.25}.st h3{font-size:22px}.st ul{gap:8px;margin-top:14px}.st li{font-size:15px}.st li:nth-child(n+4){display:none}
+ .ov,.ov.wide{left:8px;right:8px;bottom:8px;width:auto;max-height:47%;overflow:hidden;padding:11px 12px;border-radius:14px;transform:translateY(14px);transition:opacity .4s,transform .4s}
+ .ov.on{transform:none}.ov2{display:none}
+ .ov h4{font-size:15px}.ov small{font-size:11px}
+ .ohead{font-size:13.5px}.ohead span{font-size:11px;padding:3px 7px}.ohead .fseg{font-size:10px}.ohead .fseg i{padding:4px 6px}
+ .fwin{height:auto;max-height:calc(60svh * .47 - 52px);margin-top:8px;-webkit-mask-image:none;mask-image:none}
+ .flist{animation:none!important;gap:6px}
+ .fcard{padding:7px 9px;border-radius:10px}.ftop b{font-size:14px}.fm{font-size:11px}.ft{font-size:11.5px;margin-top:2px}.fmeta{font-size:10px;margin-top:2px}
+ .bcard{padding:7px 10px;border-radius:10px}.bname{font-size:13px}.bmeta{font-size:10.5px}.bprice{font-size:13px}.bprice small{font-size:9.5px}
+ .ov[data-o="2"] .pwin{aspect-ratio:auto;height:72px;margin:8px 0}.ov[data-o="2"] .tags,.ov[data-o="2"]>small:last-child{display:none}
+ .ov .kv{gap:5px;margin:6px 0 0!important}.ov .kv div{padding:6px 8px;font-size:13px!important;border-radius:9px}.ov .kv span{font-size:8.5px;margin-top:3px}
+ .ov[data-o="3"]>div:first-child{margin-bottom:4px!important;gap:10px!important}.ov .ring{width:44px;height:44px;font-size:16px;border-width:2.5px}
+ .ov[data-o="3"]{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.ov[data-o="3"]>div:first-child{grid-column:1/-1}
+ .bar{grid-template-columns:1fr 40px 20px;gap:5px;font-size:10.5px;padding:2px 0}.bar b{font-size:10.5px}
+ .ov[data-o="4"] .big{font-size:24px;margin:2px 0 4px!important}.leg{font-size:12px;padding:3px 0;gap:8px}.leg .ln{font-size:10px;padding:3px 6px}
+ .ov[data-o="5"] .nbt{margin-bottom:4px;font-size:10px}.ov[data-o="5"] .row{padding:5px 0;font-size:12px}.ov[data-o="5"] .row:has(#nbd){display:none}.ov[data-o="5"] .big{font-size:22px}
+ /* слои */
+ .demo{display:flex;flex-direction:column;gap:18px}.dmapw{order:-1;height:62svh;margin:0 -8px;border-radius:18px}
+ #dtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 14px!important;padding:0 20px;scrollbar-width:none}#dtabs::-webkit-scrollbar{display:none}#dtabs .chip{flex:none}
+ .dhint{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -398,6 +439,7 @@ show(0);
     mapboxgl.accessToken=tok;
     map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/standard',center:[16.39,48.2],zoom:10.6,pitch:0,interactive:false,attributionControl:true,
       config:{basemap:{...TH,showRoadLabels:false}}});
+    if(innerWidth<900){ const ph=()=>map.setPadding({top:70,left:0,right:0,bottom:Math.round($('map').clientHeight*.30)}); ph(); addEventListener('resize',ph); }
     map.on('error',e=>{ if(!map.loaded()) {/* токен или сеть */} });
     const fail=setTimeout(()=>{ if(!map.loaded()){ map.remove(); map=null; noMap(); } },9000);
     map.on('style.load',async()=>{
@@ -467,6 +509,11 @@ function trimModel(N,zmin){ const me=N.node&&N.node.meshes&&N.node.meshes[0]; if
 function trimModels(m,list){ try{ const sc=m.style.fragments[0].style._sourceCaches['other:3dbuildings']; if(!sc) return; let ch=false;
   for(const t of Object.values(sc._tiles)) for(const b of Object.values(t.buckets||{})) for(const n of (b.nodesInfo||[])){ const h=n.feature&&n.feature.properties&&n.feature.properties.height; const hit=list.find(x=>Math.abs(x[0]-h)<.02); if(hit&&trimModel(n,hit[1])) ch=true; }
   if(ch) m.triggerRepaint(); }catch(e){} }
+const MOB=()=>innerWidth<900, pz=side=>MOB()?{top:8,left:0,right:0,bottom:Math.round($('smap').clientHeight*.47)}:{top:0,left:0,right:side?300:0,bottom:0};
+// бегущий список без CSS-анимации (на iPhone анимация с маской давала пустой список)
+function ticker(el){ setInterval(()=>{ const ov=el.closest('.ov'); if(!ov||!ov.classList.contains('on')||document.hidden) return; const f=el.firstElementChild; if(!f) return; const h=f.offsetHeight+(parseFloat(getComputedStyle(el).rowGap)||8);
+  el.style.transition='transform .7s cubic-bezier(.4,0,.2,1)'; el.style.transform=`translateY(${-h}px)`; setTimeout(()=>{ el.style.transition='none'; el.appendChild(f); el.style.transform='none'; },720); },2300); }
+if(MOB()){ ticker($('flist')); ticker($('hlist')); }
 const CITY={center:[16.385,48.212],zoom:10.9,pitch:0,bearing:0};
 const H={}; // дома по короткому имени
 async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList.toggle('on',+e.dataset.k===k)); clearInterval(sGo.t);
@@ -475,9 +522,9 @@ async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList
   const v=(ids,on)=>ids.forEach(id=>sm.getLayer(id)&&sm.setLayoutProperty(id,'visibility',on?'visible':'none'));
   v(['mk'],k===0); v(['big-3d','pins-h','pins-l','wien'],k===1); try{ sm.setConfigProperty('basemap','showPlaceLabels',k!==1); }catch(e){} v(['nb-3d','nb-base','pick-l'],k===5); v(['pts','pts-l'],k===4);
   sm.getSource('route').setData(fcol([])); sm.getSource('rlab').setData(fcol([])); sm.getSource('rstn').setData(fcol([]));
-  const T=H['TrIIIple'], V=H['Marina Tower'], P=SD&&SD.pick, pad=innerWidth<900?{top:0,left:0,right:110,bottom:130}:{top:0,left:0,right:300,bottom:0};
-  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:{top:0,left:0,right:0,bottom:0}},1300); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
-  if(k===1){ await fly({center:[16.404,48.212],zoom:11.4,pitch:50,bearing:-14,padding:{top:0,left:0,right:0,bottom:0}},1500); if(my!==tok) return; sRotate(.006); }
+  const T=H['TrIIIple'], V=H['Marina Tower'], P=SD&&SD.pick, pad=pz(1);
+  if(k===0){ sm.setFilter('mk',['<',['get','i'],0]); await fly({...CITY,padding:pz(0)},1300); if(my!==tok) return; grow('mk',mkN,3800,my,n=>{$('fcnt').textContent=num(n)}); }
+  if(k===1){ await fly({center:[16.404,48.212],zoom:11.4,pitch:50,bearing:-14,padding:pz(0)},1500); if(my!==tok) return; sRotate(.006); }
   if(k===2){ await fly({center:T?[T.lng,T.lat]:[16.4113,48.1946],zoom:16.6,pitch:60,bearing:140,padding:pad},4200); if(my!==tok) return; ovOn(2); sRotate(.09); }
   if(k===3){ await fly({center:V?[V.lng,V.lat]:[16.4302,48.2068],zoom:16.6,pitch:62,bearing:40,padding:pad},4200); if(my!==tok) return; ovOn(3);
     const r=$('ring');let x=0;sGo.t=setInterval(()=>{x=Math.min(74,x+2);r.textContent=x;if(x>=74)clearInterval(sGo.t)},35); sRotate(); }
@@ -491,7 +538,7 @@ async function sGo(k){ if(k===sstep) return; sstep=k; sts.forEach(e=>e.classList
     const t0=performance.now(), dur=reduce?1:5200; const f=now=>{ if(my!==tok) return; const p=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-p,3);
       sm.getSource('nb').setData(fcol(NB.map(([ring,h])=>({type:'Feature',properties:{h:Math.max(.2,h*e)},geometry:{type:'Polygon',coordinates:[ring]}})))); if(p<1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
 let NB=[];
-sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:'-45% 0px -45% 0px'}).observe(e));
+sts.forEach(e=>new IntersectionObserver(x=>{ if(x[0].isIntersecting) sGo(+e.dataset.k); },{rootMargin:MOB()?'-68% 0px -18% 0px':'-45% 0px -45% 0px'}).observe(e));
 function sFill(){ if(!SD) return;
   const hs=SD.houses.filter(h=>!/Tower Homes|Parkapartments/.test(h.name)); SD.houses.forEach(h=>H[hname(h.name)]=h);
   // лента — как в сервисе
