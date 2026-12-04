@@ -408,6 +408,22 @@ function partsOf(b) {
   let p = b.footprint_parts; if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = null; } }
   return p?.features?.length ? p.features : null;
 }
+/* Дома с детальной 3D-моделью карты (landmark: Marina Tower, TrIIIple): перекрашиваем саму модель в янтарный.
+   Модель находим по её свойству height (buildings.model_h) — у моделей нет удобного id. Оригинальные выражения слоя сохраняем и возвращаем. */
+let tintOrig = null, tintKey = '';
+function tintModels(hs) {
+  try {
+    const st = map.style.fragments?.[0]?.style, L = st?.stylesheet?.layers?.find(l => l.id === 'building-models'); if (!L) return;
+    const k = hs.join(','); if (k === tintKey) return; tintKey = k;
+    const P = ['model-color', 'model-color-mix-intensity', 'model-emissive-strength'];
+    if (!tintOrig) tintOrig = Object.fromEntries(P.map(p => [p, JSON.parse(JSON.stringify(L.paint[p]))]));
+    if (!hs.length) { P.forEach(p => st.setPaintProperty('building-models', p, tintOrig[p])); return; }
+    const hit = ['any', ...hs.map(h => ['all', ['>', ['get', 'height'], h - 0.02], ['<', ['get', 'height'], h + 0.02]])];
+    st.setPaintProperty('building-models', 'model-color', ['case', hit, ['match', ['get', 'part'], 'window', '#ffd98a', 'roof', '#ffc64d', '#ffb300'], tintOrig['model-color']]);
+    st.setPaintProperty('building-models', 'model-color-mix-intensity', ['case', hit, 1, tintOrig['model-color-mix-intensity']]);
+    st.setPaintProperty('building-models', 'model-emissive-strength', ['case', hit, ['match', ['get', 'part'], 'window', 1.1, 0.75], tintOrig['model-emissive-strength']]);
+  } catch (e) { console.warn('tintModels', e); }
+}
 /* Наши дома: заранее сохранённые точные контуры частей здания (из 3D-модели карты, раздвинуты на 1 м честным буфером),
    рисуются одинаково на любом зуме и угле — без пересчёта по экрану, поэтому ничего не мигает и не обрезается. */
 function paintNow() {
@@ -415,13 +431,15 @@ function paintNow() {
   const on = $('l3d')?.checked !== false;
   const show = on ? S.buildings.filter(b => b.footprint && (b.pass || !S.f.hideFail) && (!S.selected || b.id === S.selected)) : [];
   const next = [], withParts = [];
+  const models = [];
   for (const b of show) {
+    if (+b.model_h) { models.push(+b.model_h); withParts.push(b.id); continue; } // у дома есть детальная модель карты — красим её саму
     const parts = partsOf(b); if (!parts) continue;
     withParts.push(b.id);
     for (const f of parts) next.push({ type: 'Feature', properties: { id: b.id, h: +f.properties.h, mh: +f.properties.mh || 0 }, geometry: f.geometry });
   }
   const key = show.map(b => b.id).join(',') + '|' + next.length;
-  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); }
+  if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); tintModels(models); }
   // своя коробка — только для домов без точных частей
   const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;
   map.setFilter('fp-3d', on ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', withParts]]]] : ['==', 1, 0]);
