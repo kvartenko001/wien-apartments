@@ -447,8 +447,8 @@ function paintNow() {
   if (key !== paintKey) { paintKey = key; map.getSource('fpx')?.setData(fc(next)); map.getSource('fpm')?.setData(fc(masks)); }
   tintModels(models);
   // своя коробка — только для домов без точных частей
-  const base = S.selected ? ['==', ['get', 'id'], S.selected] : true;
-  map.setFilter('fp-3d', on ? ['all', base, ['!', ['in', ['get', 'id'], ['literal', withParts]]]] : ['==', 1, 0]);
+  const noParts = ['!', ['in', ['get', 'id'], ['literal', withParts]]];
+  map.setFilter('fp-3d', on ? (S.selected ? ['all', ['==', ['get', 'id'], S.selected], noParts] : noParts) : ['==', ['get', 'id'], '']);
 }
 
 /* Новый дом без точных частей: один раз снимаем их из данных 3D-карты (все части здания: башня, каскады, цоколь) и сохраняем в базе */
