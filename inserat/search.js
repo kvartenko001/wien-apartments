@@ -50,7 +50,7 @@
           <p class="mute">Ищите прямо на карте: видно дом, дорогу до метро, школы и парки рядом.</p>
           <div class="tabs" id="sDeal"><button data-v="rent">Аренда</button><button data-v="buy">Покупка</button></div>
           <div class="chips" id="sTypeH"></div>
-          <div class="row" style="gap:8px"><button class="btn pri" id="sGo">Показать <span id="sGoN"></span></button><a class="btn" href="../#guest" id="s3d" title="Полная 3D-карта: шум, зелень, дорога на работу">3D-карта ↗</a></div>
+          <div class="row" style="gap:8px"><button class="btn pri" id="sGo">Показать <span id="sGoN"></span></button><a class="btn" href="../" id="s3d" title="Полная 3D-карта: шум, зелень, дорога на работу — по подписке">Полная 3D-карта ↗</a></div>
         </div></section>
       <div class="shead" id="sListTop"><div><h2>Объявления</h2><p class="mute" id="sCount">Загружаю…</p></div></div>
       <div class="sbar card" id="sBar"></div>

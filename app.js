@@ -1087,15 +1087,15 @@ function setRouteSum(d, min) {
   el.textContent = Object.values(S.rsum).sort((a, b) => a.label.localeCompare(b.label)).map(x => `${x.label} ${x.min}`).join(' · ') + ' мин';
 }
 
-// гостевой режим: без доступа к сервису видны 3D-карта и объявления площадки Grätzl (публичные данные)
-async function guestStart() {
-  S.guest = true; showGate(false); document.body.classList.add('guest');
-  S.allB = []; S.buildings = []; S.listings = []; S.poi = []; S.transit = {};
-  if (!map.getSource('mk')) await new Promise(r => { const f = () => map.getSource('mk') ? r() : setTimeout(f, 200); f(); });
-  try { applyFilters(); } catch (e) {}
-  await loadMarket();
-  document.querySelector('#listSeg button[data-v="feed"]')?.click();
-  toast('Объявления Grätzl на 3D-карте. Свои дома, дорога на работу и все слои — после входа.', 6000);
+// полная 3D-карта — только по подписке. Без доступа: экран подписки и ссылка обратно на площадку (из аккаунта не выкидываем)
+function guestStart() {
+  S.guest = true;
+  const gz = (location.hash.match(/^#gz=([0-9a-f-]{36})$/) || [])[1];
+  const back = new URL(gz ? 'inserat/#view/' + gz : 'inserat/#search', location.href).href;
+  showGate(true, false);
+  $('gateText').innerHTML = '<b>Полная 3D-карта Grätzl — по подписке.</b><br>Шумовые карты, зелёные зоны, дорога на работу, свои дома и избранное, все слои города. Объявления Grätzl можно смотреть бесплатно на площадке.';
+  $('gateNote').innerHTML = `<a href="${back}" style="color:#ffb300">← Вернуться к ${gz ? 'объявлению' : 'поиску'} на Grätzl</a>`;
+  sb.auth.getSession().then(({ data }) => { if (data.session) { $('gateEmail').hidden = $('gatePass').hidden = true; $('gateBtn').hidden = true; } });
 }
 // переход со страницы объявления Inserat: …/#gz=<id> → лента, перелёт к дому, карточка
 async function gzDeepLink() {
