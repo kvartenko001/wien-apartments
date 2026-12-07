@@ -220,3 +220,4 @@ main:has(.srch){width:min(1400px,100% - 32px)}
 .spin{background:#12141a;color:#f3f1ec;border:1.5px solid rgba(255,179,0,.7);border-radius:99px;padding:4px 9px;font:700 12px Inter;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap;transition:transform .12s}
 .spin:hover,.spin.on{background:#ffb300;color:#111;transform:scale(1.12);z-index:3}
 @media (max-width:980px){.sbody.withmap{grid-template-columns:1fr}.withmap .smap{position:relative;top:0;height:55svh;order:-1}}
+.s3d{position:absolute;right:8px;bottom:8px;font:700 11.5px Inter;padding:4px 9px;border-radius:99px;background:rgba(14,16,20,.8);border:1px solid rgba(255,179,0,.6);color:#ffb300;cursor:pointer}.s3d:hover{background:#ffb300;color:#111}

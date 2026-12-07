@@ -587,3 +587,6 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
 }
 
 @media (min-width:900px){.dgrab{display:none}}
+
+/* гостевой режим (без доступа к сервису): прячем действия, которым нужен доступ */
+body.guest #lvTrack,body.guest #adminBtn{display:none!important}

@@ -95,7 +95,7 @@
     const p = total(l), u = ubahn(l), c = l.photos?.[0]?.p, wg = typeOf(l) === 'wg';
     const tags = [isNew(l) && '<span class="tg new">новое</span>', l.reserved && '<span class="tg res">резерв</span>', wg && '<span class="tg">WG</span>', l.furnished === 'full' && '<span class="tg">мебель</span>', l.pets === 'yes' && '<span class="tg">🐾</span>', Object.values(l.outdoor || {}).some((v) => +v > 0) && '<span class="tg">балкон/сад</span>'].filter(Boolean).join('');
     return `<a class="sc" href="#view/${l.id}" data-id="${l.id}">
-      <div class="sci">${c ? `<img src="${esc(FILES + c)}" alt="" loading="lazy">` : '<span>нет фото</span>'}<button class="sfav ${FAV.has(l.id) ? 'on' : ''}" data-fav="${l.id}" aria-label="В избранное">★</button>${(l.photos || []).length > 1 ? `<em>📷 ${l.photos.length}</em>` : ''}</div>
+      <div class="sci">${c ? `<img src="${esc(FILES + c)}" alt="" loading="lazy">` : '<span>нет фото</span>'}<button class="sfav ${FAV.has(l.id) ? 'on' : ''}" data-fav="${l.id}" aria-label="В избранное">★</button>${(l.photos || []).length > 1 ? `<em>📷 ${l.photos.length}</em>` : ''}${l.lng != null ? `<span class="s3d" data-3d="${l.id}" title="Открыть на 3D-карте">3D</span>` : ''}</div>
       <div class="scb"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap"><b class="price">${p ? eur(p) : '—'}${l.deal === 'buy' ? '' : '<small> / мес</small>'}</b>${p && l.area ? `<span class="hint">${fmt(p / l.area, l.deal === 'buy' ? 0 : 1)} €/м²</span>` : ''}</div>
         <div class="facts small">${[l.area && `${fmt(l.area, 1)} м²`, !wg && l.rooms && `${fmt(l.rooms, 1)} комн.`, wg && l.wg?.room_area && `комната ${fmt(l.wg.room_area)} м²`, l.floor != null && `${l.floor}-й эт.`].filter(Boolean).map((x) => `<span>${x}</span>`).join('')}</div>
         <span class="stl">${esc(l.title || '')}</span>
@@ -109,6 +109,7 @@
     const n = xs.length;
     $('sCount').textContent = ALL.length ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'объявление' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'объявления' : 'объявлений'} · ${F.deal === 'buy' ? 'покупка' : 'аренда'} · только объявления, размещённые в Grätzl` : 'Загружаю…';
     list.innerHTML = n ? xs.map(card).join('') : `<div class="card empty stack" style="align-items:center;grid-column:1/-1"><h2>${ALL.length ? 'Ничего не нашли' : 'Пока объявлений немного'}</h2><p>${ALL.length ? 'Попробуйте ослабить фильтры или убрать районы.' : 'Grätzl только запускается. Сдаёте или продаёте сами — разместите объявление бесплатно, его увидят на 3D-карте.'}</p><a class="btn pri" href="#new">Разместить объявление</a></div>`;
+    list.querySelectorAll('[data-3d]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); location.href = '../#gz=' + b.dataset['3d']; });
     list.querySelectorAll('[data-fav]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); fav(b.dataset.fav, b); });
     list.querySelectorAll('.sc').forEach((a) => { a.onmouseenter = () => hl(a.dataset.id, true); a.onmouseleave = () => hl(a.dataset.id, false); });
     pins(xs);

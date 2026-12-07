@@ -1087,6 +1087,16 @@ function setRouteSum(d, min) {
   el.textContent = Object.values(S.rsum).sort((a, b) => a.label.localeCompare(b.label)).map(x => `${x.label} ${x.min}`).join(' · ') + ' мин';
 }
 
+// гостевой режим: без доступа к сервису видны 3D-карта и объявления площадки Grätzl (публичные данные)
+async function guestStart() {
+  S.guest = true; showGate(false); document.body.classList.add('guest');
+  S.allB = []; S.buildings = []; S.listings = []; S.poi = []; S.transit = {};
+  if (!map.getSource('mk')) await new Promise(r => { const f = () => map.getSource('mk') ? r() : setTimeout(f, 200); f(); });
+  try { applyFilters(); } catch (e) {}
+  await loadMarket();
+  document.querySelector('#listSeg button[data-v="feed"]')?.click();
+  toast('Объявления Grätzl на 3D-карте. Свои дома, дорога на работу и все слои — после входа.', 6000);
+}
 // переход со страницы объявления Inserat: …/#gz=<id> → лента, перелёт к дому, карточка
 async function gzDeepLink() {
   const h = location.hash.match(/^#gz=([0-9a-f-]{36})$/); if (!h) return;
@@ -1130,6 +1140,7 @@ async function gzMsgBox(d) {
   const MSG = new URL('inserat/#msg', location.href).href;
   const { data: u } = await sb.auth.getUser();
   if (u?.user?.id === d.gzOwner) { box.innerHTML = `<p class="hint">Это ваше объявление — себе написать нельзя. Сообщения от интересующихся приходят в <a href="${MSG}" target="_blank" rel="noopener">Сообщения Grätzl ↗</a>.</p>`; return; }
+  box.insertAdjacentHTML('beforebegin', `<a class="lvb" href="${new URL('inserat/#view/' + d.gzId, location.href).href}" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:8px">Открыть объявление на Grätzl ↗</a>`);
   box.innerHTML = `<textarea id="gzText" rows="3" style="width:100%;resize:vertical">Здравствуйте! Объявление ещё актуально? Когда можно посмотреть?</textarea>
     <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="btn pri" id="gzSend">Написать</button><a href="${MSG}" target="_blank" rel="noopener" class="hint">Мои сообщения ↗</a></div>
     <p class="hint" style="margin-top:6px">Почта и телефон автору не видны. Не платите до просмотра и договора.</p>`;
@@ -2439,6 +2450,7 @@ $('gateForm').onsubmit = async e => {
 async function accessCheck() {
   const { data, error } = await sb.rpc('session_check');
   if (error) return true; // сеть/база недоступна — не выкидываем
+  if (!data?.ok && data?.reason === 'no_access') return 'guest'; // аккаунт площадки без доступа к сервису — гостевой режим, без выхода
   if (!data?.ok) {
     await sb.auth.signOut({ scope: 'local' });
     showGate(true, false, data?.reason === 'no_access'
@@ -2556,11 +2568,13 @@ function confirmBox(btn, msg) { if (btn.dataset.armed) { delete btn.dataset.arme
 
 buildFilterUI();
 sb.auth.onAuthStateChange((ev, session) => {
-  if (!session) { if (!S.kickedNote) showGate(true); return; }
+  if (!session) { if (/^#gz=/.test(location.hash) || S.guest) { if (!S.started) { S.started = true; guestStart(); } return; } if (!S.kickedNote) showGate(true); return; }
   S.email = session.user?.email || '';
   if (S.started) return; S.started = true;
   setTimeout(async () => {
-    if (!(await accessCheck())) { S.started = false; return; }
+    const ac = await accessCheck();
+    if (ac === 'guest') { guestStart(); return; }
+    if (!ac) { S.started = false; return; }
     if (!(await settingsDown())) return;
     showGate(false); load();
     document.querySelector('#listSeg button[data-v="feed"]')?.click(); // старт всегда с ленты — и в аренде, и в покупке
