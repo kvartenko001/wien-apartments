@@ -54,12 +54,12 @@ async function boot() {
     ]);
     S.profile = p.data || null; S.admin = !!a.data;
   }
-  $('nav').hidden = !S.user; $('navAdmin').hidden = !S.admin;
+  $('navAdmin').hidden = !S.admin;
   if (S.user && S.profile) { try { const ret = sessionStorage.getItem('ins_ret'); if (ret) { sessionStorage.removeItem('ins_ret'); location.hash = ret; } } catch (e) {} }
   if (S.user) live(); else if (S.chan) { sb.removeChannel(S.chan); S.chan = null; }
   route();
 }
-$('logout').onclick = async () => { await sb.auth.signOut(); location.hash = '#login'; };
+$('logout').onclick = async () => { await sb.auth.signOut(); location.hash = '#search'; };
 addEventListener('hashchange', route);
 addEventListener('beforeunload', (e) => { if (S.dirty) { saveNow(); e.preventDefault(); } });
 
@@ -67,10 +67,13 @@ function route() {
   const [r, a, b] = location.hash.slice(1).split('/');
   document.querySelectorAll('[data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === r));
   if (S.map) { S.map.remove(); S.map = null; } if (S.dmap) { S.dmap.remove(); S.dmap = null; }
-  S.thread = null;
+  S.thread = null; GZSEARCH.unmount();
+  document.querySelectorAll('[data-auth]').forEach((x) => { x.hidden = x.dataset.auth === 'in' ? !S.user : !!S.user; });
+  if (!r || r === 'search') return GZSEARCH.search();
   if (r === 'view' && a) return viewListing(a);
   if (r === 'newpass') return newPass();
-  if (!S.user) return login();
+  if (r === 'login') return S.user ? (location.hash = '#my') : login();
+  if (!S.user) { try { sessionStorage.setItem('ins_ret', location.hash); } catch (e) {} return login(); }
   if (!S.profile || r === 'profile') return profile();
   if (r === 'msg') return messages(a);
   if (r === 'new') return startNew();
@@ -105,6 +108,8 @@ function login(mode = 'in') {
     $('aGo').disabled = false;
     if (r.error) return err(r.error.message.includes('Invalid login') ? 'Неверная почта или пароль' : r.error.message);
     if (mode === 'up' && !r.data.session) { app.querySelector('.card').innerHTML = `<h2>Проверьте почту</h2><p class="mute">Мы отправили письмо на <b>${esc(email)}</b>. Нажмите ссылку в письме — и вы сразу попадёте сюда.</p>`; return; }
+    let ret = '#my'; try { ret = sessionStorage.getItem('ins_ret') || '#my'; sessionStorage.removeItem('ins_ret'); } catch (e) {}
+    if (location.hash === '#login' || !location.hash) location.hash = ret === '#login' ? '#my' : ret;
     boot();
   };
   $('aLink').onclick = async () => {
