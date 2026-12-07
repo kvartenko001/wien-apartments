@@ -194,7 +194,7 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
 
 .m3d{position:absolute;right:10px;bottom:34px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:rgba(14,16,20,.86);backdrop-filter:blur(8px);border:1px solid rgba(255,179,0,.55);color:#ffb300;font:600 12.5px Inter;text-decoration:none}
 .m3d:hover{background:#ffb300;color:#111}
-.hi{display:inline-grid;width:16px;height:16px;margin-right:2px}.hi svg{width:16px;height:16px}
+.hi{display:inline-grid;width:16px;height:16px;margin-right:2px}.hi svg,.hi img{width:16px;height:16px;border-radius:4px}
 
 /* поиск */
 .srch{display:flex;flex-direction:column;gap:14px}
@@ -235,3 +235,5 @@ main:has(.srch){width:min(1400px,100% - 32px)}
 .plan .ic{font-size:26px}
 .plan .btn{margin-top:auto}
 .plan .price{font-size:22px;overflow-wrap:anywhere}
+
+.pmk .mi img[alt=Apotheke]{border-radius:6px}

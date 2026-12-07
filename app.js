@@ -119,7 +119,8 @@ map.on('style.load', async () => {
     fetch('data/ubahn_stations.json').then(r => r.json()),
     fetch('data/planned.json').then(r => r.json()),
     loadImg('badge-u', 'img/ubahn.png'),
-    loadImg('badge-s', 'img/sbahn.png')
+    loadImg('badge-s', 'img/sbahn.png'),
+    loadImg('apotheke', 'img/apotheke.png')
   ]);
 
   // районы
@@ -223,8 +224,11 @@ map.on('style.load', async () => {
   map.addLayer({ id: 'osm-dot', type: 'circle', source: 'osm', slot: 'top', minzoom: 11, layout: { visibility: 'none' },
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 16, 6], 'circle-color': ['get', 'color'],
              'circle-stroke-color': '#0b0d10', 'circle-stroke-width': 1.2 } });
+  // аптеки — значок «Apotheken-A» (файл от владельца) поверх точки
+  map.addLayer({ id: 'osm-pharm', type: 'symbol', source: 'osm', slot: 'top', minzoom: 13.5, filter: ['==', ['get', 'kind'], 'pharmacy'], layout: { visibility: 'none',
+      'icon-image': 'apotheke', 'icon-size': ['interpolate', ['linear'], ['zoom'], 13.5, 0.22, 17, 0.36], 'icon-allow-overlap': true } });
   map.addLayer({ id: 'osm-label', type: 'symbol', source: 'osm', slot: 'top', minzoom: 14.5, layout: { visibility: 'none',
-      'text-field': ['get', 'label'], 'text-size': 10.5, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true,
+      'text-field': ['get', 'label'], 'text-size': 10.5, 'text-offset': ['case', ['==', ['get', 'kind'], 'pharmacy'], ['literal', [0, 1.7]], ['literal', [0, 1.1]]], 'text-anchor': 'top', 'text-optional': true,
       'text-font': ['DIN Pro Medium', 'Arial Unicode MS Regular'] },
     paint: { 'text-color': ['get', 'color'], 'text-halo-color': '#000', 'text-halo-width': 1.2 } });
   map.on('click', 'osm-dot', e => { const p = e.features[0].properties;
@@ -238,7 +242,7 @@ map.on('style.load', async () => {
              'circle-color': ['case', ['get', 'fav'], '#facc15', ['get', 'fit'], '#5eead4', '#6b7280'],
              'circle-stroke-color': ['case', ['get', 'gz'], '#ffb300', ['get', 'isNew'], '#ffffff', '#0b0d10'], 'circle-stroke-width': ['case', ['get', 'gz'], 3, ['get', 'isNew'], 2, 1] } });
   map.on('click', 'mk-dot', e => { const v = e.features[0].properties.id; mkPopup(/^g/.test(v) ? v : +v, e.lngLat); });
-  for (const id of ['mk-dot', 'osm-dot']) { map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); }
+  for (const id of ['mk-dot', 'osm-dot', 'osm-pharm']) { map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); }
 
   // ЖАРА: температура поверхности в жаркий летний день (Landsat, Microsoft Planetary Computer)
   for (const sc of HEAT.scenes) {
@@ -1706,7 +1710,7 @@ async function loadOsm() {
 function pushOsm() {
   if (!map.getSource('osm')) return;
   const on = { shop: $('lShops').checked, pharmacy: $('lPharm').checked, post: $('lPost').checked, locker: $('lLocker').checked, night: $('lNight').checked };
-  const label = p => p.kind === 'shop' ? (p.brand === 'Другие' ? (p.name || 'Супермаркет') : p.brand) : p.kind === 'pharmacy' ? '✚ ' + (p.name || 'Apotheke')
+  const label = p => p.kind === 'shop' ? (p.brand === 'Другие' ? (p.name || 'Супермаркет') : p.brand) : p.kind === 'pharmacy' ? (p.name || 'Apotheke')
     : p.kind === 'post' ? (p.brand === 'Post Partner' ? 'Post Partner' : 'Post') : '📦 ' + (p.brand === 'Другие' ? (p.name || 'Paketbox') : p.brand);
   map.getSource('osm').setData(fc(S.osm.filter(p => on[p.kind] && (p.kind !== 'shop' || S.shopOn.has(p.brand)) && (p.kind !== 'locker' || S.lockOn.has(p.brand)))
     .map(p => ({ type: 'Feature', properties: { kind: p.kind, label: label(p), name: p.name || '', hours: p.opening_hours || '',
@@ -1714,7 +1718,7 @@ function pushOsm() {
     .concat(on.night ? (S.night || []).map(p => ({ type: 'Feature', properties: { kind: 'night', label: '🌙 ' + p.name, name: p.address + (p.phone ? ' · ' + p.phone : ''), hours: 'Дежурство: ' + (p.duty || ''), color: KIND_COL.night },
       geometry: { type: 'Point', coordinates: [+p.lng, +p.lat] } })) : [])));
   const any = Object.values(on).some(Boolean);
-  vis(['osm-dot', 'osm-label'], any);
+  vis(['osm-dot', 'osm-label', 'osm-pharm'], any);
 }
 
 /* ---------- статистика районов: криминал (PKS 2024) и гражданство (1.1.2025) ---------- */

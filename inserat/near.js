@@ -8,7 +8,7 @@
   const IMG = (base) => ({ 'U-Bahn': `<img src="${base}img/ubahn.png" alt="U">`, 'S-Bahn': `<img src="${base}img/sbahn.png" alt="S">`, 'Straßenbahn': TRAM, Bus: BUS });
   const CAT = [['transit', 'Транспорт'], ['shop', 'Супермаркеты'], ['pharmacy', 'Аптеки'], ['school', 'Школы'], ['kiga', 'Детсады'], ['doctor', 'Врачи'], ['park', 'Парки'], ['play', 'Площадки'], ['sport', 'Спорт']];
   const COL = { transit: '#ef7c00', shop: '#22c55e', pharmacy: '#f43f5e', school: '#60a5fa', kiga: '#f472b6', doctor: '#2dd4bf', park: '#16a34a', play: '#facc15', sport: '#a78bfa' };
-  const ICO = { shop: '🛒', pharmacy: '<span class="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#d7263d"/><path d="M10 6.5h4v3.5h3.5v4H14v3.5h-4V14H6.5v-4H10z" fill="#fff"/></svg></span>', school: '🎒', kiga: '🧸', doctor: '🩺', park: '🌳', play: '🛝', sport: '🏋️' };
+  const ICO = { shop: '🛒', pharmacy: '<span class="hi"><img src="../img/apotheke.png" alt="Apotheke"></span>', school: '🎒', kiga: '🧸', doctor: '🩺', park: '🌳', play: '🛝', sport: '🏋️' };
   const TCOL = { 'U-Bahn': '#ef7c00', 'S-Bahn': '#159dd9', 'Straßenbahn': '#c8102e', Bus: '#0a295d' };
   const key = (x) => x.cat + '|' + x.type + '|' + x.name;
   const chip = (ln, type) => `<span class="ln" style="background:${esc(ln.colour || TCOL[type] || '#555')}">${esc(ln.ref)}</span>`;
@@ -56,7 +56,7 @@
   const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const GL = {
     shop: SV('<path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
-    pharmacy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#d7263d"/><path d="M10 6.5h4v3.5h3.5v4H14v3.5h-4V14H6.5v-4H10z" fill="#fff"/></svg>',
+    pharmacy: '<img src="../img/apotheke.png" alt="Apotheke">',
     school: SV('<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.5 3.2 2 5 2s3.5-.5 5-2V11"/>'),
     kiga: SV('<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M9 14l-3-2M15 14l3-2"/>'),
     doctor: SV('<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'),
