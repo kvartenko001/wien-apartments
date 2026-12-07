@@ -572,10 +572,10 @@ function initPhotos(l) {
     }
   };
   const drop = $('drop'), inp = $('phIn');
-  drop.onclick = () => inp.click(); inp.onchange = () => { add(inp.files); inp.value = ''; };
+  drop.onclick = () => inp.click(); inp.onchange = () => { const fs = [...inp.files]; inp.value = ''; add(fs); };
   drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
-  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); };
-  $('plBtn').onclick = () => $('plIn').click(); $('plIn').onchange = () => { add($('plIn').files, true); $('plIn').value = ''; };
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); add([...e.dataTransfer.files]); };
+  $('plBtn').onclick = () => $('plIn').click(); $('plIn').onchange = () => { const fs = [...$('plIn').files]; $('plIn').value = ''; add(fs, true); };
   drawPh(); drawPl();
 }
 
