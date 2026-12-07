@@ -1105,7 +1105,26 @@ async function graetzlDetail(x) {
   ].filter(f => f[1]).map(([k, v]) => ({ k, v: String(v) }));
   const near = (l.nearby || []).filter(q => ['transit', 'shop', 'park'].includes(q.cat)).slice(0, 10).map(q => `${q.type === q.name ? q.name : q.type + ' ' + q.name} — ${q.min} мин`).join('\n');
   return { title: l.title, images: (l.photos || []).map(p => F + p.p), facts, equipment: (l.features || []).map(f => FEAT[f]).filter(Boolean), lift: (l.features || []).includes('lift') || null,
-    description: l.description, extra: near ? ['Lage / рядом:\n' + near] : [], contact: 'Написать автору — через Grätzl: кнопка «graetzl ↗» откроет объявление и форму связи.' };
+    description: l.description, extra: near ? ['Lage / рядом:\n' + near] : [], gzId: l.id, gzOwner: l.owner };
+}
+
+// сообщение автору объявления Grätzl прямо из карточки сервиса → переписка в разделе «Сообщения» (inserat/#msg)
+async function gzMsgBox(d) {
+  const box = $('gzMsg'); if (!box) return;
+  const MSG = new URL('inserat/#msg', location.href).href;
+  const { data: u } = await sb.auth.getUser();
+  if (u?.user?.id === d.gzOwner) { box.innerHTML = `<p class="hint">Это ваше объявление — себе написать нельзя. Сообщения от интересующихся приходят в <a href="${MSG}" target="_blank" rel="noopener">Сообщения Grätzl ↗</a>.</p>`; return; }
+  box.innerHTML = `<textarea id="gzText" rows="3" style="width:100%;resize:vertical">Здравствуйте! Объявление ещё актуально? Когда можно посмотреть?</textarea>
+    <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="btn pri" id="gzSend">Написать</button><a href="${MSG}" target="_blank" rel="noopener" class="hint">Мои сообщения ↗</a></div>
+    <p class="hint" style="margin-top:6px">Почта и телефон автору не видны. Не платите до просмотра и договора.</p>`;
+  $('gzSend').onclick = async () => {
+    const body = $('gzText').value.trim(); if (body.length < 2) return;
+    $('gzSend').disabled = true;
+    const th = await sb.rpc('inserat_start_thread', { p_inserat: d.gzId });
+    const m = th.error ? th : await sb.from('inserat_messages').insert({ thread_id: th.data, body });
+    if (m.error) { $('gzSend').disabled = false; box.insertAdjacentHTML('beforeend', `<p class="hint" style="color:#f87171">${esc(m.error.message)}</p>`); return; }
+    box.innerHTML = `<p>✅ Отправлено. Ответ придёт в <a href="${MSG}/${th.data}" target="_blank" rel="noopener">переписку в Сообщениях Grätzl ↗</a>.</p>`;
+  };
 }
 
 /* ---------- рынок: объявления со всех сайтов (собираются каждое утро) ---------- */
@@ -1427,8 +1446,9 @@ async function openListing(x) {
     ${buy ? sec('Покупка: расчёт', buyBlock(x), 'wide2') : sec('Мебель и реальная цена', rentBlock(x, d))}
     ${sec('Описание от ' + who, d.description ? `<div class="lv-txt">${esc(d.description).replace(/\n/g, '<br>')}</div>` : '', 'wide2')}
     ${extras}
-    ${sec('Контакт', d.contact ? `<div class="lv-txt">${esc(d.contact)}</div>` : '')}
+    ${d.gzId ? sec('Написать автору', `<div id="gzMsg" class="gzmsg"></div>`) : sec('Контакт', d.contact ? `<div class="lv-txt">${esc(d.contact)}</div>` : '')}
     </div>`;
+  if (d.gzId) gzMsgBox(d);
   bindLv(x, b);
 }
 const BANKS = [
