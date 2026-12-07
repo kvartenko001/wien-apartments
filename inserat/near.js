@@ -40,7 +40,7 @@
     }).join('');
     const rest = CAT.filter(([c]) => c !== 'transit').map(([c, t]) => {
       const xs = list.filter((x) => x.cat === c); if (!xs.length) return '';
-      return `<div class="grp"><h4><span class="cd" style="background:${COL[c]}"></span>${ICO[c]} ${t}</h4>${xs.map((x) => box(x, `<span class="nm">${c === 'shop' && x.type !== x.name ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${x.min} мин</em>`)).join('')}</div>`;
+      return `<div class="grp"><h4><span class="cd" style="background:${COL[c]}"></span>${ICO[c]} ${t}</h4>${xs.map((x) => box(x, `<span class="nm">${c === 'shop' && x.type !== x.name && !x.name.startsWith(x.type) ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${x.min} мин</em>`)).join('')}</div>`;
     }).join('');
     return `${st ? `<div class="grp tr"><h4><span class="cd" style="background:${COL.transit}"></span>🚇 Транспорт</h4>${st}</div>` : ''}<div class="near">${rest}</div>`;
   }
@@ -66,7 +66,7 @@
     m.on('mouseleave', 'nb', () => { m.getCanvas().style.cursor = ''; pop.remove(); });
     m.on('click', 'nb', (e) => { const p = e.features[0].properties; pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(p.name)}</b><br><span>${esc(p.type)} · ${p.min} мин пешком</span>`).addTo(m); });
     // уместить все точки
-    if (feats.length) { const b = new mapboxgl.LngLatBounds(home, home); feats.forEach((f) => b.extend(f.geometry.coordinates)); m.fitBounds(b, { padding: 40, maxZoom: 16.6, duration: 0 }); }
+    if (feats.length) { const b = new mapboxgl.LngLatBounds(home, home); feats.forEach((f) => b.extend(f.geometry.coordinates)); m.fitBounds(b, { padding: 40, maxZoom: 16.8, duration: 0 }); if (m.getZoom() < 16.1) m.jumpTo({ center: home, zoom: 16.1 }); }
     let hl = null;
     const highlight = (k) => { if (hl) m.setFeatureState({ source: 'nb', id: hl }, { hl: false }); hl = null; if (!k) return; const f = feats.find((x) => x.properties.k === k); if (f) { hl = f.id; m.setFeatureState({ source: 'nb', id: hl }, { hl: true }); } };
     if (filterBox) {
