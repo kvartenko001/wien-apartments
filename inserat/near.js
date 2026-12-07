@@ -128,8 +128,9 @@
       if (m.getSource('tl')) m.getSource('tl').setData(fc);
       else {
         m.addSource('tl', { type: 'geojson', data: fc });
-        m.addLayer({ id: 'tl-glow', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#000', 'line-opacity': .4, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 16, 8] } });
-        m.addLayer({ id: 'tl', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-opacity': .95, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2, 16, 5] } });
+        // яркие линии: в «сумерках» карта приглушает цвета, поэтому emissive 1 + мягкий ореол цвета линии
+        m.addLayer({ id: 'tl-glow', type: 'line', source: 'tl', slot: 'top', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-opacity': .35, 'line-blur': 6, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 8, 16, 16], 'line-emissive-strength': 1 } });
+        m.addLayer({ id: 'tl', type: 'line', source: 'tl', slot: 'top', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-opacity': 1, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3, 16, 6], 'line-emissive-strength': 1 } });
       }
       const b = new mapboxgl.LngLatBounds(home, home); b.extend([x.lng, x.lat]);
       m.fitBounds(b, { padding: { top: 70, bottom: 150, left: 60, right: 60 }, maxZoom: 16, duration: 700 });
