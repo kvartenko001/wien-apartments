@@ -35,7 +35,7 @@ const STATUS = {draft:'Черновик', review:'На проверке', live:'
 const STEPS = [['what','Что выставляете'],['address','Адрес и дом'],['size','Площадь и комнаты'],['price','Цена'],['equip','Оснащение'],['near','Что рядом'],['photos','Фото и план'],['text','Описание и отправка']];
 
 // ---------- состояние ----------
-const S = {user:null, profile:null, admin:false, cur:null, step:0, dirty:false, saving:false, map:null, dmap:null};
+const S = {lang:'de', user:null, profile:null, admin:false, cur:null, step:0, dirty:false, saving:false, map:null, dmap:null};
 
 // ---------- вход ----------
 sb.auth.onAuthStateChange((ev, session) => {
@@ -407,8 +407,11 @@ const STEP_HTML = {
       <div class="row"><button type="button" class="btn sm" id="plBtn">＋ Добавить план</button><span class="hint">до ${MAX_PLANS} файлов · JPG, PNG или PDF</span></div>
       <input type="file" id="plIn" accept="image/*,application/pdf" multiple hidden><div class="ph" id="plGrid"></div></div>`,
   text: (l) => `
+    <div class="gen"><h3>✨ Помощник текста</h3><p class="hint">Составим заголовок и описание из того, что вы уже заполнили: площадь, этаж, оснащение, что рядом, цена. Потом можно поправить своими словами.</p>
+      <div class="row"><span class="hint">Язык объявления:</span><div class="chips" id="gLang">${[['de', 'Deutsch'], ['en', 'English'], ['ru', 'Русский']].map(([v, t]) => `<button type="button" class="chip ${S.lang === v ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div></div>
+      <div class="row"><button type="button" class="btn sm" id="gTitle">Предложить заголовок</button><button type="button" class="btn sm" id="gDesc">Составить описание</button></div>
+      <div id="gOut"></div></div>
     <label class="f"><span>Заголовок <b>*</b></span><input type="text" data-k="title" maxlength="90" value="${esc(l.title)}" placeholder="${esc(suggestTitle(l))}"></label>
-    <button type="button" class="lnk small" id="tSug" style="align-self:flex-start;padding:0">Взять предложенный заголовок</button>
     <label class="f"><span>Описание <b>*</b> <span class="hint">(не меньше 80 знаков)</span></span><textarea data-k="description" maxlength="6000" placeholder="Расскажите о квартире, доме и районе: свет, вид, тишина, соседи, что недавно обновили, когда можно посмотреть.">${esc(l.description)}</textarea></label>
     <label class="row small" style="gap:10px"><input type="checkbox" data-k="show_phone" ${l.show_phone ? 'checked' : ''}><span>Показывать мой телефон в объявлении${S.profile.phone ? '' : ' (сначала укажите его в профиле)'}</span></label>
     <div class="sec"><h3>Так объявление увидят на карте</h3><div id="pv"></div></div>
@@ -434,7 +437,21 @@ const STEP_INIT = {
   text: (l) => {
     const pv = () => { $('pv').innerHTML = previewCard(S.cur); };
     pv(); $('stepBox').addEventListener('input', pv);
-    $('tSug').onclick = () => { const t = suggestTitle(l); $('stepBox').querySelector('[data-k="title"]').value = t; l.title = t; touch(); pv(); };
+    const setField = (k, v) => { const el = $('stepBox').querySelector(`[data-k="${k}"]`); el.value = v; l[k] = v; touch(); pv(); };
+    $('gLang').querySelectorAll('.chip').forEach((b) => b.onclick = () => { S.lang = b.dataset.v; $('gLang').querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); $('gOut').innerHTML = ''; });
+    $('gTitle').onclick = () => {
+      collect(); const vs = GZGEN.titles(l, S.lang);
+      $('gOut').innerHTML = `<div class="tvar"><span class="hint">Нажмите на вариант, чтобы взять его:</span>${vs.map((v, n) => `<button type="button" data-n="${n}">${esc(v)}</button>`).join('')}</div>`;
+      $('gOut').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { setField('title', vs[+b.dataset.n]); $('gOut').innerHTML = ''; toast('Заголовок вставлен'); });
+    };
+    $('gDesc').onclick = () => {
+      collect(); const d = GZGEN.description(l, S.lang), mine = (l.description || '').trim();
+      if (!mine) { setField('description', d); toast('Описание составлено — проверьте и допишите своё'); return; }
+      $('gOut').innerHTML = `<div class="stack" style="gap:8px"><span class="hint">У вас уже есть текст. Что сделать с предложенным?</span><div class="dprev">${esc(d)}</div><div class="row"><button type="button" class="btn sm pri" id="gRep">Заменить мой текст</button><button type="button" class="btn sm" id="gAdd">Добавить после моего</button><button type="button" class="btn sm ghost" id="gNo">Не нужно</button></div></div>`;
+      $('gRep').onclick = () => { setField('description', d); $('gOut').innerHTML = ''; };
+      $('gAdd').onclick = () => { setField('description', (mine + '\n\n' + d).slice(0, 6000)); $('gOut').innerHTML = ''; };
+      $('gNo').onclick = () => { $('gOut').innerHTML = ''; };
+    };
     const miss = STEPS.map((s, n) => !stepDone(n, l) && n < 7 ? `<a href="#edit/${l.id}/${n}">${s[1]}</a>` : '').filter(Boolean);
     $('missing').innerHTML = miss.length ? `<div class="warn">Чтобы отправить, заполните: ${miss.join(', ')}</div>` : '';
     $('submit').onclick = submit;
