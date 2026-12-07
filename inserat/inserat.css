@@ -181,8 +181,8 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
 .pzt .tile b{font-size:14px;overflow-wrap:anywhere}
 /* карта «рядом»: плашки категорий и маркеры */
 .mwrap{position:relative}
-.mbar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
-.mc{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(14,16,20,.82);backdrop-filter:blur(8px);color:#e5e7eb;font:600 12.5px Inter;cursor:pointer}
+.mbar{position:absolute;left:0;right:0;top:10px;padding:0 10px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;z-index:3}.mbar::-webkit-scrollbar{display:none}
+.mc{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(14,16,20,.82);backdrop-filter:blur(8px);color:#e5e7eb;font:600 12.5px Inter;cursor:pointer}
 .mc:hover{border-color:rgba(255,255,255,.3)}.mc.on{background:#ffb300;color:#111;border-color:#ffb300}.mc.on .mi svg{stroke:#111}
 .mi{width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px}.mi svg,.mi img{width:18px;height:18px;display:block;border-radius:4px}
 .pmk{display:flex;align-items:center;gap:0;padding:4px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,20,.9);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;color:#f3f1ec;font:600 12px Inter;transition:transform .15s}

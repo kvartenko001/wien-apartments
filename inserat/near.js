@@ -81,13 +81,17 @@
       m.addLayer({ id: 'home-dot', type: 'circle', source: 'home', slot: 'top', maxzoom: 15, paint: { 'circle-radius': 6, 'circle-color': '#ffb300', 'circle-blur': .2, 'circle-stroke-color': 'rgba(255,179,0,.35)', 'circle-stroke-width': 8, 'circle-emissive-strength': 1 } });
     };
     const findHome = () => {
+      let g = null;
       try {
         const fs = m.queryRenderedFeatures(m.project(home), { target: { featuresetId: 'buildings', importId: 'basemap' } });
-        const g = fs[0]?.geometry; if (g && /Polygon/.test(g.type)) return addHome(g);
+        g = fs[0]?.geometry; if (fs[0]) m.setFeatureState(fs[0], { select: true });
       } catch (e) {}
+      if (g && /Polygon/.test(g.type)) return addHome(g);
+      if (tries++ < 6) return setTimeout(findHome, 500); // плитки ещё грузятся
       addHome(null);
     };
-    if (exact) m.once('idle', findHome);
+    let tries = 0;
+    if (exact) { if (m.loaded() && m.areTilesLoaded()) findHome(); else m.once('idle', findHome); }
 
     // 2) плашки категорий
     const cats = CAT.filter(([c]) => list.some((x) => x.cat === c && x.lng != null));
