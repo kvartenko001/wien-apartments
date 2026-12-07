@@ -178,3 +178,4 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
 .ring b{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 17px Unbounded}
 .aii{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:5px;background:var(--panel)}
 .aii p{font-size:13.5px;color:#cfd2da}.aii.bad{border-color:rgba(248,113,113,.45)}.aii.good{opacity:.8}
+.pzt .tile b{font-size:14px;overflow-wrap:anywhere}
