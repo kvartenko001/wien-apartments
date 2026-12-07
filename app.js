@@ -1101,7 +1101,7 @@ async function graetzlDetail(x) {
     ['Kaution', l.deposit_months ? n(l.deposit_months, 1) + ' мес.' : l.deposit && n(l.deposit) + ' €'], ['Провизия', +l.commission ? n(l.commission) + (l.deal === 'buy' ? ' %' : ' €') : 'нет'],
     ['Площадь', l.area && n(l.area, 1) + ' м²'], ['Комнат', l.rooms && n(l.rooms, 1)], ['Этаж', l.floor != null && `${l.floor}${l.floors_total ? ' из ' + l.floors_total : ''}`],
     ['Год постройки', l.year_built], ['Энергокласс', l.energy_class], ['Мебель', { no: 'нет', part: 'частично', full: 'полностью' }[l.furnished]],
-    ['Животные', { yes: 'можно', no: 'нельзя', ask: 'по договорённости' }[l.pets]], ['Свободно с', l.available_from && new Date(l.available_from).toLocaleDateString('de-AT')],
+    ['Статус', l.reserved ? ({ reserved: 'зарезервирована', deposit: 'под задатком' }[l.pause_reason] || 'зарезервирована') : null],     ['Животные', { yes: 'можно', no: 'нельзя', ask: 'по договорённости' }[l.pets]], ['Свободно с', l.available_from && new Date(l.available_from).toLocaleDateString('de-AT')],
   ].filter(f => f[1]).map(([k, v]) => ({ k, v: String(v) }));
   const near = (l.nearby || []).filter(q => ['transit', 'shop', 'park'].includes(q.cat)).slice(0, 10).map(q => `${q.type === q.name ? q.name : q.type + ' ' + q.name} — ${q.min} мин`).join('\n');
   return { title: l.title, images: (l.photos || []).map(p => F + p.p), facts, equipment: (l.features || []).map(f => FEAT[f]).filter(Boolean), lift: (l.features || []).includes('lift') || null,

@@ -148,3 +148,33 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
   .msgs.open .tlist{display:none}.msgs:not(.open) .chat{display:none}
   .ch .back{display:inline-block}.mb{max-width:86%}
 }
+/* что рядом */
+.grp.tr{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.stn{background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.sth{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 12px;cursor:pointer;color:var(--ink);text-align:left}
+.sth:hover{background:var(--panel2)}.sth em{font-style:normal;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.sth .chev{font-style:normal;color:var(--mute);transition:transform .2s}.sth.open .chev{transform:rotate(180deg)}
+.ics{display:flex;gap:3px;flex:0 0 auto}.ti2{width:22px;height:22px;display:inline-grid;place-items:center;flex:0 0 22px}.ti2 img,.ti2 svg{width:22px;height:22px;display:block;border-radius:5px}
+.snm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.snm b{font-size:14.5px}
+.lns{display:flex;flex-wrap:wrap;gap:4px}
+.ln{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 6px;border-radius:5px;color:#fff;font:700 11.5px Inter;letter-spacing:.02em}
+.std{padding:4px 12px 12px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line)}
+.dir{display:flex;gap:10px;align-items:center;font-size:13.5px;color:#d6d9e0}
+.kids{display:flex;flex-direction:column;padding:0 12px 6px}
+.nr{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.nr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nr em{font-style:normal;color:var(--mute);font-size:12.5px}
+.nr .lns{flex:1}
+.cd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.near .grp h4{display:flex;align-items:center}
+#nbF .chip{padding:5px 11px;font-size:12.5px}#nbF .chip:not(.on){opacity:.45}
+.nbpop .mapboxgl-popup-content{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:13px Inter}.nbpop .mapboxgl-popup-tip{display:none}.nbpop span{color:var(--mute)}
+/* снять с публикации */
+.pz{margin-top:6px;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2)}
+.pzt{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+/* Grätzl AI */
+.btn.ai{border-color:rgba(255,179,0,.5);color:var(--amber);background:rgba(255,179,0,.08)}
+.aiban{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,179,0,.08);border:1px solid rgba(255,179,0,.35);font-size:13.5px}
+.aip{margin-top:6px;padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--line2)}
+.ring{--v:50;--c:var(--amber);width:58px;height:58px;border-radius:50%;flex:0 0 58px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
+.ring b{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 17px Unbounded}
+.aii{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:5px;background:var(--panel)}
+.aii p{font-size:13.5px;color:#cfd2da}.aii.bad{border-color:rgba(248,113,113,.45)}.aii.good{opacity:.8}

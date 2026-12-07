@@ -188,41 +188,102 @@ async function my() {
     ${R.length ? `<div class="card stack"><h2>Запросы (${R.length})</h2>${R.map((r) => `<div class="rq stack" style="gap:4px"><div class="row" style="justify-content:space-between"><b>${esc(r.name)}</b><span class="hint">${new Date(r.created_at).toLocaleString('de-AT')}</span></div><span class="hint">по объявлению «${esc(r.inserate?.title || '—')}»</span><p>${esc(r.message)}</p><p class="small"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.phone ? ' · ' + esc(r.phone) : ''}</p></div>`).join('')}</div>` : ''}
   </div>`;
   app.querySelectorAll('[data-act]').forEach((b) => b.onclick = () => act(b.dataset.act, b.dataset.id, L.find((x) => x.id === b.dataset.id)));
+  app.querySelectorAll('[data-ai]').forEach((b) => b.onclick = () => openAI(L.find((x) => x.id === b.dataset.ai)));
+  S.ai = {}; aiBanners(L);
 }
+const PAUSE = [['rented', '🔑', 'Сдана', 'нашёлся арендатор'], ['sold', '🤝', 'Продана', 'сделка состоялась'], ['reserved', '⏳', 'Зарезервирована', 'ждём подписания'], ['deposit', '💶', 'Под задатком', 'получен задаток'], ['no_response', '📭', 'Нет откликов', 'никто не пишет'], ['few_requests', '📉', 'Мало обращений', 'пишут, но не те'], ['owner_changed', '🔄', 'Передумал(а)', 'не сдаю / не продаю'], ['other', '✏️', 'Другое', 'своя причина']];
+const PLAB = Object.fromEntries(PAUSE.map((p) => [p[0], p[2]]));
 function lcard(l) {
-  const c = cover(l), facts = factsLine(l);
+  const c = cover(l), facts = factsLine(l), canAI = ['live', 'paused', 'review'].includes(l.status);
   const acts = {
     draft: `<a class="btn sm pri" href="#edit/${l.id}">Продолжить</a>`,
     review: `<a class="btn sm" href="#edit/${l.id}">Изменить</a>`,
-    live: `<a class="btn sm" href="#view/${l.id}">Открыть</a><a class="btn sm" href="#edit/${l.id}">Изменить</a><button class="btn sm ghost" data-act="pause" data-id="${l.id}">Снять</button>`,
+    live: `<a class="btn sm" href="#view/${l.id}">Открыть</a><a class="btn sm" href="#edit/${l.id}">Изменить</a>${l.reserved ? `<button class="btn sm" data-act="unreserve" data-id="${l.id}">Снять пометку «резерв»</button>` : ''}<button class="btn sm ghost" data-act="pause" data-id="${l.id}">Снять</button>`,
     rejected: `<a class="btn sm pri" href="#edit/${l.id}">Исправить</a>`,
     paused: `<button class="btn sm" data-act="resume" data-id="${l.id}">Вернуть</button><a class="btn sm" href="#edit/${l.id}">Изменить</a>`,
     expired: `<button class="btn sm pri" data-act="renew" data-id="${l.id}">Продлить</button>`,
   }[l.status] || '';
-  return `<div class="card lc">
+  return `<div class="card lc" id="lc-${l.id}">
     <div class="cov ${c ? '' : 'empty'}">${c ? `<img src="${esc(c)}" alt="" loading="lazy">` : 'нет фото'}</div>
     <div class="stack" style="gap:8px;min-width:0">
-      <div class="row" style="justify-content:space-between"><span class="st ${l.status}">${STATUS[l.status]}</span><span class="hint">${l.status === 'live' ? `👁 ${l.views} · до ${new Date(l.expires_at).toLocaleDateString('de-AT')}` : 'изменено ' + new Date(l.updated_at).toLocaleDateString('de-AT')}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="st ${l.status}">${STATUS[l.status]}${l.status === 'paused' && l.pause_reason ? ' · ' + esc(PLAB[l.pause_reason]) : ''}</span>${l.reserved && l.status === 'live' ? `<span class="st review">${esc(PLAB[l.pause_reason] || 'Зарезервирована')}</span>` : ''}</span><span class="hint">${l.status === 'live' ? `👁 ${l.views} · до ${new Date(l.expires_at).toLocaleDateString('de-AT')}` : 'изменено ' + new Date(l.updated_at).toLocaleDateString('de-AT')}</span></div>
       <h3 style="font-size:17px">${esc(l.title || (KIND[l.kind] || 'Новое объявление') + (l.deal === 'buy' ? ' — продажа' : l.deal === 'rent' ? ' — аренда' : ''))}</h3>
       <div class="price">${headline(l)}</div>
       <div class="facts">${facts.map(esc).map((f) => `<span>${f}</span>`).join('')}</div>
       <p class="hint">${esc(addr(l))}</p>
       ${l.status === 'rejected' && l.reject_reason ? `<div class="warn">Причина: ${esc(l.reject_reason)}</div>` : ''}
-      <div class="row">${acts}<button class="btn sm danger" data-act="del" data-id="${l.id}">Удалить</button></div>
+      ${l.status === 'paused' && l.pause_note ? `<p class="hint">Заметка: ${esc(l.pause_note)}</p>` : ''}
+      <div class="aiban" id="aib-${l.id}" hidden></div>
+      <div class="row">${acts}${canAI ? `<button class="btn sm ai" data-ai="${l.id}">✨ Grätzl AI</button>` : ''}<button class="btn sm danger" data-act="del" data-id="${l.id}">Удалить</button></div>
+      <div id="pz-${l.id}"></div><div class="aibox" id="ai-${l.id}" hidden></div>
     </div></div>`;
+}
+function pausePanel(l) {
+  const box = $('pz-' + l.id); if (box.innerHTML) { box.innerHTML = ''; return; }
+  const rent = l.deal !== 'buy', list = PAUSE.filter(([k]) => rent ? k !== 'sold' : k !== 'rented');
+  let reason = null;
+  box.innerHTML = `<div class="pz stack"><b>Почему снимаете?</b><div class="tiles pzt">${list.map(([k, i, t, s]) => `<button type="button" class="tile" data-r="${k}"><span class="ic">${i}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+    <div id="pzMore-${l.id}"></div></div>`;
+  box.querySelectorAll('[data-r]').forEach((b) => b.onclick = () => {
+    reason = b.dataset.r; box.querySelectorAll('[data-r]').forEach((x) => x.classList.toggle('on', x === b));
+    const more = $('pzMore-' + l.id), hold = reason === 'reserved' || reason === 'deposit', weak = reason === 'no_response' || reason === 'few_requests';
+    more.innerHTML = `${weak ? `<div class="note">Перед тем как снять, посмотрите разбор <b>Grätzl AI</b> — часто дело в цене, фото или пустых полях, и это исправляется за 10 минут. <button type="button" class="lnk am" id="pzAi-${l.id}">Открыть разбор →</button></div>` : ''}
+      <label class="f"><span>Заметка для себя (по желанию)</span><input type="text" id="pzN-${l.id}" maxlength="500" placeholder="${hold ? 'до какого числа резерв, кто' : 'что случилось'}"></label>
+      <div class="row">${hold ? `<button class="btn sm pri" data-go="mark">Оставить на карте с пометкой «${esc(PLAB[reason])}»</button><button class="btn sm" data-go="pause">Снять с публикации</button>` : `<button class="btn sm pri" data-go="pause">Снять с публикации</button>`}<button class="btn sm ghost" data-go="cancel">Отмена</button></div>`;
+    const ai = $('pzAi-' + l.id); if (ai) ai.onclick = () => { box.innerHTML = ''; openAI(l, true); };
+    more.querySelectorAll('[data-go]').forEach((g) => g.onclick = async () => {
+      if (g.dataset.go === 'cancel') { box.innerHTML = ''; return; }
+      const note = $('pzN-' + l.id).value.trim() || null;
+      const row = g.dataset.go === 'mark' ? { reserved: true, pause_reason: reason, pause_note: note } : { status: 'paused', reserved: false, pause_reason: reason, pause_note: note, paused_at: new Date().toISOString() };
+      const r = await sb.from('inserate').update(row).eq('id', l.id); if (r.error) return toast(r.error.message, 4000);
+      toast(g.dataset.go === 'mark' ? `Отмечено: ${PLAB[reason]}` : 'Снято с публикации'); my();
+    });
+  });
 }
 async function act(a, id, l) {
   let r;
+  if (a === 'pause') return pausePanel(l);
   if (a === 'del') {
     if (!confirm('Удалить объявление вместе с фото? Это нельзя отменить.')) return;
     const paths = [...(l.photos || []), ...(l.plans || [])].map((x) => x.p).filter(Boolean);
     if (paths.length) await sb.storage.from('inserate').remove(paths);
     r = await sb.from('inserate').delete().eq('id', id);
-  } else if (a === 'pause') r = await sb.from('inserate').update({ status: 'paused' }).eq('id', id);
-  else if (a === 'resume') r = await sb.from('inserate').update({ status: new Date(l.expires_at) > new Date() ? 'live' : 'review' }).eq('id', id);
+  } else if (a === 'resume') r = await sb.from('inserate').update({ status: l.expires_at && new Date(l.expires_at) > new Date() ? 'live' : 'review', reserved: false, pause_reason: null, pause_note: null }).eq('id', id);
+  else if (a === 'unreserve') r = await sb.from('inserate').update({ reserved: false, pause_reason: null, pause_note: null }).eq('id', id);
   else if (a === 'renew') r = await sb.from('inserate').update({ status: 'review' }).eq('id', id);
   if (r?.error) return toast(r.error.message, 4000);
-  toast({ del: 'Удалено', pause: 'Снято с публикации', resume: 'Готово', renew: 'Отправлено на проверку' }[a]); my();
+  toast({ del: 'Удалено', resume: 'Готово', unreserve: 'Пометка снята', renew: 'Отправлено на проверку' }[a]); my();
+}
+// ---------- Grätzl AI ----------
+async function aiData(l) {
+  S.ai = S.ai || {}; if (S.ai[l.id]) return S.ai[l.id];
+  const r = await sb.rpc('inserat_insights', { p_id: l.id });
+  const res = GZAI.analyze({ ...l, owner_kind: S.profile.kind, owner_verified: S.profile.verified }, r.data || null);
+  res.m = r.data; return (S.ai[l.id] = res);
+}
+async function openAI(l, force = false) {
+  const box = $('ai-' + l.id); if (!force && !box.hidden) { box.hidden = true; return; }
+  box.hidden = false; box.innerHTML = '<div class="loading" style="padding:20px 0"><span>Grätzl AI разбирает объявление…</span></div>';
+  const a = await aiData(l), m = a.m || {};
+  const col = a.score >= 80 ? 'var(--green)' : a.score >= 60 ? 'var(--amber)' : 'var(--red)';
+  const lv = { bad: ['🔴', 'Важно'], warn: ['🟡', 'Можно улучшить'], good: ['🟢', 'Хорошо'] };
+  box.innerHTML = `<div class="aip stack">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row" style="gap:14px;flex-wrap:nowrap"><div class="ring" style="--v:${a.score};--c:${col}"><b>${a.score}</b></div><div><b style="font-size:16px">Grätzl AI</b><p class="hint">Оценка объявления: что мешает откликам и что сделать в первую очередь.</p></div></div><button class="lnk small" data-x>Скрыть</button></div>
+    ${m.comp_n ? `<div class="kv"><div><small>Ваша цена за м²</small><b>${m.ppm != null ? fmt(m.ppm, 1) + ' €' : '—'}</b></div><div><small>Похожие в районе (медиана)</small><b>${m.comp_med != null ? fmt(m.comp_med, 1) + ' €' : '—'}</b></div><div><small>Обычный диапазон</small><b>${m.comp_p25 != null ? fmt(m.comp_p25, 1) + '–' + fmt(m.comp_p75, 1) + ' €' : '—'}</b></div><div><small>Отклик</small><b>👁 ${m.views} · 💬 ${m.msgs_in} · ★ ${m.favs}</b></div></div>` : ''}
+    ${a.items.map((x) => `<div class="aii ${x.lvl}"><div class="row" style="justify-content:space-between;gap:8px"><b>${lv[x.lvl][0]} ${esc(x.title)}</b><span class="hint">${esc(x.area)}</span></div><p>${esc(x.text)}</p>${x.step != null && x.lvl !== 'good' ? `<a class="lnk am small" href="#edit/${l.id}/${x.step}" style="padding:0">Исправить →</a>` : ''}</div>`).join('')}
+    <p class="hint">Сравнение — с похожими объявлениями в вашем районе (±30 % площади) за последнее время. Качество фото оцениваем по разрешению и формату; разбор содержимого фото нейросетью — следующий шаг.</p></div>`;
+  box.querySelector('[data-x]').onclick = () => { box.hidden = true; };
+}
+async function aiBanners(L) {
+  for (const l of L.filter((x) => x.status === 'live')) {
+    const a = await aiData(l), days = a.m?.days || 0, el = $('aib-' + l.id); if (!el) continue;
+    const bad = a.items.filter((x) => x.lvl === 'bad').length;
+    if ((days >= 7 && a.score < 85) || bad) {
+      el.hidden = false;
+      el.innerHTML = `<span>✨ <b>Grätzl AI ${a.score}/100</b> — ${days >= 7 ? `объявлению ${days} дн.` : 'есть что улучшить'}: ${a.tips} ${a.tips === 1 ? 'совет' : a.tips < 5 ? 'совета' : 'советов'}${bad ? `, ${bad} важн.` : ''}</span><button class="btn sm ai">Посмотреть</button>`;
+      el.querySelector('button').onclick = () => openAI(l, true);
+    }
+  }
 }
 
 // ---------- мастер ----------
@@ -535,14 +596,12 @@ async function initNear(l) {
     l.near_all = r.data || []; l.near_at = `${l.lng},${l.lat}`;
     if (!(l.nearby || []).length) { l.nearby = l.near_all; touch(); }
   }
-  const on = new Set((l.nearby || []).map((x) => x.cat + x.name + x.type));
-  box.innerHTML = `<div class="near">${NEAR_CAT.map(([c, t]) => {
-    const xs = l.near_all.filter((x) => x.cat === c); if (!xs.length) return '';
-    return `<div class="grp"><h4>${t}</h4>${xs.map((x) => `<label><input type="checkbox" data-id="${esc(c + x.name + x.type)}" ${on.has(c + x.name + x.type) ? 'checked' : ''}><span>${c === 'transit' ? `<b>${esc(x.type)}</b> ` : c === 'shop' && x.type !== x.name ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${fmt(x.m)} м · ${x.min} мин</em></label>`).join('')}</div>`;
-  }).join('')}</div><p class="hint" style="margin-top:10px">Расстояние — по прямой, минуты — пешком (≈80 м в минуту). Источники: Stadt Wien – data.wien.gv.at, © OpenStreetMap contributors.</p>`;
+  const K = GZNEAR.key, on = new Set((l.nearby || []).map(K));
+  box.innerHTML = GZNEAR.html(l.near_all, { pick: on }) + `<p class="hint" style="margin-top:10px">Нажмите на остановку — покажем линии и направления. Расстояние — по прямой, минуты — пешком (≈80 м в минуту). Источники: Stadt Wien – data.wien.gv.at, Wiener Linien Open Data, © OpenStreetMap contributors.</p>`;
+  GZNEAR.bind(box);
   box.querySelectorAll('input[data-id]').forEach((el) => el.onchange = () => {
     const ids = new Set([...box.querySelectorAll('input[data-id]:checked')].map((x) => x.dataset.id));
-    l.nearby = l.near_all.filter((x) => ids.has(x.cat + x.name + x.type)); touch();
+    l.nearby = l.near_all.filter((x) => ids.has(K(x))); touch();
   });
 }
 
@@ -618,6 +677,7 @@ async function viewListing(id) {
   const lab = (list, v) => list.find((x) => x[0] === v)?.[1];
   const yn = { yes: 'можно', no: 'нельзя', ask: 'по договорённости' };
   app.innerHTML = `<div class="stack" style="gap:20px">
+    ${l.reserved && l.status === 'live' ? `<div class="note">⏳ <b>${esc(PLAB[l.pause_reason] || 'Зарезервирована')}</b> — квартира пока не свободна, но можно написать автору и встать в очередь.</div>` : ''}
     ${l.status !== 'live' ? `<div class="note">Предпросмотр · статус: <b>${STATUS[l.status]}</b>. Другие люди увидят объявление после проверки.</div>` : ''}
     <div class="gal">${(l.photos || []).map((p) => `<img src="${esc(FILES + p.p)}" alt="" loading="lazy">`).join('') || '<div class="card empty" style="flex:1">Нет фото</div>'}</div>
     <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start">
@@ -635,8 +695,8 @@ async function viewListing(id) {
           <p class="small">Животные: <b>${yn[l.pets] || '—'}</b> · Покраска: <b>${yn[l.painting] || '—'}</b> · Курение: <b>${l.smoking == null ? '—' : l.smoking ? 'можно' : 'нельзя'}</b></p>
           ${(l.features || []).length ? `<div class="chips">${l.features.map((x) => `<span class="chip">${esc(lab(FEATURES, x))}</span>`).join('')}</div>` : ''}</div>
         ${(l.plans || []).length ? `<div class="card stack"><h3>План</h3><div class="ph">${l.plans.map((p) => `<a href="${esc(FILES + p.p)}" target="_blank" rel="noopener"><figure class="${p.pdf ? 'pdf' : ''}">${p.pdf ? 'PDF' : `<img src="${esc(FILES + p.p)}" alt="План">`}</figure></a>`).join('')}</div></div>` : ''}
-        <div class="card stack"><h3>Рядом</h3><div class="near">${NEAR_CAT.map(([c, t]) => { const xs = (l.nearby || []).filter((x) => x.cat === c); return xs.length ? `<div class="grp"><h4>${t}</h4>${xs.map((x) => `<label style="cursor:default"><span>${c === 'transit' ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${x.min} мин</em></label>`).join('')}</div>` : ''; }).join('')}</div>
-          <div class="amap" id="dmap" style="height:300px"></div><p class="hint">Stadt Wien – data.wien.gv.at · © OpenStreetMap contributors · © Mapbox</p></div>
+        <div class="card stack"><h3>Что рядом</h3><div id="nearList">${GZNEAR.html(l.nearby || [])}</div>
+          <div class="chips" id="nbF"></div><div class="amap" id="dmap" style="height:380px"></div><p class="hint">Stadt Wien – data.wien.gv.at · © OpenStreetMap contributors · © Mapbox</p></div>
       </div>
       <aside class="stack" style="position:sticky;top:80px">
         <div class="card stack"><div class="stack" style="gap:2px"><b>${esc(own.name || '—')}</b><span class="hint">${{ private: 'Частное лицо', agent: 'Маклер', developer: 'Застройщик' }[own.kind] || ''}${own.company ? ' · ' + esc(own.company) : ''}</span></div>
@@ -647,9 +707,17 @@ async function viewListing(id) {
         <button class="lnk small" id="rep" style="align-self:flex-start">⚑ Пожаловаться на объявление</button><div id="repBox"></div>
       </aside>
     </div></div>`;
+  GZNEAR.bind($('nearList'));
   if (l.lng != null) {
     const m = S.dmap = new mapboxgl.Map({ container: 'dmap', accessToken: CFG.MAPBOX_TOKEN, style: 'mapbox://styles/mapbox/standard', center: [l.lng, l.lat], zoom: l.show_exact !== false ? 17.3 : 15, pitch: 0, bearing: 0, maxPitch: 0, dragRotate: false, cooperativeGestures: true, config: { basemap: { ...TH, colorBuildingSelect: '#ffb300' } } });
-    m.on('load', () => {
+    m.on('load', async () => {
+      // свежие точки с координатами и линиями; показываем только то, что автор оставил в объявлении
+      let list = l.nearby || [];
+      const fr = await sb.rpc('inserat_nearby', { p_lng: l.lng, p_lat: l.lat });
+      if (!fr.error && fr.data?.length) { const keep = new Set(list.map(GZNEAR.key)); const f = fr.data.filter((x) => keep.has(GZNEAR.key(x))); if (f.length) list = f; }
+      $('nearList').innerHTML = GZNEAR.html(list);
+      const hl = GZNEAR.map(m, list, [l.lng, l.lat], $('nbF'));
+      GZNEAR.bind($('nearList'), hl);
       if (l.show_exact !== false) { m.once('idle', () => { try { const fs = m.queryRenderedFeatures(m.project([l.lng, l.lat]), { target: { featuresetId: 'buildings', importId: 'basemap' } }); if (fs[0]) m.setFeatureState(fs[0], { select: true }); } catch (e) {} }); }
       else { const c = []; for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI; c.push([l.lng + 150 / 73000 * Math.cos(t), l.lat + 150 / 111000 * Math.sin(t)]); } m.addSource('c', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } } }); m.addLayer({ id: 'c', type: 'fill', source: 'c', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .18, 'fill-emissive-strength': 1 } }); }
     });
