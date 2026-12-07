@@ -179,3 +179,15 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
 .aii{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);display:flex;flex-direction:column;gap:5px;background:var(--panel)}
 .aii p{font-size:13.5px;color:#cfd2da}.aii.bad{border-color:rgba(248,113,113,.45)}.aii.good{opacity:.8}
 .pzt .tile b{font-size:14px;overflow-wrap:anywhere}
+/* карта «рядом»: плашки категорий и маркеры */
+.mwrap{position:relative}
+.mbar{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
+.mc{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(14,16,20,.82);backdrop-filter:blur(8px);color:#e5e7eb;font:600 12.5px Inter;cursor:pointer}
+.mc:hover{border-color:rgba(255,255,255,.3)}.mc.on{background:#ffb300;color:#111;border-color:#ffb300}.mc.on .mi svg{stroke:#111}
+.mi{width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px}.mi svg,.mi img{width:18px;height:18px;display:block;border-radius:4px}
+.pmk{display:flex;align-items:center;gap:0;padding:4px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,20,.9);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;color:#f3f1ec;font:600 12px Inter;transition:transform .15s}
+.pmk .mi{width:24px;height:24px;flex:0 0 24px}.pmk .mi svg,.pmk .mi img{width:20px;height:20px}
+.pmk .pl{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .2s,padding .2s;display:flex;gap:6px;align-items:baseline}
+.pmk .pl small{color:#9aa0ad;font-weight:500}
+.pmk:hover,.pmk.hov,.pmk.act{transform:scale(1.08);z-index:5;border-color:#ffb300}.pmk:hover .pl,.pmk.hov .pl,.pmk.act .pl{max-width:220px;padding:0 8px 0 6px}
+.mcard2{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:rgba(14,16,20,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;max-height:55%;overflow:auto}

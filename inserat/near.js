@@ -46,35 +46,109 @@
   }
   function bind(root, onHover) {
     root.querySelectorAll('.sth').forEach((b) => b.onclick = (e) => { e.preventDefault(); const d = b.nextElementSibling; d.hidden = !d.hidden; b.classList.toggle('open', !d.hidden); });
-    if (onHover) root.querySelectorAll('[data-k]').forEach((el) => { el.addEventListener('mouseenter', () => onHover(el.dataset.k)); el.addEventListener('mouseleave', () => onHover(null)); });
+    if (onHover) {
+      root.querySelectorAll('[data-k]').forEach((el) => { el.addEventListener('mouseenter', () => onHover(el.dataset.k)); el.addEventListener('mouseleave', () => onHover(null)); });
+      root.querySelectorAll('.near .nr').forEach((el) => { el.style.cursor = 'pointer'; el.onclick = () => onHover(el.dataset.k, 'click'); });
+      root.querySelectorAll('.sth').forEach((b) => b.addEventListener('click', () => onHover(b.closest('.stn').dataset.k, 'click')));
+    }
   }
 
-  // точки на карте + фильтр категорий + подсветка при наведении на строку списка
-  function map(m, list, home, filterBox) {
-    const feats = list.filter((x) => x.lng != null).map((x, i) => ({ type: 'Feature', id: i + 1, properties: { k: key(x), cat: x.cat, name: x.name, type: x.type, min: x.min, col: x.cat === 'transit' ? TCOL[x.type] || COL.transit : COL[x.cat] }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } }));
-    const ring = []; for (let a = 0; a <= 72; a++) { const t = a / 72 * 2 * Math.PI; ring.push([home[0] + 500 / 74000 * Math.cos(t), home[1] + 500 / 111200 * Math.sin(t)]); }
-    m.addSource('ring', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: ring } } });
-    m.addLayer({ id: 'ring', type: 'line', source: 'ring', slot: 'top', paint: { 'line-color': '#ffb300', 'line-opacity': .5, 'line-width': 1.2, 'line-dasharray': [2, 2], 'line-emissive-strength': 1 } });
-    m.addSource('nb', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
-    m.addLayer({ id: 'nb', type: 'circle', source: 'nb', slot: 'top', paint: {
-      'circle-color': ['get', 'col'], 'circle-radius': ['case', ['boolean', ['feature-state', 'hl'], false], 11, 7],
-      'circle-stroke-color': '#0b0d10', 'circle-stroke-width': 2, 'circle-emissive-strength': 1 } });
-    m.addLayer({ id: 'nb-l', type: 'symbol', source: 'nb', slot: 'top', layout: { 'text-field': ['get', 'name'], 'text-size': 11, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
-      paint: { 'text-color': '#e5e7eb', 'text-halo-color': '#0b0d10', 'text-halo-width': 1.4, 'text-opacity': ['case', ['boolean', ['feature-state', 'hl'], false], 1, 0], 'text-emissive-strength': 1 } });
-    const pop = new mapboxgl.Popup({ closeButton: false, offset: 10, className: 'nbpop' });
-    m.on('mouseenter', 'nb', (e) => { m.getCanvas().style.cursor = 'pointer'; const p = e.features[0].properties; pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(p.name)}</b><br><span>${esc(p.type)} · ${p.min} мин пешком</span>`).addTo(m); });
-    m.on('mouseleave', 'nb', () => { m.getCanvas().style.cursor = ''; pop.remove(); });
-    m.on('click', 'nb', (e) => { const p = e.features[0].properties; pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(p.name)}</b><br><span>${esc(p.type)} · ${p.min} мин пешком</span>`).addTo(m); });
-    // уместить все точки
-    if (feats.length) { const b = new mapboxgl.LngLatBounds(home, home); feats.forEach((f) => b.extend(f.geometry.coordinates)); m.fitBounds(b, { padding: 40, maxZoom: 16.8, duration: 0 }); if (m.getZoom() < 16.1) m.jumpTo({ center: home, zoom: 16.1 }); }
-    let hl = null;
-    const highlight = (k) => { if (hl) m.setFeatureState({ source: 'nb', id: hl }, { hl: false }); hl = null; if (!k) return; const f = feats.find((x) => x.properties.k === k); if (f) { hl = f.id; m.setFeatureState({ source: 'nb', id: hl }, { hl: true }); } };
-    if (filterBox) {
-      const cats = CAT.filter(([c]) => feats.some((f) => f.properties.cat === c)), on = new Set(cats.map((c) => c[0]));
-      filterBox.innerHTML = cats.map(([c, t]) => `<button type="button" class="chip on" data-c="${c}"><span class="cd" style="background:${COL[c]}"></span>${t}</button>`).join('');
-      filterBox.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { on.has(b.dataset.c) ? on.delete(b.dataset.c) : on.add(b.dataset.c); b.classList.toggle('on'); const f = ['in', ['get', 'cat'], ['literal', [...on]]]; m.setFilter('nb', f); m.setFilter('nb-l', f); });
+  // монохромные значки категорий (свои, белые линии)
+  const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const GL = {
+    shop: SV('<path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
+    pharmacy: SV('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>'),
+    school: SV('<path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c1.5 1.5 3.2 2 5 2s3.5-.5 5-2V11"/>'),
+    kiga: SV('<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M9 14l-3-2M15 14l3-2"/>'),
+    doctor: SV('<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>'),
+    park: SV('<path d="M12 21v-6"/><path d="M12 3c-3.5 0-6 2.7-6 6 0 2.8 2.2 5 5 5h2c2.8 0 5-2.2 5-5 0-3.3-2.5-6-6-6z"/>'),
+    play: SV('<path d="M5 21V5h4l8 16"/><path d="M5 9h5"/><path d="M15 21h5"/>'),
+    sport: SV('<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>'),
+  };
+
+  // карта: дом светится янтарём на любом зуме; категории — плашки поверх карты; маркеры — аккуратные значки; станция → линии на карте
+  function map(m, list, home, bar, base = '../', exact = true) {
+    const ic = IMG(base), mk = [], on = new Set();
+    // 1) дом: берём контур здания из карты и рисуем свой слой с неоновым свечением
+    const ring = (r) => { const c = []; for (let a = 0; a <= 48; a++) { const q = a / 48 * 2 * Math.PI; c.push([home[0] + r / 74000 * Math.cos(q), home[1] + r / 111200 * Math.sin(q)]); } return c; };
+    const addHome = (geom) => {
+      if (m.getSource('home')) return;
+      m.addSource('home', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: geom || { type: 'Polygon', coordinates: [ring(9)] } } });
+      m.addLayer({ id: 'home-glow', type: 'line', source: 'home', slot: 'top', paint: { 'line-color': '#ffb300', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 14, 17, 22], 'line-blur': 12, 'line-opacity': .55, 'line-emissive-strength': 1 } });
+      m.addLayer({ id: 'home-fill', type: 'fill', source: 'home', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .95, 'fill-emissive-strength': 1 } });
+      m.addLayer({ id: 'home-edge', type: 'line', source: 'home', slot: 'top', paint: { 'line-color': '#ffd166', 'line-width': 1.5, 'line-emissive-strength': 1 } });
+      // при отдалении контур становится крошечным — добавляем светящуюся точку
+      m.addLayer({ id: 'home-dot', type: 'circle', source: 'home', slot: 'top', maxzoom: 15, paint: { 'circle-radius': 6, 'circle-color': '#ffb300', 'circle-blur': .2, 'circle-stroke-color': 'rgba(255,179,0,.35)', 'circle-stroke-width': 8, 'circle-emissive-strength': 1 } });
+    };
+    const findHome = () => {
+      try {
+        const fs = m.queryRenderedFeatures(m.project(home), { target: { featuresetId: 'buildings', importId: 'basemap' } });
+        const g = fs[0]?.geometry; if (g && /Polygon/.test(g.type)) return addHome(g);
+      } catch (e) {}
+      addHome(null);
+    };
+    if (exact) m.once('idle', findHome);
+
+    // 2) плашки категорий
+    const cats = CAT.filter(([c]) => list.some((x) => x.cat === c && x.lng != null));
+    if (bar) {
+      bar.innerHTML = cats.map(([c, t]) => `<button type="button" class="mc" data-c="${c}"><span class="mi">${c === 'transit' ? ic['U-Bahn'] : GL[c]}</span>${t}</button>`).join('');
+      bar.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { const c = b.dataset.c; on.has(c) ? on.delete(c) : on.add(c); b.classList.toggle('on', on.has(c)); draw(); });
     }
-    return highlight;
+    // 3) маркеры
+    const pin = (x) => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'pmk' + (x.cat === 'transit' ? ' tr' : '');
+      el.innerHTML = `<span class="mi">${x.cat === 'transit' ? ic[x.type] || '' : GL[x.cat]}</span><span class="pl">${esc(x.name)}<small>${x.min} мин</small></span>`;
+      el.title = `${x.name} · ${x.min} мин пешком`;
+      el.onclick = (e) => { e.stopPropagation(); x.cat === 'transit' ? station(x) : focus(x); };
+      return new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat([x.lng, x.lat]);
+    };
+    function draw() {
+      mk.splice(0).forEach((q) => q.m.remove());
+      const xs = list.filter((x) => on.has(x.cat) && x.lng != null);
+      // одна станция разных видов — один маркер (ближайший вид)
+      const seen = new Set();
+      xs.forEach((x) => { const k = x.cat === 'transit' ? 'st' + x.name : key(x); if (seen.has(k)) return; seen.add(k); const q = pin(x).addTo(m); mk.push({ k: key(x), name: x.name, m: q }); });
+      if (xs.length) { const b = new mapboxgl.LngLatBounds(home, home); xs.forEach((x) => b.extend([x.lng, x.lat])); m.fitBounds(b, { padding: 70, maxZoom: 17, duration: 700 }); }
+      else m.easeTo({ center: home, zoom: 17, duration: 600 });
+      if (!on.has('transit')) clearLines();
+    }
+    // 4) станция: линии на карте + карточка
+    const card = document.createElement('div'); card.className = 'mcard2'; card.hidden = true; m.getContainer().appendChild(card);
+    function clearLines() { if (m.getLayer('tl')) { m.removeLayer('tl'); m.removeLayer('tl-glow'); m.removeSource('tl'); } card.hidden = true; }
+    async function station(x) {
+      const all = list.filter((y) => y.cat === 'transit' && y.name === x.name);
+      card.hidden = false;
+      card.innerHTML = `<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:nowrap"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="ics">${[...new Set(all.map((p) => p.type))].map((tt) => `<span class="ti2">${ic[tt] || ''}</span>`).join('')}</span><b>${esc(x.name)}</b></div><button type="button" class="lnk" data-x>✕</button></div>
+        <span class="hint">${x.min} мин пешком · ${x.m} м</span>
+        ${all.flatMap((p) => (p.lines || []).map((ln) => `<div class="dir">${chip(ln, p.type)}<span>${esc(ln.a || '—')} ⇄ ${esc(ln.b || '—')}</span></div>`)).join('') || '<p class="hint">Линии не определены.</p>'}`;
+      card.querySelector('[data-x]').onclick = clearLines;
+      const fc = { type: 'FeatureCollection', features: [] };
+      for (const p of all) { const r = await sb.rpc('transit_lines_near', { p_lng: p.lng, p_lat: p.lat, p_type: p.type }); if (!r.error && r.data) fc.features.push(...(r.data.features || []).map((f) => ({ ...f, properties: { ...f.properties, colour: f.properties.colour || TCOL[p.type] } }))); }
+      if (m.getSource('tl')) m.getSource('tl').setData(fc);
+      else {
+        m.addSource('tl', { type: 'geojson', data: fc });
+        m.addLayer({ id: 'tl-glow', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-width': 12, 'line-blur': 8, 'line-opacity': .35, 'line-emissive-strength': 1 } });
+        m.addLayer({ id: 'tl', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-width': 4, 'line-emissive-strength': 1 } });
+      }
+      const b = new mapboxgl.LngLatBounds(home, home); b.extend([x.lng, x.lat]);
+      m.fitBounds(b, { padding: { top: 70, bottom: 150, left: 60, right: 60 }, maxZoom: 16, duration: 700 });
+      mk.forEach((q) => q.m.getElement().classList.toggle('act', q.name === x.name));
+    }
+    function focus(x) {
+      m.easeTo({ center: [(x.lng + home[0]) / 2, (x.lat + home[1]) / 2], zoom: Math.min(m.getZoom(), 16.5), duration: 600 });
+      mk.forEach((q) => q.m.getElement().classList.toggle('act', q.k === key(x)));
+    }
+    // 5) из списка: показать на карте
+    return (k, how) => {
+      if (!k) { if (how !== 'click') mk.forEach((q) => q.m.getElement().classList.remove('hov')); return; }
+      const x = list.find((y) => key(y) === k); if (!x || x.lng == null) return;
+      if (how === 'click') {
+        if (!on.has(x.cat)) { on.add(x.cat); bar?.querySelector(`[data-c="${x.cat}"]`)?.classList.add('on'); draw(); }
+        x.cat === 'transit' ? station(x) : focus(x);
+        m.getContainer().scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else mk.forEach((q) => q.m.getElement().classList.toggle('hov', q.k === k || (x.cat === 'transit' && q.name === x.name)));
+    };
   }
   window.GZNEAR = { html, bind, map, key };
 })();

@@ -696,7 +696,7 @@ async function viewListing(id) {
           ${(l.features || []).length ? `<div class="chips">${l.features.map((x) => `<span class="chip">${esc(lab(FEATURES, x))}</span>`).join('')}</div>` : ''}</div>
         ${(l.plans || []).length ? `<div class="card stack"><h3>План</h3><div class="ph">${l.plans.map((p) => `<a href="${esc(FILES + p.p)}" target="_blank" rel="noopener"><figure class="${p.pdf ? 'pdf' : ''}">${p.pdf ? 'PDF' : `<img src="${esc(FILES + p.p)}" alt="План">`}</figure></a>`).join('')}</div></div>` : ''}
         <div class="card stack"><h3>Что рядом</h3><div id="nearList">${GZNEAR.html(l.nearby || [])}</div>
-          <div class="chips" id="nbF"></div><div class="amap" id="dmap" style="height:380px"></div><p class="hint">Stadt Wien – data.wien.gv.at · © OpenStreetMap contributors · © Mapbox</p></div>
+          <div class="mwrap"><div class="amap" id="dmap" style="height:440px"></div><div class="mbar" id="nbF"></div></div><p class="hint">Stadt Wien – data.wien.gv.at · © OpenStreetMap contributors · © Mapbox</p></div>
       </div>
       <aside class="stack" style="position:sticky;top:80px">
         <div class="card stack"><div class="stack" style="gap:2px"><b>${esc(own.name || '—')}</b><span class="hint">${{ private: 'Частное лицо', agent: 'Маклер', developer: 'Застройщик' }[own.kind] || ''}${own.company ? ' · ' + esc(own.company) : ''}</span></div>
@@ -716,7 +716,7 @@ async function viewListing(id) {
       const fr = await sb.rpc('inserat_nearby', { p_lng: l.lng, p_lat: l.lat });
       if (!fr.error && fr.data?.length) { const keep = new Set(list.map(GZNEAR.key)); const f = fr.data.filter((x) => keep.has(GZNEAR.key(x))); if (f.length) list = f; }
       $('nearList').innerHTML = GZNEAR.html(list);
-      const hl = GZNEAR.map(m, list, [l.lng, l.lat], $('nbF'));
+      const hl = GZNEAR.map(m, list, [l.lng, l.lat], $('nbF'), '../', l.show_exact !== false);
       GZNEAR.bind($('nearList'), hl);
       if (l.show_exact !== false) { m.once('idle', () => { try { const fs = m.queryRenderedFeatures(m.project([l.lng, l.lat]), { target: { featuresetId: 'buildings', importId: 'basemap' } }); if (fs[0]) m.setFeatureState(fs[0], { select: true }); } catch (e) {} }); }
       else { const c = []; for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI; c.push([l.lng + 150 / 73000 * Math.cos(t), l.lat + 150 / 111000 * Math.sin(t)]); } m.addSource('c', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } } }); m.addLayer({ id: 'c', type: 'fill', source: 'c', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .18, 'fill-emissive-strength': 1 } }); }
