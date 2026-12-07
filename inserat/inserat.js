@@ -714,6 +714,7 @@ async function viewListing(id) {
       // свежие точки с координатами и линиями; показываем только то, что автор оставил в объявлении
       let list = l.nearby || [];
       const fr = await sb.rpc('inserat_nearby', { p_lng: l.lng, p_lat: l.lat });
+      if (S.dmap !== m) return; // страницу успели перерисовать — эта карта уже не на экране
       if (!fr.error && fr.data?.length) { const keep = new Set(list.map(GZNEAR.key)); const f = fr.data.filter((x) => keep.has(GZNEAR.key(x))); if (f.length) list = f; }
       $('nearList').innerHTML = GZNEAR.html(list);
       const hl = GZNEAR.map(m, list, [l.lng, l.lat], $('nbF'), '../', l.show_exact !== false);
