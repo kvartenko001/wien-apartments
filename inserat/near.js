@@ -39,9 +39,9 @@
     }).join('');
     const rest = CAT.filter(([c]) => c !== 'transit').map(([c, t]) => {
       const xs = list.filter((x) => x.cat === c); if (!xs.length) return '';
-      return `<div class="grp"><h4><span class="cd" style="background:${COL[c]}"></span>${ICO[c]} ${t}</h4>${xs.map((x) => box(x, `<span class="nm">${c === 'shop' && x.type !== x.name && !x.name.startsWith(x.type) ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${x.min} мин</em>`)).join('')}</div>`;
+      return `<div class="grp"><h4>${ICO[c]} ${t}</h4>${xs.map((x) => box(x, `<span class="nm">${c === 'shop' && x.type !== x.name && !x.name.startsWith(x.type) ? `<b>${esc(x.type)}</b> ` : ''}${esc(x.name)}</span><em>${x.min} мин</em>`)).join('')}</div>`;
     }).join('');
-    return `${st ? `<div class="grp tr"><h4><span class="cd" style="background:${COL.transit}"></span>🚇 Транспорт</h4>${st}</div>` : ''}<div class="near">${rest}</div>`;
+    return `${st ? `<div class="grp tr"><h4>🚇 Транспорт</h4>${st}</div>` : ''}<div class="near">${rest}</div>`;
   }
   function bind(root, onHover) {
     root.querySelectorAll('.sth').forEach((b) => b.onclick = (e) => { e.preventDefault(); const d = b.nextElementSibling; d.hidden = !d.hidden; b.classList.toggle('open', !d.hidden); });
