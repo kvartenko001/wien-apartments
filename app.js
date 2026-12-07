@@ -236,7 +236,7 @@ map.on('style.load', async () => {
   map.addLayer({ id: 'mk-dot', type: 'circle', source: 'mk', slot: 'top', layout: { visibility: 'none' },
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['get', 'isNew'], 4, 3], 16, ['case', ['get', 'isNew'], 8, 6]],
              'circle-color': ['case', ['get', 'fav'], '#facc15', ['get', 'fit'], '#5eead4', '#6b7280'],
-             'circle-stroke-color': ['case', ['get', 'isNew'], '#ffffff', '#0b0d10'], 'circle-stroke-width': ['case', ['get', 'isNew'], 2, 1] } });
+             'circle-stroke-color': ['case', ['get', 'gz'], '#ffb300', ['get', 'isNew'], '#ffffff', '#0b0d10'], 'circle-stroke-width': ['case', ['get', 'gz'], 3, ['get', 'isNew'], 2, 1] } });
   map.on('click', 'mk-dot', e => { const v = e.features[0].properties.id; mkPopup(/^g/.test(v) ? v : +v, e.lngLat); });
   for (const id of ['mk-dot', 'osm-dot']) { map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); }
 
@@ -768,7 +768,7 @@ function renderDetail(id) {
     sec.classList.toggle('open', open); localSet('sec_' + k, open ? '1' : '0');
   });
   $('detailBody').querySelector('.ltable')?.addEventListener('click', e => { const r = e.target.closest('.lrow[data-mid]'); const g = r && (S.mkGroups || []).find(q => String(q.mid) === r.dataset.mid); if (g) openListing(g); });
-  $('detailBody').querySelector('.lscroll').onclick = e => { const st = e.target.closest('.star'); if (st) { e.preventDefault(); toggleFav(+st.dataset.id); return; }
+  $('detailBody').querySelector('.lscroll').onclick = e => { const st = e.target.closest('.star'); if (st) { e.preventDefault(); toggleFav(fid(st.dataset.id)); return; }
     const a = e.target.closest('.mcard[data-mid]'); const g = a && (S.mkGroups || []).find(q => String(q.mid) === a.dataset.mid); if (g) { e.preventDefault(); openListing(g); } };
   loadRoutes(b);
   renderCollRow(b.id);
@@ -1131,7 +1131,7 @@ async function gzMsgBox(d) {
 const MK_COLS = 'id,source,url,title,street,house_no,zip,district,lng,lat,price,area_m2,rooms,is_private,published_at,first_seen,price_history,building_id,pid:raw->>project_id';
 async function loadMarket() {
   const deal = S.mode; let rows = [];
-  const [f, st, cm] = await Promise.all([sb.from('market_favorites').select('listing_id'), sb.from('district_stats').select('*'), sb.rpc('market_compact', { p_deal: deal })]);
+  const [f, st, cm, gf] = await Promise.all([sb.from('market_favorites').select('listing_id'), sb.from('district_stats').select('*'), sb.rpc('market_compact', { p_deal: deal }), sb.from('inserat_favorites').select('inserat_id')]);
   if (!cm.error && Array.isArray(cm.data)) {
     // одна выгрузка из кэша (обновляется каждые 10 мин) вместо 30 страниц
     rows = cm.data.map(a => ({ id: a[0], source: a[1], url: a[1] === 'immoscout' ? `https://www.immobilienscout24.at/expose/${a[2]}` : `https://www.willhaben.at/iad/object?adId=${a[2]}`,
@@ -1159,7 +1159,7 @@ async function loadMarket() {
   } catch (e) { console.warn('inserate', e); }
   S.stats = Object.fromEntries((st.data || []).map(x => [x.district, x]));
   S.market = rows.map(x => ({ ...x, price: +x.price || null, area_m2: +x.area_m2 || null, rooms: +x.rooms || null }));
-  S.favs = new Set((f.data || []).map(x => +x.listing_id));
+  S.favs = new Set([...(f.data || []).map(x => +x.listing_id), ...(gf.data || []).map(x => 'g' + x.inserat_id)]);
   S.mkGroups = groupMarket(S.market);
   applyFilters();
   renderFeed();
@@ -1180,6 +1180,7 @@ function groupMarket(list) {
   return [...g.values()].map(x => ({ ...x, rent_gross: x.price, monthly_total: x.price, status: 'active', deal_type: S.mode, market: true }));
 }
 const isFav = g => g.ids.some(i => S.favs.has(i));
+const fid = v => /^g/.test(String(v)) ? String(v) : +v; // объявления Grätzl: 'g'+uuid
 function buildingListings(b) {
   const own = S.listings.filter(l => l.building_id === b.id && l.status === 'active' && l.deal_type === S.mode)
     .map(l => ({ ...l, srcs: [l.source || 'наша база'] }));
@@ -1198,12 +1199,21 @@ function fitsFilters(x) {
 async function toggleFav(id) {
   const g = (S.mkGroups || []).find(x => x.ids.includes(id)); if (!g) return;
   const on = isFav(g);
-  if (on) { await sb.from('market_favorites').delete().in('listing_id', g.ids); g.ids.forEach(i => S.favs.delete(i)); }
-  else { await sb.from('market_favorites').insert({ listing_id: g.mid }); S.favs.add(g.mid); }
+  const num = g.ids.filter(i => typeof i === 'number'), gz = g.ids.filter(i => typeof i === 'string').map(i => i.slice(1));
+  let r;
+  if (on) {
+    if (num.length) r = await sb.from('market_favorites').delete().in('listing_id', num);
+    if (gz.length) r = await sb.from('inserat_favorites').delete().in('inserat_id', gz);
+    if (!r?.error) g.ids.forEach(i => S.favs.delete(i));
+  } else {
+    r = typeof g.mid === 'string' ? await sb.from('inserat_favorites').insert({ inserat_id: g.mid.slice(1) }) : await sb.from('market_favorites').insert({ listing_id: g.mid });
+    if (!r.error) S.favs.add(g.mid);
+  }
+  if (r?.error) console.warn('fav', r.error);
   toast(on ? 'Убрано из избранного' : 'В избранном ★', 1400);
   renderFeed(); pushMarket();
   if (S.selected) { const sc = $('detailBody').querySelector('.lscroll'); if (sc) { const b = S.buildings.find(x => x.id === S.selected); sc.innerHTML = buildingListings(b).sort((x, y) => (+x.rent_gross || 9e9) - (+y.rent_gross || 9e9)).map(listingCard).join(''); } }
-  document.querySelectorAll(`.star[data-id]`).forEach(el => { const gg = (S.mkGroups || []).find(x => x.ids.includes(+el.dataset.id)); if (gg) el.classList.toggle('on', isFav(gg)); });
+  document.querySelectorAll(`.star[data-id]`).forEach(el => { const gg = (S.mkGroups || []).find(x => x.ids.includes(fid(el.dataset.id))); if (gg) el.classList.toggle('on', isFav(gg)); });
 }
 /* ---------- покупка: медианы районов, расходы, ипотека ---------- */
 const ppmOf = x => x.price && x.area_m2 ? x.price / x.area_m2 : null;
@@ -1600,7 +1610,7 @@ async function trackHouse(x) {
 }
 
 $('feed').onclick = e => {
-  const st = e.target.closest('.star'); if (st) { toggleFav(+st.dataset.id); return; }
+  const st = e.target.closest('.star'); if (st) { toggleFav(fid(st.dataset.id)); return; }
   if (e.target.closest('a')) return;
   const c = e.target.closest('.fcard'); if (!c) return;
   const x = (S.mkGroups || []).find(g => String(g.mid) === c.dataset.id); if (!x) return;
@@ -1628,13 +1638,13 @@ function pushMarket() {
     const key = (+x.lat).toFixed(5) + ',' + (+x.lng).toFixed(5), i = seenAt[key] = (seenAt[key] ?? -1) + 1;
     const r = 9 * Math.sqrt(i), a = i * 2.4;
     return { type: 'Feature',
-      properties: { id: x.mid, fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
+      properties: { id: x.mid, gz: typeof x.mid === 'string', fit: fitsFilters(x), fav: isFav(x), isNew: now - new Date(x.first_seen) < 2 * 864e5 },
       geometry: { type: 'Point', coordinates: [+x.lng + r * Math.cos(a) / MX, +x.lat + r * Math.sin(a) / MY] } }; })));
 }
 function mkPopup(id, ll) {
   const x = (S.mkGroups || []).find(g => g.ids.includes(id)); if (!x) return;
   const pop = new mapboxgl.Popup({ closeButton: true, className: 'mkpop', maxWidth: '280px' }).setLngLat(ll).setHTML(feedCard(x)).addTo(map);
-  pop.getElement().addEventListener('click', e => { const st = e.target.closest('.star'); if (st) { toggleFav(+st.dataset.id); return; } if (e.target.closest('a')) return; pop.remove(); openListing(x); });
+  pop.getElement().addEventListener('click', e => { const st = e.target.closest('.star'); if (st) { toggleFav(fid(st.dataset.id)); return; } if (e.target.closest('a')) return; pop.remove(); openListing(x); });
 }
 
 /* ---------- рядом с домом: OSM ---------- */
