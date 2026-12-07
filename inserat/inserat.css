@@ -234,3 +234,4 @@ main:has(.srch){width:min(1400px,100% - 32px)}
 .plan.on{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
 .plan .ic{font-size:26px}
 .plan .btn{margin-top:auto}
+.plan .price{font-size:22px;overflow-wrap:anywhere}
