@@ -694,9 +694,10 @@ async function viewListing(id) {
           <p class="small">Мебель: <b>${{ no: 'без мебели', part: 'частично', full: 'полностью' }[l.furnished] || '—'}</b>${(l.furniture || []).length ? ' — ' + l.furniture.map((x) => lab(FURNITURE, x)).join(', ') : ''}</p>
           <p class="small">Животные: <b>${yn[l.pets] || '—'}</b> · Покраска: <b>${yn[l.painting] || '—'}</b> · Курение: <b>${l.smoking == null ? '—' : l.smoking ? 'можно' : 'нельзя'}</b></p>
           ${(l.features || []).length ? `<div class="chips">${l.features.map((x) => `<span class="chip">${esc(lab(FEATURES, x))}</span>`).join('')}</div>` : ''}</div>
+        <div class="card stack"><h3>Что рядом</h3>
+          <div class="mwrap"><div class="amap" id="dmap" style="height:440px"></div><div class="mbar" id="nbF"></div></div>
+          <div id="nearList">${GZNEAR.html(l.nearby || [])}</div><p class="hint">Stadt Wien – data.wien.gv.at · Wiener Linien Open Data · © OpenStreetMap contributors · © Mapbox</p></div>
         ${(l.plans || []).length ? `<div class="card stack"><h3>План</h3><div class="ph">${l.plans.map((p) => `<a href="${esc(FILES + p.p)}" target="_blank" rel="noopener"><figure class="${p.pdf ? 'pdf' : ''}">${p.pdf ? 'PDF' : `<img src="${esc(FILES + p.p)}" alt="План">`}</figure></a>`).join('')}</div></div>` : ''}
-        <div class="card stack"><h3>Что рядом</h3><div id="nearList">${GZNEAR.html(l.nearby || [])}</div>
-          <div class="mwrap"><div class="amap" id="dmap" style="height:440px"></div><div class="mbar" id="nbF"></div></div><p class="hint">Stadt Wien – data.wien.gv.at · © OpenStreetMap contributors · © Mapbox</p></div>
       </div>
       <aside class="stack" style="position:sticky;top:80px">
         <div class="card stack"><div class="stack" style="gap:2px"><b>${esc(own.name || '—')}</b><span class="hint">${{ private: 'Частное лицо', agent: 'Маклер', developer: 'Застройщик' }[own.kind] || ''}${own.company ? ' · ' + esc(own.company) : ''}</span></div>
