@@ -1,0 +1,5 @@
+-- 08. Сообщения на площадке Inserat: переписка «объявление × заинтересованный» (docs/23)
+-- Таблицы inserat_threads, inserat_messages; RLS: видят только участники (и админ);
+-- менять можно только отметку «прочитано»; лимит 40 сообщений в час; realtime для inserat_messages.
+-- Функции: inserat_start_thread(p_inserat) → id переписки, inserat_my_threads() → список, inserat_unread() → число.
+-- Полный текст миграции применён в Supabase как «inserat_messages» (7.12.2026); см. список миграций проекта.

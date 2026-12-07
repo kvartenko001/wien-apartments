@@ -55,6 +55,8 @@ async function boot() {
     S.profile = p.data || null; S.admin = !!a.data;
   }
   $('nav').hidden = !S.user; $('navAdmin').hidden = !S.admin;
+  if (S.user && S.profile) { try { const ret = sessionStorage.getItem('ins_ret'); if (ret) { sessionStorage.removeItem('ins_ret'); location.hash = ret; } } catch (e) {} }
+  if (S.user) live(); else if (S.chan) { sb.removeChannel(S.chan); S.chan = null; }
   route();
 }
 $('logout').onclick = async () => { await sb.auth.signOut(); location.hash = '#login'; };
@@ -65,10 +67,12 @@ function route() {
   const [r, a, b] = location.hash.slice(1).split('/');
   document.querySelectorAll('[data-nav]').forEach((x) => x.classList.toggle('on', x.dataset.nav === r));
   if (S.map) { S.map.remove(); S.map = null; } if (S.dmap) { S.dmap.remove(); S.dmap = null; }
+  S.thread = null;
   if (r === 'view' && a) return viewListing(a);
   if (r === 'newpass') return newPass();
   if (!S.user) return login();
   if (!S.profile || r === 'profile') return profile();
+  if (r === 'msg') return messages(a);
   if (r === 'new') return startNew();
   if (r === 'edit' && a) return edit(a, +b || 0);
   if (r === 'admin' && S.admin) return admin();
@@ -637,7 +641,7 @@ async function viewListing(id) {
       <aside class="stack" style="position:sticky;top:80px">
         <div class="card stack"><div class="stack" style="gap:2px"><b>${esc(own.name || '—')}</b><span class="hint">${{ private: 'Частное лицо', agent: 'Маклер', developer: 'Застройщик' }[own.kind] || ''}${own.company ? ' · ' + esc(own.company) : ''}</span></div>
           ${own.verified === 'checked' ? '<span class="badge">✓ Проверен Grätzl</span>' : ''}${own.phone ? `<a class="btn" href="tel:${esc(own.phone)}">📞 ${esc(own.phone)}</a>` : ''}
-          ${S.user ? (S.user.id === l.owner ? '<p class="hint">Это ваше объявление.</p>' : `<label class="f"><span>Имя</span><input type="text" id="cName" value="${esc(S.profile?.display_name || '')}"></label><label class="f"><span>Телефон (по желанию)</span><input type="tel" id="cPhone"></label><label class="f"><span>Сообщение</span><textarea id="cMsg" style="min-height:110px">Здравствуйте! Объявление ещё актуально? Когда можно посмотреть?</textarea></label><button class="btn pri" id="cGo">Написать</button>`) : `<a class="btn pri" href="#login">Войти, чтобы написать</a>`}
+          ${S.user ? (S.user.id === l.owner ? '<p class="hint">Это ваше объявление. Сообщения от интересующихся — в разделе <a href="#msg">Сообщения</a>.</p>' : `<label class="f"><span>Сообщение ${esc(own.kind === 'agent' ? 'маклеру' : own.kind === 'developer' ? 'застройщику' : 'автору')}</span><textarea id="cMsg" style="min-height:110px">Здравствуйте! Объявление ещё актуально? Когда можно посмотреть?</textarea></label><button class="btn pri" id="cGo">Написать в Grätzl</button><p class="hint">Переписка — в разделе «Сообщения». Ваша почта не видна автору.</p>`) : `<a class="btn pri" href="#login" id="cLogin">Войти, чтобы написать</a>`}
         </div>
         <div class="warn">Никогда не платите до просмотра и подписания договора. Не отправляйте документы незнакомым.</div>
         <button class="lnk small" id="rep" style="align-self:flex-start">⚑ Пожаловаться на объявление</button><div id="repBox"></div>
@@ -650,11 +654,15 @@ async function viewListing(id) {
       else { const c = []; for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI; c.push([l.lng + 150 / 73000 * Math.cos(t), l.lat + 150 / 111000 * Math.sin(t)]); } m.addSource('c', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } } }); m.addLayer({ id: 'c', type: 'fill', source: 'c', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .18, 'fill-emissive-strength': 1 } }); }
     });
   }
+  if ($('cLogin')) $('cLogin').onclick = () => { try { sessionStorage.setItem('ins_ret', '#view/' + id); } catch (e) {} };
   if ($('cGo')) $('cGo').onclick = async () => {
-    const row = { inserat_id: id, name: $('cName').value.trim(), email: S.user.email, phone: $('cPhone').value.trim() || null, message: $('cMsg').value.trim() };
-    if (row.name.length < 2 || row.message.length < 5) return toast('Заполните имя и сообщение');
-    const r2 = await sb.from('inserat_requests').insert(row); if (r2.error) return toast(r2.error.message, 4000);
-    $('cGo').closest('.card').innerHTML = '<h3>Сообщение отправлено</h3><p class="mute">Автор объявления увидит его в кабинете и ответит вам на почту.</p>';
+    const body = $('cMsg').value.trim(); if (body.length < 2) return toast('Напишите сообщение');
+    $('cGo').disabled = true;
+    const th = await sb.rpc('inserat_start_thread', { p_inserat: id });
+    if (th.error) { $('cGo').disabled = false; return toast(th.error.message, 4000); }
+    const m = await sb.from('inserat_messages').insert({ thread_id: th.data, body });
+    if (m.error) { $('cGo').disabled = false; return toast(m.error.message, 4000); }
+    location.hash = '#msg/' + th.data;
   };
   $('rep').onclick = () => {
     $('repBox').innerHTML = `<div class="card stack"><select id="rR">${opt(REPORT, null, 'Причина')}</select><textarea id="rN" style="min-height:80px" placeholder="Что не так?"></textarea><button class="btn sm" id="rGo">Отправить жалобу</button></div>`;
@@ -686,6 +694,76 @@ async function admin() {
   app.querySelectorAll('[data-no]').forEach((b) => b.onclick = async () => { const why = app.querySelector(`[data-why="${b.dataset.no}"]`).value.trim(); if (!why) return toast('Напишите причину — её увидит автор'); done(await sb.from('inserate').update({ status: 'rejected', reject_reason: why }).eq('id', b.dataset.no)); });
   app.querySelectorAll('[data-rh]').forEach((b) => b.onclick = async () => { if (b.dataset.l) await sb.from('inserate').update({ status: 'paused', reject_reason: 'Снято после жалобы' }).eq('id', b.dataset.l); done(await sb.from('inserat_reports').update({ handled_at: new Date().toISOString(), decision: b.dataset.d }).eq('id', b.dataset.rh)); });
   app.querySelectorAll('[data-ver]').forEach((b) => b.onclick = async () => done(await sb.from('inserat_profiles').update({ verified: 'checked' }).eq('user_id', b.dataset.ver)));
+}
+
+// ---------- сообщения ----------
+async function badge() {
+  if (!S.user) return; const r = await sb.rpc('inserat_unread'); const n = r.data || 0, b = $('msgBadge');
+  b.textContent = n > 99 ? '99+' : n; b.hidden = !n; document.title = (n ? `(${n}) ` : '') + 'Grätzl · Inserat';
+}
+function live() {
+  badge(); clearInterval(S.poll); S.poll = setInterval(badge, 30000);
+  if (S.chan) return;
+  S.chan = sb.channel('ins-msg-' + S.user.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'inserat_messages' }, (p) => {
+    const m = p.new;
+    if (S.thread && m.thread_id === S.thread.id) { if (!S.thread.seen.has(m.id)) { S.thread.seen.add(m.id); appendMsg(m); if (m.sender !== S.user.id) markRead(m.thread_id); } }
+    else if (m.sender !== S.user.id) { badge(); if (location.hash.startsWith('#msg')) refreshList(); else toast('Новое сообщение'); }
+  }).subscribe();
+}
+const ago = (d) => { const x = new Date(d), now = new Date(); return x.toDateString() === now.toDateString() ? x.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) : x.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit' }); };
+function threadItem(t, on) {
+  return `<a class="ti ${on ? 'on' : ''} ${t.unread ? 'unr' : ''}" href="#msg/${t.id}">
+    <span class="tc">${t.cover ? `<img src="${esc(FILES + t.cover)}" alt="">` : ''}</span>
+    <span class="tb"><span class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap"><b>${esc(t.other)}${t.other_verified === 'checked' ? ' <span class="am">✓</span>' : ''}</b><em>${ago(t.last_at)}</em></span>
+    <span class="tt">${esc(t.title || 'Объявление')}</span><span class="tl">${esc(t.last_text || '')}</span></span>${t.unread ? `<i>${t.unread}</i>` : ''}</a>`;
+}
+async function refreshList() { const box = $('tlist'); if (!box) return; const r = await sb.rpc('inserat_my_threads'); S.threads = r.data || []; box.innerHTML = S.threads.map((t) => threadItem(t, S.thread && t.id === S.thread.id)).join('') || '<p class="hint" style="padding:16px">Пока нет переписок.</p>'; }
+async function messages(tid) {
+  app.innerHTML = '<div class="loading"><span>Загружаю сообщения…</span></div>';
+  const r = await sb.rpc('inserat_my_threads'); S.threads = r.data || [];
+  if (!tid && innerWidth > 860 && S.threads[0]) tid = S.threads[0].id;
+  const t = S.threads.find((x) => x.id === tid);
+  app.innerHTML = `<div class="stack"><h1>Сообщения</h1>
+    <div class="msgs ${t ? 'open' : ''}"><aside class="tlist card" id="tlist">${S.threads.map((x) => threadItem(x, x.id === tid)).join('') || `<div class="empty"><p>Пока нет переписок.</p><p class="hint">Напишите автору со страницы объявления — переписка появится здесь. Сообщения от интересующихся вашими объявлениями тоже приходят сюда.</p></div>`}</aside>
+    <section class="chat card" id="chat">${t ? '' : '<div class="empty">Выберите переписку слева.</div>'}</section></div></div>`;
+  if (!t) return;
+  S.thread = { id: t.id, seen: new Set() };
+  $('chat').innerHTML = `<header class="ch"><a class="lnk back" href="#msg">←</a><span class="tc">${t.cover ? `<img src="${esc(FILES + t.cover)}" alt="">` : ''}</span>
+      <div style="flex:1;min-width:0"><b>${esc(t.other)}</b><span class="hint">${t.role === 'owner' ? 'интересуется вашим объявлением' : { agent: 'маклер', developer: 'застройщик' }[t.other_kind] || 'автор объявления'}</span>
+      <a class="tt" href="#view/${t.inserat_id}">${esc(t.title || 'Объявление')}${t.price ? ' · ' + eur(t.price) + (t.deal === 'buy' ? '' : '/мес') : ''}</a></div></header>
+    <div class="mlist" id="mlist"><div class="loading" style="padding:30px 0"><span>…</span></div></div>
+    <div class="mwarn">Не переводите деньги до просмотра и договора. Не отправляйте фото документов.</div>
+    <form class="mform" id="mform"><textarea id="mtext" rows="1" placeholder="Сообщение…" maxlength="4000"></textarea><button class="btn pri" type="submit" aria-label="Отправить">➤</button></form>`;
+  const ms = await sb.from('inserat_messages').select('*').eq('thread_id', t.id).order('id').limit(500);
+  $('mlist').innerHTML = (ms.data || []).length ? '' : '<p class="hint" style="text-align:center;padding:20px">Напишите первое сообщение.</p>';
+  (ms.data || []).forEach((m) => { S.thread.seen.add(m.id); appendMsg(m, false); });
+  scrollChat(); markRead(t.id);
+  const ta = $('mtext');
+  ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; };
+  ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && innerWidth > 860) { e.preventDefault(); $('mform').requestSubmit(); } };
+  $('mform').onsubmit = async (e) => {
+    e.preventDefault(); const body = ta.value.trim(); if (!body) return;
+    ta.value = ''; ta.oninput();
+    const res = await sb.from('inserat_messages').insert({ thread_id: t.id, body }).select().single();
+    if (res.error) { ta.value = body; return toast(res.error.message, 4000); }
+    if (!S.thread.seen.has(res.data.id)) { S.thread.seen.add(res.data.id); appendMsg(res.data); }
+    refreshList();
+  };
+  if (innerWidth > 860) ta.focus();
+}
+let lastDay = '';
+function appendMsg(m, scroll = true) {
+  const box = $('mlist'); if (!box) return;
+  if (box.querySelector('.hint')) box.innerHTML = '';
+  const d = new Date(m.created_at), day = d.toLocaleDateString('de-AT', { day: 'numeric', month: 'long' });
+  if (!box.lastElementChild || box.dataset.day !== day) { box.dataset.day = day; box.insertAdjacentHTML('beforeend', `<div class="mday">${esc(day)}</div>`); }
+  box.insertAdjacentHTML('beforeend', `<div class="mb ${m.sender === S.user.id ? 'me' : ''}"><p>${esc(m.body)}</p><time>${d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })}</time></div>`);
+  if (scroll) scrollChat();
+}
+function scrollChat() { const b = $('mlist'); if (b) b.scrollTop = b.scrollHeight; }
+async function markRead(tid) {
+  await sb.from('inserat_messages').update({ read_at: new Date().toISOString() }).eq('thread_id', tid).neq('sender', S.user.id).is('read_at', null);
+  badge(); const it = document.querySelector(`.ti[href="#msg/${tid}"]`); if (it) { it.classList.remove('unr'); it.querySelector('i')?.remove(); }
 }
 
 boot();
