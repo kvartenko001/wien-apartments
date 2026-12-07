@@ -1087,6 +1087,22 @@ function setRouteSum(d, min) {
   el.textContent = Object.values(S.rsum).sort((a, b) => a.label.localeCompare(b.label)).map(x => `${x.label} ${x.min}`).join(' · ') + ' мин';
 }
 
+// переход со страницы объявления Inserat: …/#gz=<id> → лента, перелёт к дому, карточка
+async function gzDeepLink() {
+  const h = location.hash.match(/^#gz=([0-9a-f-]{36})$/); if (!h) return;
+  const g = (S.mkGroups || []).find(x => x.mid === 'g' + h[1]);
+  if (!g) {
+    if (gzDeepLink.tried) return; gzDeepLink.tried = true;
+    const r = await sb.from('inserate').select('deal').eq('id', h[1]).maybeSingle();
+    const want = r.data?.deal === 'buy' ? 'buy' : 'rent';
+    if (want !== S.mode) document.querySelector(`#modeSeg [data-mode="${want}"]`)?.click();
+    return;
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+  document.querySelector('#tabs button[data-tab="list"]')?.click(); document.querySelector('#listSeg button[data-v="feed"]')?.click();
+  if (g.lat) map.flyTo({ center: [+g.lng, +g.lat], zoom: 17, pitch: 60, bearing: -20, duration: 2400 });
+  openListing(g);
+}
 // карточка объявления площадки Grätzl Inserat — из нашей базы, в том же виде, что и с порталов
 async function graetzlDetail(x) {
   const id = String(x.mid || x.id).replace(/^g/, '');
@@ -1163,6 +1179,7 @@ async function loadMarket() {
   S.mkGroups = groupMarket(S.market);
   applyFilters();
   renderFeed();
+  gzDeepLink();
 }
 // одна квартира на нескольких сайтах — одна карточка
 function groupMarket(list) {

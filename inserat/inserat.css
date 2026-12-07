@@ -191,3 +191,7 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
 .pmk .pl small{color:#9aa0ad;font-weight:500}
 .pmk:hover,.pmk.hov,.pmk.act{transform:scale(1.08);z-index:5;border-color:#ffb300}.pmk:hover .pl,.pmk.hov .pl,.pmk.act .pl{max-width:220px;padding:0 8px 0 6px}
 .mcard2{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:rgba(14,16,20,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;max-height:55%;overflow:auto}
+
+.m3d{position:absolute;right:10px;bottom:34px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:rgba(14,16,20,.86);backdrop-filter:blur(8px);border:1px solid rgba(255,179,0,.55);color:#ffb300;font:600 12.5px Inter;text-decoration:none}
+.m3d:hover{background:#ffb300;color:#111}
+.hi{display:inline-grid;width:16px;height:16px;margin-right:2px}.hi svg{width:16px;height:16px}
