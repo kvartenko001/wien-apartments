@@ -114,3 +114,5 @@ input[type=checkbox]{accent-color:var(--amber);width:17px;height:17px;flex:0 0 1
   .lc{grid-template-columns:1fr}.card{padding:16px}
   nav a,.lnk{padding:7px 9px;font-size:13px}.brand em{display:none}
 }
+.dh1{font-size:clamp(20px,2.6vw,28px)}
+@media (max-width:860px){nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.top{gap:8px}.brand span{display:none}}

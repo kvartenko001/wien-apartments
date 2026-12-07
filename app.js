@@ -1107,6 +1107,16 @@ async function loadMarket() {
   }
   })();
   if (deal !== S.mode) return; // режим успели переключить
+  // свои объявления площадки Grätzl Inserat (docs/23): опубликованные, той же сделки
+  try {
+    const g = await sb.from('inserate').select('id,title,street,house_no,show_exact,zip,district,lng,lat,price,rent_net,bk,heating_cost,vat,area,rooms,floor,published_at').eq('status', 'live').eq('deal', deal === 'buy' ? 'buy' : 'rent');
+    for (const x of g.data || []) {
+      if (x.lng == null) continue;
+      const tot = deal === 'buy' ? +x.price : [x.rent_net, x.bk, x.heating_cost, x.vat].reduce((a, b) => a + (+b || 0), 0) || +x.price;
+      rows.push({ id: 'g' + x.id, source: 'graetzl', url: new URL('inserat/#view/' + x.id, location.href).href, title: x.title, street: x.street, house_no: x.show_exact === false ? null : x.house_no,
+        zip: x.zip, district: x.district, lng: x.lng, lat: x.lat, price: tot, area_m2: x.area, rooms: x.rooms, is_private: true, published_at: x.published_at, first_seen: x.published_at, price_history: null, building_id: null, pid: null, floor: x.floor });
+    }
+  } catch (e) { console.warn('inserate', e); }
   S.stats = Object.fromEntries((st.data || []).map(x => [x.district, x]));
   S.market = rows.map(x => ({ ...x, price: +x.price || null, area_m2: +x.area_m2 || null, rooms: +x.rooms || null }));
   S.favs = new Set((f.data || []).map(x => +x.listing_id));
@@ -1306,7 +1316,7 @@ function renderFFPanel() {
   const f = S.ff;
   $('ffPmin').value = f.pmin || ''; $('ffPmax').value = f.pmax || ''; $('ffArea').value = f.area || ''; $('ffRooms').value = f.rooms || 0;
   $('ffDistricts').innerHTML = Array.from({ length: 23 }, (_, i) => i + 1).map(n => `<button class="chip${f.d.has(n) ? ' on' : ''}" data-d="${n}">${n}</button>`).join('');
-  $('ffSources').innerHTML = ['willhaben', 'immoscout'].map(sname => `<button class="chip${f.src.has(sname) ? ' on' : ''}" data-s="${sname}">${sname}</button>`).join('');
+  $('ffSources').innerHTML = ['willhaben', 'immoscout', 'graetzl'].map(sname => `<button class="chip${f.src.has(sname) ? ' on' : ''}" data-s="${sname}">${sname}</button>`).join('');
   for (const [id, k] of FF_CB) $(id).checked = !!f[k];
   const buy = S.mode === 'buy';
   $('ffPTitle').textContent = buy ? 'Цена покупки, €' : 'Цена в месяц, €';

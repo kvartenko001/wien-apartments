@@ -601,7 +601,7 @@ async function viewListing(id) {
     <div class="gal">${(l.photos || []).map((p) => `<img src="${esc(FILES + p.p)}" alt="" loading="lazy">`).join('') || '<div class="card empty" style="flex:1">Нет фото</div>'}</div>
     <div class="grid2" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start">
       <div class="stack">
-        <div class="stack" style="gap:6px"><span class="hint">${rent ? 'Аренда' : 'Продажа'} · ${esc(KIND[l.kind] || '')} · ${esc(addr(l, l.show_exact !== false))}</span><h1>${esc(l.title)}</h1><div class="price" style="font-size:26px">${headline(l)}</div></div>
+        <div class="stack" style="gap:6px"><span class="hint">${rent ? 'Аренда' : 'Продажа'} · ${esc(KIND[l.kind] || '')} · ${esc(addr(l, l.show_exact !== false))}</span><h1 class="dh1">${esc(l.title)}</h1><div class="price" style="font-size:26px">${headline(l)}</div></div>
         <div class="kv">${kv.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div>
         <div class="card stack"><h3>Описание</h3><p style="white-space:pre-wrap">${esc(l.description)}</p></div>
         ${rent ? `<div class="card stack"><h3>Стоимость</h3><table class="tbl">
