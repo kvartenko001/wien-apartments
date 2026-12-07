@@ -1,0 +1,14 @@
+-- 09. Wiener Linien Open Data (CC BY 4.0, «Datenquelle: Wiener Linien – data.wien.gv.at»), 7.12.2026
+-- Источник: https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-{linien,haltepunkte,fahrwegverlaeufe}.csv
+-- private.wl_raw          — сырые CSV (загружаются через extensions.http_get)
+-- public.wl_lines         — 205 линий (U-Bahn 5, трамвай 32+WLB, автобусы 118, ночные 20, Rufbus 19, S-Bahn 10)
+-- public.wl_stops         — 5 125 остановок-платформ (Haltepunkte) с координатами
+-- public.wl_routes        — ~89 тыс. строк: линия × вариант маршрута × порядковый номер × остановка × направление
+-- public.wl_line_dirs     — для каждой линии и направления: начальная и конечная (основной маршрут, без заездов в депо)
+-- public.transit_line_geo — геометрия всех линий: OSM (114) + недостающие 71 по последовательности остановок WL; конечные a/b
+-- transit_lines_v2        — основная 3D-карта: добавлены те же 71 линия (source = 'Wiener Linien OGD (по остановкам)')
+-- Функции: private.wl_import(), private.wl_build(), private.wl_dirs(), private.wl_refresh() (всё вместе)
+-- Расписание: pg_cron 'wl-refresh-weekly' — понедельник 04:13 UTC.
+-- public.inserat_nearby — транспорт теперь из данных WL: станции (по названию без «U/S»), вид транспорта, линии с цветом и конечными;
+--   S-Bahn — из map_points + линии OSM. public.transit_lines_by_ref(refs, type) — геометрия линий остановки для карты.
+-- Полный SQL функций — в базе (pg_get_functiondef); миграции wiener_linien_ogd, wl_derived_lines.

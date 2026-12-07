@@ -35,7 +35,7 @@
         <button type="button" class="sth"><span class="ics"><span class="ti2">${ic[p.type] || ''}</span></span>
           <span class="snm"><b>${esc(p.name)}</b><span class="lns">${lines.map((ln) => chip(ln, p.type)).join('') || `<span class="hint">${esc(p.type)}</span>`}</span></span><em>${p.min} мин · ${p.m} м</em><i class="chev">▾</i></button>
         ${pick ? `<div class="kids">${box(p, `<span class="nm">${esc(p.type)} — показывать в объявлении</span>`)}</div>` : ''}<div class="std" hidden>${lines.length ? lines.map((ln) => `<div class="dir">${chip(ln, p.type)}<span>${esc(ln.a || '—')} ⇄ ${esc(ln.b || '—')}</span></div>`).join('') : '<p class="hint">Линии этой остановки пока не определили.</p>'}
-          <p class="hint">Конечные — приблизительно, по схеме линий. Точное расписание — в приложении WienMobil.</p></div></div>`;
+          <p class="hint">Линии и конечные — по открытым данным Wiener Linien. Расписание и отправления в реальном времени — в WienMobil.</p></div></div>`;
     }).join('');
     const rest = CAT.filter(([c]) => c !== 'transit').map(([c, t]) => {
       const xs = list.filter((x) => x.cat === c); if (!xs.length) return '';
@@ -124,7 +124,7 @@
         ${all.flatMap((p) => (p.lines || []).map((ln) => `<div class="dir">${chip(ln, p.type)}<span>${esc(ln.a || '—')} ⇄ ${esc(ln.b || '—')}</span></div>`)).join('') || '<p class="hint">Линии не определены.</p>'}`;
       card.querySelector('[data-x]').onclick = clearLines;
       const fc = { type: 'FeatureCollection', features: [] };
-      for (const p of all) { const r = await sb.rpc('transit_lines_near', { p_lng: p.lng, p_lat: p.lat, p_type: p.type }); if (!r.error && r.data) fc.features.push(...(r.data.features || []).map((f) => ({ ...f, properties: { ...f.properties, colour: f.properties.colour || TCOL[p.type] } }))); }
+      for (const p of all) { const refs = (p.lines || []).map((ln) => ln.ref); const r = refs.length ? await sb.rpc('transit_lines_by_ref', { p_refs: refs, p_type: p.type }) : await sb.rpc('transit_lines_near', { p_lng: p.lng, p_lat: p.lat, p_type: p.type }); if (!r.error && r.data) fc.features.push(...(r.data.features || []).map((f) => ({ ...f, properties: { ...f.properties, colour: f.properties.colour || TCOL[p.type] } }))); }
       if (m.getSource('tl')) m.getSource('tl').setData(fc);
       else {
         m.addSource('tl', { type: 'geojson', data: fc });
