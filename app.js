@@ -1088,14 +1088,17 @@ function setRouteSum(d, min) {
 }
 
 // полная 3D-карта — только по подписке. Без доступа: экран подписки и ссылка обратно на площадку (из аккаунта не выкидываем)
-function guestStart() {
-  S.guest = true;
-  const gz = (location.hash.match(/^#gz=([0-9a-f-]{36})$/) || [])[1];
-  const back = new URL(gz ? 'inserat/#view/' + gz : 'inserat/#search', location.href).href;
-  showGate(true, false);
-  $('gateText').innerHTML = '<b>Полная 3D-карта Grätzl — по подписке.</b><br>Шумовые карты, зелёные зоны, дорога на работу, свои дома и избранное, все слои города. Объявления Grätzl можно смотреть бесплатно на площадке.';
-  $('gateNote').innerHTML = `<a href="${back}" style="color:#ffb300">← Вернуться к ${gz ? 'объявлению' : 'поиску'} на Grätzl</a>`;
-  sb.auth.getSession().then(({ data }) => { if (data.session) { $('gateEmail').hidden = $('gatePass').hidden = true; $('gateBtn').hidden = true; } });
+async function guestStart() {
+  // ищущим 3D-карта бесплатно: объявления Grätzl на карте, слои города; свои дома, дорога на работу, избранное — после входа
+  if (S.guestOn) return; S.guestOn = S.guest = true;
+  showGate(false); document.body.classList.add('guest');
+  sb.auth.getSession().then(({ data }) => { $('guestLogin').hidden = !!data.session; });
+  S.allB = []; S.buildings = []; S.listings = []; S.poi = []; S.transit = S.transit || {};
+  if (!map.getSource('mk')) await new Promise(r => { const f = () => map.getSource('mk') ? r() : setTimeout(f, 200); f(); });
+  try { applyFilters(); } catch (e) {}
+  await loadMarket();
+  if (!/^#gz=/.test(location.hash)) document.querySelector('#listSeg button[data-v="feed"]')?.click();
+  toast('3D-карта Grätzl бесплатна для поиска. Войди, чтобы сохранять дома, считать дорогу на работу и писать авторам.', 6000);
 }
 // переход со страницы объявления Inserat: …/#gz=<id> → лента, перелёт к дому, карточка
 async function gzDeepLink() {
@@ -2435,6 +2438,11 @@ function showGate(on, signedIn = false, note = '') {
   $('gateBtn').textContent = signedIn ? 'Выйти' : 'Войти';
   if (note) $('gateNote').textContent = note;
 }
+$('guestLogin').onclick = () => {
+  showGate(true); $('gateText').textContent = 'Войди, чтобы сохранять дома и объявления, считать дорогу на работу и писать авторам. Поиск по карте — бесплатно и без входа.';
+  $('gateNote').innerHTML = '<a href="#" id="gateSkip" style="color:#ffb300">← Продолжить без входа</a>';
+  $('gateSkip').onclick = e => { e.preventDefault(); showGate(false); };
+};
 $('gateForm').onsubmit = async e => {
   e.preventDefault();
   if ($('gateEmail').hidden) { await sb.auth.signOut(); location.reload(); return; }
@@ -2569,7 +2577,8 @@ function confirmBox(btn, msg) { if (btn.dataset.armed) { delete btn.dataset.arme
 
 buildFilterUI();
 sb.auth.onAuthStateChange((ev, session) => {
-  if (!session) { if (/^#(gz=|guest)/.test(location.hash) || S.guest) { if (!S.started) { S.started = true; guestStart(); } return; } if (!S.kickedNote) showGate(true); return; }
+  if (!session) { if (!S.kickedNote && !S.started) { S.started = true; guestStart(); } return; }
+  if (S.guest && ev === 'SIGNED_IN' && !S.email) { location.reload(); return; }
   S.email = session.user?.email || '';
   if (S.started) return; S.started = true;
   setTimeout(async () => {

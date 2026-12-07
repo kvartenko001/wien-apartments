@@ -590,3 +590,5 @@ body:not(.buy) #tabs button[data-tab="calc"]{display:none}
 
 /* гостевой режим (без доступа к сервису): прячем действия, которым нужен доступ */
 body.guest #lvTrack,body.guest #adminBtn{display:none!important}
+.guest-login{margin-left:auto;background:#ffb300;color:#1a1300;border:0;border-radius:10px;padding:7px 14px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.guest-login[hidden]{display:none}

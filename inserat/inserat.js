@@ -75,6 +75,7 @@ function route() {
   if (r === 'login') return S.user ? (location.hash = '#my') : login();
   if (!S.user) { try { sessionStorage.setItem('ins_ret', location.hash); } catch (e) {} return login(); }
   if (!S.profile || r === 'profile') return profile();
+  if (r === 'plan') return plans();
   if (r === 'msg') return messages(a);
   if (r === 'new') return startNew();
   if (r === 'edit' && a) return edit(a, +b || 0);
@@ -154,6 +155,7 @@ function profile() {
       <p class="err" id="pErr"></p>
       <div class="row"><button class="btn pri" id="pSave">${S.profile ? 'Сохранить' : 'Продолжить'}</button>${S.profile ? '<a class="btn ghost" href="#my">Назад</a>' : ''}</div>
     </div>
+    ${S.profile ? `<div class="card row" style="justify-content:space-between"><span>${esc(planLine())}</span><a class="btn sm" href="#plan">Тариф</a></div>` : ''}
     <p class="hint">Аккаунт: ${esc(S.user.email)}</p></div>`;
   let kind = p.kind;
   app.querySelectorAll('#pKind .tile').forEach((b) => b.onclick = () => { kind = b.dataset.v; app.querySelectorAll('#pKind .tile').forEach((x) => x.classList.toggle('on', x === b)); $('pBiz').hidden = kind === 'private'; });
@@ -167,6 +169,41 @@ function profile() {
     if (r.error) return ($('pErr').textContent = r.error.message);
     S.profile = r.data; toast('Сохранено'); location.hash = '#my'; route();
   };
+}
+
+
+// ---------- тарифы (решение 7.12: ищущим всё бесплатно, размещение — по тарифу; оплата пока вручную) ----------
+const PLANS = [
+  ['private', '🙋', 'Частный', 'до 3 активных объявлений', 'цена скоро'],
+  ['agent', '💼', 'Маклер', 'без ограничения по количеству, значок «Проверен» после GISA', '50 € / мес'],
+  ['developer', '🏗️', 'Застройщик', 'проекты целиком, импорт таблицы квартир', 'индивидуально'],
+];
+const PLAB2 = Object.fromEntries(PLANS.map((p) => [p[0], p[2]]));
+function planActive(p = S.profile) { return !!(p?.plan && p.plan_until && p.plan_until >= new Date().toISOString().slice(0, 10)); }
+function planLine(p = S.profile) {
+  if (planActive(p)) return `Тариф «${PLAB2[p.plan]}» до ${new Date(p.plan_until).toLocaleDateString('de-AT')}${p.plan === 'private' ? ' · до 3 активных объявлений' : ' · без ограничения по количеству'}`;
+  return p?.plan_until ? `Тариф закончился ${new Date(p.plan_until).toLocaleDateString('de-AT')} — объявления можно готовить, публикация после продления` : 'Тарифа пока нет — черновики можно готовить бесплатно, публикация по тарифу';
+}
+async function plans() {
+  app.innerHTML = '<div class="loading"><span>Загружаю…</span></div>';
+  const rq = await sb.from('inserat_plan_requests').select('*').eq('user_id', S.user.id).is('handled_at', null).order('created_at', { ascending: false }).limit(1);
+  const open = rq.data?.[0];
+  const want = S.profile.plan || S.profile.kind || 'private';
+  app.innerHTML = `<div class="stack" style="max-width:760px;margin:auto">
+    <h1>Тариф для размещения</h1>
+    <p class="mute">Искать жильё и смотреть 3D-карту Grätzl — бесплатно для всех. Тариф нужен только тем, кто публикует объявления.</p>
+    <div class="card"><b>${esc(planLine())}</b></div>
+    <div class="plans">${PLANS.map(([v, i, t, d, pr]) => `<div class="card plan ${v === want ? 'on' : ''}"><span class="ic">${i}</span><h3>${t}</h3><div class="price">${pr}</div><p class="hint">${d}</p>
+      <button class="btn ${v === want ? 'pri' : ''}" data-plan="${v}" ${open ? 'disabled' : ''}>${open && open.plan === v ? 'Заявка отправлена' : planActive() && S.profile.plan === v ? 'Продлить' : 'Выбрать'}</button></div>`).join('')}</div>
+    <label class="f"><span>Комментарий (необязательно)</span><input type="text" id="plNote" maxlength="500" placeholder="Например: нужен счёт на фирму"></label>
+    <p class="hint">Онлайн-оплата появится позже. Сейчас после заявки мы пришлём счёт на почту ${esc(S.user.email)} и включим тариф вручную, обычно в течение дня.</p>
+    <div class="row"><a class="btn ghost" href="#my">← Мои объявления</a></div></div>`;
+  app.querySelectorAll('[data-plan]').forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    const r = await sb.from('inserat_plan_requests').insert({ plan: b.dataset.plan, period: 'month', note: $('plNote').value.trim() || null });
+    if (r.error) { b.disabled = false; return toast(r.error.message, 4000); }
+    toast('Заявка отправлена — пришлём счёт на почту', 4000); plans();
+  });
 }
 
 // ---------- кабинет ----------
@@ -187,7 +224,7 @@ async function my() {
   ]);
   const L = ls.data || [], R = rq.data || [];
   app.innerHTML = `<div class="stack">
-    <div class="row" style="justify-content:space-between"><div class="stack" style="gap:4px"><h1>Мои объявления</h1><p class="mute">${S.profile.kind === 'private' ? 'Частное лицо: до 3 активных объявлений' : 'Без ограничения по количеству'}</p></div>
+    <div class="row" style="justify-content:space-between"><div class="stack" style="gap:4px"><h1>Мои объявления</h1><p class="mute">${esc(planLine())} · <a href="#plan">${planActive() ? 'тариф' : 'выбрать тариф'}</a></p></div>
     <a class="btn pri" href="#new">＋ Новое объявление</a></div>
     ${L.length ? L.map(lcard).join('') : `<div class="card empty stack" style="align-items:center"><h2>Пока пусто</h2><p>Разместите первое объявление — это займёт 5–10 минут. Черновик сохраняется сам.</p><a class="btn pri" href="#new">Разместить объявление</a></div>`}
     ${R.length ? `<div class="card stack"><h2>Запросы (${R.length})</h2>${R.map((r) => `<div class="rq stack" style="gap:4px"><div class="row" style="justify-content:space-between"><b>${esc(r.name)}</b><span class="hint">${new Date(r.created_at).toLocaleString('de-AT')}</span></div><span class="hint">по объявлению «${esc(r.inserate?.title || '—')}»</span><p>${esc(r.message)}</p><p class="small"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.phone ? ' · ' + esc(r.phone) : ''}</p></div>`).join('')}</div>` : ''}
@@ -367,7 +404,7 @@ async function saveNow() {
   if (row.status === 'rejected') delete row.status;
   const r = S.cur.id ? await sb.from('inserate').update(row).eq('id', S.cur.id).select().single() : await sb.from('inserate').insert(row).select().single();
   S.saving = false;
-  if (r.error) { S.dirty = true; $('saveSt') && ($('saveSt').textContent = 'Не сохранилось'); toast(r.error.message, 4000); return; }
+  if (r.error) { if (/нужен тариф/.test(r.error.message)) { S.cur.status = 'draft'; toast('Черновик сохранён. Чтобы опубликовать, выберите тариф', 4500); location.hash = '#plan'; return; } S.dirty = true; $('saveSt') && ($('saveSt').textContent = 'Не сохранилось'); toast(r.error.message, 4000); return; }
   const wasNew = !S.cur.id; S.cur.id = r.data.id; S.cur.status = r.data.status; S.cur.owner = r.data.owner;
   if (wasNew) history.replaceState(null, '', `#edit/${S.cur.id}/${S.step}`);
   $('saveSt') && ($('saveSt').textContent = 'Черновик сохранён');
@@ -536,6 +573,7 @@ function suggestTitle(l) {
 async function submit() {
   collect(); for (let n = 0; n < STEPS.length; n++) if (!stepDone(n, S.cur)) { toast(`Не заполнен шаг «${STEPS[n][1]}»`); return; }
   if (!S.cur.title) S.cur.title = suggestTitle(S.cur);
+  if (S.cur.status !== 'live' && !S.admin && !planActive()) { collect(); await saveNow(); toast('Черновик сохранён. Чтобы опубликовать, выберите тариф', 4500); location.hash = '#plan'; return; }
   S.dirty = true; if (S.cur.status !== 'live') S.cur.status = 'review';
   await saveNow();
   if (S.dirty) return;
@@ -748,12 +786,14 @@ async function viewListing(id) {
 // ---------- проверка (админ) ----------
 async function admin() {
   app.innerHTML = '<div class="loading"><span>Загружаю очередь…</span></div>';
-  const [q, rp, pr] = await Promise.all([
+  const [q, rp, pr, pq] = await Promise.all([
     sb.from('inserate').select('*').eq('status', 'review').order('submitted_at'),
     sb.from('inserat_reports').select('*, inserate(title,status)').is('handled_at', null).order('created_at'),
     sb.from('inserat_profiles').select('*').neq('verified', 'checked').neq('kind', 'private'),
+    sb.from('inserat_plan_requests').select('*').is('handled_at', null).order('created_at'),
   ]);
-  const Q = q.data || [], RP = rp.data || [], PR = pr.data || [];
+  const Q = q.data || [], RP = rp.data || [], PR = pr.data || [], PRQ = pq.data || [];
+  const PP = PRQ.length ? Object.fromEntries(((await sb.from('inserat_profiles').select('*').in('user_id', PRQ.map((x) => x.user_id))).data || []).map((p) => [p.user_id, p])) : {};
   app.innerHTML = `<div class="stack"><h1>Проверка</h1>
     <h2>На проверке (${Q.length})</h2>
     ${Q.map((l) => `<div class="card lc"><div class="cov ${cover(l) ? '' : 'empty'}">${cover(l) ? `<img src="${esc(cover(l))}" alt="">` : 'нет фото'}</div><div class="stack" style="gap:8px">
@@ -761,6 +801,8 @@ async function admin() {
       <div class="row"><a class="btn sm" href="#view/${l.id}">Открыть</a><button class="btn sm pri" data-ok="${l.id}">Одобрить</button><input type="text" placeholder="Причина отказа" data-why="${l.id}" style="flex:1;min-width:180px"><button class="btn sm danger" data-no="${l.id}">Отклонить</button></div></div></div>`).join('') || '<p class="mute">Очередь пуста.</p>'}
     <h2>Жалобы (${RP.length})</h2>
     ${RP.map((r) => `<div class="card row" style="justify-content:space-between"><div><b>${esc(REPORT.find((x) => x[0] === r.reason)?.[1])}</b> · <a href="#view/${r.inserat_id}">${esc(r.inserate?.title || 'объявление')}</a><p class="hint">${esc(r.note || '')}</p></div><div class="row"><button class="btn sm" data-rh="${r.id}" data-d="ok">Всё в порядке</button><button class="btn sm danger" data-rh="${r.id}" data-d="removed" data-l="${r.inserat_id}">Снять объявление</button></div></div>`).join('') || '<p class="mute">Жалоб нет.</p>'}
+    <h2>Заявки на тариф (${PRQ.length})</h2>
+    ${PRQ.map((r) => { const p = PP[r.user_id] || {}; return `<div class="card row" style="justify-content:space-between"><div><b>${esc(p.display_name || '—')}</b> · ${PLAB2[r.plan]}${p.company ? ' · ' + esc(p.company) : ''}<p class="hint">${new Date(r.created_at).toLocaleString('de-AT')} · сейчас: ${esc(planLine(p))}${r.note ? ' · «' + esc(r.note) + '»' : ''}</p></div><div class="row"><button class="btn sm pri" data-pg="${r.id}" data-d="30">Включить на 30 дней</button><button class="btn sm" data-pg="${r.id}" data-d="365">на год</button><button class="btn sm ghost" data-pg="${r.id}" data-d="0">Отклонить</button></div></div>`; }).join('') || '<p class="mute">Заявок нет.</p>'}
     <h2>Маклеры и застройщики без проверки (${PR.length})</h2>
     ${PR.map((p) => `<div class="card row" style="justify-content:space-between"><div><b>${esc(p.display_name)}</b> · ${p.kind === 'agent' ? 'маклер' : 'застройщик'}${p.company ? ' · ' + esc(p.company) : ''}<p class="hint">GISA: ${esc(p.gisa || '—')}</p></div><button class="btn sm pri" data-ver="${p.user_id}">Проверен</button></div>`).join('') || '<p class="mute">Все проверены.</p>'}
   </div>`;
@@ -769,6 +811,16 @@ async function admin() {
   app.querySelectorAll('[data-no]').forEach((b) => b.onclick = async () => { const why = app.querySelector(`[data-why="${b.dataset.no}"]`).value.trim(); if (!why) return toast('Напишите причину — её увидит автор'); done(await sb.from('inserate').update({ status: 'rejected', reject_reason: why }).eq('id', b.dataset.no)); });
   app.querySelectorAll('[data-rh]').forEach((b) => b.onclick = async () => { if (b.dataset.l) await sb.from('inserate').update({ status: 'paused', reject_reason: 'Снято после жалобы' }).eq('id', b.dataset.l); done(await sb.from('inserat_reports').update({ handled_at: new Date().toISOString(), decision: b.dataset.d }).eq('id', b.dataset.rh)); });
   app.querySelectorAll('[data-ver]').forEach((b) => b.onclick = async () => done(await sb.from('inserat_profiles').update({ verified: 'checked' }).eq('user_id', b.dataset.ver)));
+  app.querySelectorAll('[data-pg]').forEach((b) => b.onclick = async () => {
+    const r = PRQ.find((x) => x.id === b.dataset.pg), p = PP[r.user_id] || {}, d = +b.dataset.d;
+    if (d) {
+      const from = planActive(p) && p.plan === r.plan ? new Date(p.plan_until) : new Date();
+      from.setDate(from.getDate() + d);
+      const u = await sb.from('inserat_profiles').update({ plan: r.plan, plan_until: from.toISOString().slice(0, 10) }).eq('user_id', r.user_id);
+      if (u.error) return toast(u.error.message, 4000);
+    }
+    done(await sb.from('inserat_plan_requests').update({ handled_at: new Date().toISOString() }).eq('id', r.id));
+  });
 }
 
 // ---------- сообщения ----------
