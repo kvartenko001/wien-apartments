@@ -644,9 +644,9 @@ async function viewListing(id) {
       </aside>
     </div></div>`;
   if (l.lng != null) {
-    const m = S.dmap = new mapboxgl.Map({ container: 'dmap', accessToken: CFG.MAPBOX_TOKEN, style: 'mapbox://styles/mapbox/standard', center: [l.lng, l.lat], zoom: l.show_exact !== false ? 16.4 : 15, pitch: 55, bearing: -18, cooperativeGestures: true, config: { basemap: { ...TH, colorBuildingSelect: '#ffb300' } } });
+    const m = S.dmap = new mapboxgl.Map({ container: 'dmap', accessToken: CFG.MAPBOX_TOKEN, style: 'mapbox://styles/mapbox/standard', center: [l.lng, l.lat], zoom: l.show_exact !== false ? 17.3 : 15, pitch: 0, bearing: 0, maxPitch: 0, dragRotate: false, cooperativeGestures: true, config: { basemap: { ...TH, colorBuildingSelect: '#ffb300' } } });
     m.on('load', () => {
-      if (l.show_exact !== false) { new mapboxgl.Marker({ color: '#ffb300' }).setLngLat([l.lng, l.lat]).addTo(m); m.once('idle', () => { try { const fs = m.queryRenderedFeatures(m.project([l.lng, l.lat]), { target: { featuresetId: 'buildings', importId: 'basemap' } }); if (fs[0]) m.setFeatureState(fs[0], { select: true }); } catch (e) {} }); }
+      if (l.show_exact !== false) { m.once('idle', () => { try { const fs = m.queryRenderedFeatures(m.project([l.lng, l.lat]), { target: { featuresetId: 'buildings', importId: 'basemap' } }); if (fs[0]) m.setFeatureState(fs[0], { select: true }); } catch (e) {} }); }
       else { const c = []; for (let a = 0; a <= 64; a++) { const t = a / 64 * 2 * Math.PI; c.push([l.lng + 150 / 73000 * Math.cos(t), l.lat + 150 / 111000 * Math.sin(t)]); } m.addSource('c', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } } }); m.addLayer({ id: 'c', type: 'fill', source: 'c', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .18, 'fill-emissive-strength': 1 } }); }
     });
   }

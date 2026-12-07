@@ -237,7 +237,7 @@ map.on('style.load', async () => {
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['get', 'isNew'], 4, 3], 16, ['case', ['get', 'isNew'], 8, 6]],
              'circle-color': ['case', ['get', 'fav'], '#facc15', ['get', 'fit'], '#5eead4', '#6b7280'],
              'circle-stroke-color': ['case', ['get', 'isNew'], '#ffffff', '#0b0d10'], 'circle-stroke-width': ['case', ['get', 'isNew'], 2, 1] } });
-  map.on('click', 'mk-dot', e => mkPopup(+e.features[0].properties.id, e.lngLat));
+  map.on('click', 'mk-dot', e => { const v = e.features[0].properties.id; mkPopup(/^g/.test(v) ? v : +v, e.lngLat); });
   for (const id of ['mk-dot', 'osm-dot']) { map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', id, () => map.getCanvas().style.cursor = ''); }
 
   // ЖАРА: температура поверхности в жаркий летний день (Landsat, Microsoft Planetary Computer)
@@ -1087,6 +1087,27 @@ function setRouteSum(d, min) {
   el.textContent = Object.values(S.rsum).sort((a, b) => a.label.localeCompare(b.label)).map(x => `${x.label} ${x.min}`).join(' · ') + ' мин';
 }
 
+// карточка объявления площадки Grätzl Inserat — из нашей базы, в том же виде, что и с порталов
+async function graetzlDetail(x) {
+  const id = String(x.mid || x.id).replace(/^g/, '');
+  const { data: l, error } = await sb.from('inserate').select('*').eq('id', id).maybeSingle();
+  if (error) throw error; if (!l || l.status !== 'live') return { gone: true };
+  const F = `${CFG.SUPABASE_URL}/storage/v1/object/public/inserate/`, n = (v, d = 0) => v == null ? null : (+v).toLocaleString('de-AT', { maximumFractionDigits: d });
+  const KIND = { apartment: 'Квартира', house: 'Дом', dg: 'Мансарда', townhouse: 'Таунхаус', wg_whole: 'WG целиком', wg_room: 'Комната в WG', room: 'Комната' };
+  const FEAT = { lift: 'Лифт', bike: 'Велокомната', cellar: 'Подвал', parking: 'Парковка', garage: 'Гараж', pool: 'Бассейн', gym: 'Спортзал', sauna: 'Сауна', concierge: 'Консьерж', roof: 'Общая терраса', garden_shared: 'Общий сад', laundry: 'Прачечная', barrierfree: 'Без барьеров', ac: 'Кондиционер', floorheat: 'Тёплый пол', fiber: 'Оптоволокно', alarm: 'Сигнализация', storage: 'Кладовая' };
+  const warm = [l.rent_net, l.bk, l.heating_cost, l.vat].reduce((a, b) => a + (+b || 0), 0) || +l.price;
+  const facts = [['Тип', KIND[l.kind]], l.deal === 'buy' ? ['Цена', l.price && n(l.price) + ' €'] : ['Всего в месяц', warm && n(warm, 2) + ' €'],
+    ['Чистая аренда', l.rent_net && n(l.rent_net, 2) + ' €'], ['Betriebskosten', l.bk && n(l.bk, 2) + ' €'], ['Отопление', l.heating_cost && n(l.heating_cost, 2) + ' €'],
+    ['Kaution', l.deposit_months ? n(l.deposit_months, 1) + ' мес.' : l.deposit && n(l.deposit) + ' €'], ['Провизия', +l.commission ? n(l.commission) + (l.deal === 'buy' ? ' %' : ' €') : 'нет'],
+    ['Площадь', l.area && n(l.area, 1) + ' м²'], ['Комнат', l.rooms && n(l.rooms, 1)], ['Этаж', l.floor != null && `${l.floor}${l.floors_total ? ' из ' + l.floors_total : ''}`],
+    ['Год постройки', l.year_built], ['Энергокласс', l.energy_class], ['Мебель', { no: 'нет', part: 'частично', full: 'полностью' }[l.furnished]],
+    ['Животные', { yes: 'можно', no: 'нельзя', ask: 'по договорённости' }[l.pets]], ['Свободно с', l.available_from && new Date(l.available_from).toLocaleDateString('de-AT')],
+  ].filter(f => f[1]).map(([k, v]) => ({ k, v: String(v) }));
+  const near = (l.nearby || []).filter(q => ['transit', 'shop', 'park'].includes(q.cat)).slice(0, 10).map(q => `${q.type === q.name ? q.name : q.type + ' ' + q.name} — ${q.min} мин`).join('\n');
+  return { title: l.title, images: (l.photos || []).map(p => F + p.p), facts, equipment: (l.features || []).map(f => FEAT[f]).filter(Boolean), lift: (l.features || []).includes('lift') || null,
+    description: l.description, extra: near ? ['Lage / рядом:\n' + near] : [], contact: 'Написать автору — через Grätzl: кнопка «graetzl ↗» откроет объявление и форму связи.' };
+}
+
 /* ---------- рынок: объявления со всех сайтов (собираются каждое утро) ---------- */
 const MK_COLS = 'id,source,url,title,street,house_no,zip,district,lng,lat,price,area_m2,rooms,is_private,published_at,first_seen,price_history,building_id,pid:raw->>project_id';
 async function loadMarket() {
@@ -1374,10 +1395,12 @@ async function openListing(x) {
   bindLv(x, b);
   let d = S.lcache[x.url];
   try {
+    if (!d && x.source === 'graetzl') d = S.lcache[x.url] = await graetzlDetail(x);
     if (!d) { const r = await sb.functions.invoke('listing', { body: { url: x.url, id: x.mid || x.id } }); if (r.error || r.data?.error) throw new Error(r.data?.error || r.error.message); d = S.lcache[x.url] = r.data; }
   } catch (e) { box.innerHTML = head + `<p class="hint">Не получилось загрузить: ${esc(e.message)}. Открой на сайте.</p>`; bindLv(x, b); return; }
   if (d.gone) { box.innerHTML = head + '<p class="why">Объявление уже снято с сайта.</p>'; bindLv(x, b); return; }
   S.lvMeta = S.lvMeta || {};
+  if (!S.lvMeta[x.mid] && x.source === 'graetzl') S.lvMeta[x.mid] = {};
   if (!S.lvMeta[x.mid] && (x.deal_type || S.mode) !== 'buy') { // структурные метки всех источников этого объявления (мебель и т.п.)
     try { const r = await sb.from('market_listings').select('raw').in('id', x.ids?.length ? x.ids : [x.mid]);
       S.lvMeta[x.mid] = { badges: (r.data || []).flatMap(q => q.raw?.badges || []), orgs: (r.data || []).map(q => q.raw?.org).filter(Boolean) }; } catch { S.lvMeta[x.mid] = {}; }
@@ -1560,7 +1583,7 @@ $('feed').onclick = e => {
   const st = e.target.closest('.star'); if (st) { toggleFav(+st.dataset.id); return; }
   if (e.target.closest('a')) return;
   const c = e.target.closest('.fcard'); if (!c) return;
-  const x = (S.mkGroups || []).find(g => g.mid === +c.dataset.id); if (!x) return;
+  const x = (S.mkGroups || []).find(g => String(g.mid) === c.dataset.id); if (!x) return;
   if (!DESKTOP()) $('sheet').classList.add('min');
   openListing(x);
 };
