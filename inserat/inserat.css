@@ -1,4 +1,5 @@
 :root{--bg:#08090c;--panel:#12141a;--panel2:#181b23;--line:#262a35;--line2:#343a48;--ink:#f3f1ec;--mute:#9aa0ad;--amber:#ffb300;--teal:#5eead4;--red:#f87171;--green:#4ade80;--r:18px}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Unbounded,Inter,sans-serif;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em}
