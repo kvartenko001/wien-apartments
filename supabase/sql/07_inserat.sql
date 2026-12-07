@@ -191,3 +191,6 @@ create policy ins_files_update on storage.objects for update to authenticated
   using (bucket_id = 'inserate' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy ins_files_delete on storage.objects for delete to authenticated
   using (bucket_id = 'inserate' and ((storage.foldername(name))[1] = auth.uid()::text or private.ins_admin()));
+-- удаление через API требует права чтения своих файлов
+create policy ins_files_read_own on storage.objects for select to authenticated
+  using (bucket_id = 'inserate' and ((storage.foldername(name))[1] = auth.uid()::text or private.ins_admin()));
