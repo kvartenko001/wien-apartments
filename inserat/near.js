@@ -28,14 +28,13 @@
   function html(list, opts = {}) {
     const ic = IMG(opts.base || '../'), pick = opts.pick;
     const box = (x, inner) => pick ? `<label class="nr" data-k="${esc(key(x))}"><input type="checkbox" data-id="${esc(key(x))}" ${pick.has(key(x)) ? 'checked' : ''}>${inner}</label>` : `<div class="nr" data-k="${esc(key(x))}">${inner}</div>`;
-    const tr = list.filter((x) => x.cat === 'transit');
-    const st = stations(tr).map((s) => {
-      const lines = s.parts.flatMap((p) => (p.lines || []).map((ln) => ({ ...ln, type: p.type })));
-      const kids = s.parts.map((p) => box(p, `<span class="ti2">${ic[p.type] || ''}</span><span class="nm">${esc(p.type)}</span><span class="lns">${(p.lines || []).map((ln) => chip(ln, p.type)).join('') || '<span class="hint">—</span>'}</span><em>${p.min} мин</em>`)).join('');
-      return `<div class="stn" data-k="${esc(key(s.parts[0]))}">
-        <button type="button" class="sth"><span class="ics">${[...new Set(s.parts.map((p) => p.type))].map((t) => `<span class="ti2">${ic[t] || ''}</span>`).join('')}</span>
-          <span class="snm"><b>${esc(s.name)}</b><span class="lns">${lines.map((ln) => chip(ln, ln.type)).join('')}</span></span><em>${s.min} мин · ${s.m} м</em><i class="chev">▾</i></button>
-        ${pick ? `<div class="kids">${kids}</div>` : ''}<div class="std" hidden>${lines.length ? lines.map((ln) => `<div class="dir">${chip(ln, ln.type)}<span>${esc(ln.a || '—')} ⇄ ${esc(ln.b || '—')}</span></div>`).join('') : '<p class="hint">Линии этой остановки пока не определили.</p>'}
+    const tr = list.filter((x) => x.cat === 'transit').sort((a, b) => a.m - b.m);
+    const st = tr.map((p) => {
+      const lines = p.lines || [];
+      return `<div class="stn" data-k="${esc(key(p))}">
+        <button type="button" class="sth"><span class="ics"><span class="ti2">${ic[p.type] || ''}</span></span>
+          <span class="snm"><b>${esc(p.name)}</b><span class="lns">${lines.map((ln) => chip(ln, p.type)).join('') || `<span class="hint">${esc(p.type)}</span>`}</span></span><em>${p.min} мин · ${p.m} м</em><i class="chev">▾</i></button>
+        ${pick ? `<div class="kids">${box(p, `<span class="nm">${esc(p.type)} — показывать в объявлении</span>`)}</div>` : ''}<div class="std" hidden>${lines.length ? lines.map((ln) => `<div class="dir">${chip(ln, p.type)}<span>${esc(ln.a || '—')} ⇄ ${esc(ln.b || '—')}</span></div>`).join('') : '<p class="hint">Линии этой остановки пока не определили.</p>'}
           <p class="hint">Конечные — приблизительно, по схеме линий. Точное расписание — в приложении WienMobil.</p></div></div>`;
     }).join('');
     const rest = CAT.filter(([c]) => c !== 'transit').map(([c, t]) => {
@@ -73,12 +72,9 @@
     const ring = (r) => { const c = []; for (let a = 0; a <= 48; a++) { const q = a / 48 * 2 * Math.PI; c.push([home[0] + r / 74000 * Math.cos(q), home[1] + r / 111200 * Math.sin(q)]); } return c; };
     const addHome = (geom) => {
       if (m.getSource('home')) return;
-      m.addSource('home', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: geom || { type: 'Polygon', coordinates: [ring(9)] } } });
-      m.addLayer({ id: 'home-glow', type: 'line', source: 'home', slot: 'top', paint: { 'line-color': '#ffb300', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 14, 17, 22], 'line-blur': 12, 'line-opacity': .55, 'line-emissive-strength': 1 } });
-      m.addLayer({ id: 'home-fill', type: 'fill', source: 'home', slot: 'top', paint: { 'fill-color': '#ffb300', 'fill-opacity': .95, 'fill-emissive-strength': 1 } });
-      m.addLayer({ id: 'home-edge', type: 'line', source: 'home', slot: 'top', paint: { 'line-color': '#ffd166', 'line-width': 1.5, 'line-emissive-strength': 1 } });
-      // при отдалении контур становится крошечным — добавляем светящуюся точку
-      m.addLayer({ id: 'home-dot', type: 'circle', source: 'home', slot: 'top', maxzoom: 15, paint: { 'circle-radius': 6, 'circle-color': '#ffb300', 'circle-blur': .2, 'circle-stroke-color': 'rgba(255,179,0,.35)', 'circle-stroke-width': 8, 'circle-emissive-strength': 1 } });
+      m.addSource('home', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: geom || { type: 'Polygon', coordinates: [ring(8)] } } });
+      // как на основной карте: дом — янтарный объём, виден на любом зуме
+      m.addLayer({ id: 'home-3d', type: 'fill-extrusion', source: 'home', slot: 'top', paint: { 'fill-extrusion-color': '#ffb300', 'fill-extrusion-height': 22, 'fill-extrusion-opacity': 1, 'fill-extrusion-emissive-strength': 1, 'fill-extrusion-vertical-gradient': false } });
     };
     const findHome = () => {
       let g = null;
@@ -112,7 +108,7 @@
       const xs = list.filter((x) => on.has(x.cat) && x.lng != null);
       // одна станция разных видов — один маркер (ближайший вид)
       const seen = new Set();
-      xs.forEach((x) => { const k = x.cat === 'transit' ? 'st' + x.name : key(x); if (seen.has(k)) return; seen.add(k); const q = pin(x).addTo(m); mk.push({ k: key(x), name: x.name, m: q }); });
+      xs.forEach((x) => { const k = key(x); if (seen.has(k)) return; seen.add(k); const q = pin(x).addTo(m); mk.push({ k, name: x.name, m: q }); });
       if (xs.length) { const b = new mapboxgl.LngLatBounds(home, home); xs.forEach((x) => b.extend([x.lng, x.lat])); m.fitBounds(b, { padding: 70, maxZoom: 17, duration: 700 }); }
       else m.easeTo({ center: home, zoom: 17, duration: 600 });
       if (!on.has('transit')) clearLines();
@@ -121,7 +117,7 @@
     const card = document.createElement('div'); card.className = 'mcard2'; card.hidden = true; m.getContainer().appendChild(card);
     function clearLines() { if (m.getLayer('tl')) { m.removeLayer('tl'); m.removeLayer('tl-glow'); m.removeSource('tl'); } card.hidden = true; }
     async function station(x) {
-      const all = list.filter((y) => y.cat === 'transit' && y.name === x.name);
+      const all = [x];
       card.hidden = false;
       card.innerHTML = `<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:nowrap"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="ics">${[...new Set(all.map((p) => p.type))].map((tt) => `<span class="ti2">${ic[tt] || ''}</span>`).join('')}</span><b>${esc(x.name)}</b></div><button type="button" class="lnk" data-x>✕</button></div>
         <span class="hint">${x.min} мин пешком · ${x.m} м</span>
@@ -132,12 +128,12 @@
       if (m.getSource('tl')) m.getSource('tl').setData(fc);
       else {
         m.addSource('tl', { type: 'geojson', data: fc });
-        m.addLayer({ id: 'tl-glow', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-width': 12, 'line-blur': 8, 'line-opacity': .35, 'line-emissive-strength': 1 } });
-        m.addLayer({ id: 'tl', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-width': 4, 'line-emissive-strength': 1 } });
+        m.addLayer({ id: 'tl-glow', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#000', 'line-opacity': .4, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 16, 8] } });
+        m.addLayer({ id: 'tl', type: 'line', source: 'tl', slot: 'middle', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-opacity': .95, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2, 16, 5] } });
       }
       const b = new mapboxgl.LngLatBounds(home, home); b.extend([x.lng, x.lat]);
       m.fitBounds(b, { padding: { top: 70, bottom: 150, left: 60, right: 60 }, maxZoom: 16, duration: 700 });
-      mk.forEach((q) => q.m.getElement().classList.toggle('act', q.name === x.name));
+      mk.forEach((q) => q.m.getElement().classList.toggle('act', q.k === key(x)));
     }
     function focus(x) {
       m.easeTo({ center: [(x.lng + home[0]) / 2, (x.lat + home[1]) / 2], zoom: Math.min(m.getZoom(), 16.5), duration: 600 });
@@ -151,7 +147,7 @@
         if (!on.has(x.cat)) { on.add(x.cat); bar?.querySelector(`[data-c="${x.cat}"]`)?.classList.add('on'); draw(); }
         x.cat === 'transit' ? station(x) : focus(x);
         m.getContainer().scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else mk.forEach((q) => q.m.getElement().classList.toggle('hov', q.k === k || (x.cat === 'transit' && q.name === x.name)));
+      } else mk.forEach((q) => q.m.getElement().classList.toggle('hov', q.k === k));
     };
   }
   window.GZNEAR = { html, bind, map, key };
