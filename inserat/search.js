@@ -43,29 +43,40 @@
 
   async function search() {
     app.innerHTML = `<div class="srch">
-      <div class="shead"><div><h1>Квартиры в Вене</h1><p class="mute" id="sCount">Загружаю…</p></div>
-        <div class="row"><div class="tabs" id="sDeal" style="min-width:220px"><button data-v="rent">Аренда</button><button data-v="buy">Покупка</button></div>
-        <button class="btn sm" id="sMapT">${mapOn ? 'Скрыть карту' : 'Показать карту'}</button></div></div>
+      <section class="shero"><div id="smap"></div>
+        <div class="shov card">
+          <span class="eyebrow">Grätzl · Вена</span>
+          <h1>Квартиры, дома и WG — на 3D-карте Вены</h1>
+          <p class="mute">Ищите прямо на карте: видно дом, дорогу до метро, школы и парки рядом.</p>
+          <div class="tabs" id="sDeal"><button data-v="rent">Аренда</button><button data-v="buy">Покупка</button></div>
+          <div class="chips" id="sTypeH"></div>
+          <div class="row" style="gap:8px"><button class="btn pri" id="sGo">Показать <span id="sGoN"></span></button><a class="btn" href="../#guest" id="s3d" title="Полная 3D-карта: шум, зелень, дорога на работу">3D-карта ↗</a></div>
+        </div></section>
+      <div class="shead" id="sListTop"><div><h2>Объявления</h2><p class="mute" id="sCount">Загружаю…</p></div></div>
       <div class="sbar card" id="sBar"></div>
-      <div class="sbody ${mapOn ? 'withmap' : ''}" id="sBody"><div class="slist" id="sList"></div><div class="smap" id="sMapBox"><div id="smap"></div></div></div></div>`;
+      <div class="slist" id="sList"></div></div>`;
     const deal = () => document.querySelectorAll('#sDeal button').forEach((b) => b.classList.toggle('on', b.dataset.v === F.deal));
     deal(); document.querySelectorAll('#sDeal button').forEach((b) => b.onclick = () => { F.deal = b.dataset.v; F.types = []; save(); deal(); bar(); render(); });
-    $('sMapT').onclick = () => { mapOn = !mapOn; $('sBody').classList.toggle('withmap', mapOn); $('sMapT').textContent = mapOn ? 'Скрыть карту' : 'Показать карту'; if (mapOn) initMap(); else if (M) { M.remove(); M = null; } };
+    $('sGo').onclick = () => $('sListTop').scrollIntoView({ behavior: 'smooth' });
     bar();
     const cols = 'id,deal,kind,title,description,street,house_no,show_exact,zip,district,lng,lat,area,rooms,floor,floors_total,price,rent_net,bk,heating_cost,vat,deposit_months,furnished,pets,outdoor,features,nearby,photos,published_at,reserved,pause_reason,wg,available_from,condition';
     const [r, f] = await Promise.all([sb.from('inserate').select(cols).eq('status', 'live').order('published_at', { ascending: false }).limit(2000),
       S.user ? sb.from('inserat_favorites').select('inserat_id') : Promise.resolve({ data: [] })]);
     if (r.error) { $('sList').innerHTML = `<div class="warn">Не удалось загрузить: ${esc(r.error.message)}</div>`; return; }
     ALL = r.data || []; FAV = new Set((f.data || []).map((x) => x.inserat_id));
-    if (mapOn) initMap();
+    initMap();
     render();
   }
 
   function bar() {
-    const tp = TYPES[F.deal], pr = F.deal === 'buy' ? [[200000, '200 тыс.'], [300000, '300 тыс.'], [400000, '400 тыс.'], [600000, '600 тыс.'], [900000, '900 тыс.']] : [[600, '600 €'], [900, '900 €'], [1200, '1 200 €'], [1600, '1 600 €'], [2200, '2 200 €']];
+    const tp = TYPES[F.deal];
+    if ($('sTypeH')) {
+      $('sTypeH').innerHTML = tp.map(([v, tt]) => `<button class="chip ${F.types.includes(v) ? 'on' : ''}" data-v="${v}">${tt}</button>`).join('');
+      $('sTypeH').querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { const v = b.dataset.v; F.types = F.types.includes(v) ? F.types.filter((x) => x !== v) : [...F.types, v]; save(); bar(); render(); });
+    }
+    const _tp = tp, pr = F.deal === 'buy' ? [[200000, '200 тыс.'], [300000, '300 тыс.'], [400000, '400 тыс.'], [600000, '600 тыс.'], [900000, '900 тыс.']] : [[600, '600 €'], [900, '900 €'], [1200, '1 200 €'], [1600, '1 600 €'], [2200, '2 200 €']];
     $('sBar').innerHTML = `
       <div class="sq"><input type="text" id="sQ" placeholder="Улица, район, «Altbau», «Balkon»…" value="${esc(F.q)}"></div>
-      <div class="chips" id="sType">${tp.map(([v, t]) => `<button class="chip ${F.types.includes(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
       <div class="row sf">
         <label class="f"><span>Цена до${F.deal === 'buy' ? '' : ' (всего в месяц)'}</span><select id="sPmax"><option value="">любая</option>${pr.map(([v, t]) => `<option value="${v}" ${F.pmax === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="f"><span>Площадь от</span><select id="sAmin"><option value="">любая</option>${[20, 35, 50, 65, 80, 100, 130].map((v) => `<option value="${v}" ${F.amin === v ? 'selected' : ''}>${v} м²</option>`).join('')}</select></label>
@@ -80,7 +91,6 @@
       </div>`;
     const ch = () => { save(); render(); };
     let qt; $('sQ').oninput = () => { clearTimeout(qt); qt = setTimeout(() => { F.q = $('sQ').value.trim(); ch(); }, 250); };
-    $('sType').querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { const v = b.dataset.v; F.types = F.types.includes(v) ? F.types.filter((x) => x !== v) : [...F.types, v]; b.classList.toggle('on'); ch(); });
     $('sPmax').onchange = () => { F.pmax = +$('sPmax').value || null; ch(); };
     $('sAmin').onchange = () => { F.amin = +$('sAmin').value || null; ch(); };
     $('sRooms').onchange = () => { F.rooms = +$('sRooms').value || 0; ch(); };
@@ -107,6 +117,7 @@
   function render() {
     const xs = sorted(ALL.filter(pass)), list = $('sList'); if (!list) return;
     const n = xs.length;
+    if ($('sGoN')) $('sGoN').textContent = ALL.length ? `${n}` : '';
     $('sCount').textContent = ALL.length ? `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'объявление' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'объявления' : 'объявлений'} · ${F.deal === 'buy' ? 'покупка' : 'аренда'} · только объявления, размещённые в Grätzl` : 'Загружаю…';
     list.innerHTML = n ? xs.map(card).join('') : `<div class="card empty stack" style="align-items:center;grid-column:1/-1"><h2>${ALL.length ? 'Ничего не нашли' : 'Пока объявлений немного'}</h2><p>${ALL.length ? 'Попробуйте ослабить фильтры или убрать районы.' : 'Grätzl только запускается. Сдаёте или продаёте сами — разместите объявление бесплатно, его увидят на 3D-карте.'}</p><a class="btn pri" href="#new">Разместить объявление</a></div>`;
     list.querySelectorAll('[data-3d]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); location.href = '../#gz=' + b.dataset['3d']; });
@@ -125,7 +136,7 @@
   // карта: тёмная 3D-Вена, цены капсулами; наведение на карточку подсвечивает капсулу
   function initMap() {
     if (M || !$('smap')) return;
-    M = new mapboxgl.Map({ container: 'smap', style: 'mapbox://styles/mapbox/standard', center: [16.3738, 48.2082], zoom: 11.6, pitch: 45, bearing: -12, maxBounds: [[15.9, 47.95], [16.9, 48.45]], cooperativeGestures: innerWidth < 980,
+    M = new mapboxgl.Map({ container: 'smap', style: 'mapbox://styles/mapbox/standard', center: [16.385, 48.2], zoom: 12.4, pitch: 58, bearing: -18, maxBounds: [[15.9, 47.95], [16.9, 48.45]], cooperativeGestures: true,
       config: { basemap: { ...TH, showPlaceLabels: true } } });
     M.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
     M.on('load', () => pins(sorted(ALL.filter(pass))));
@@ -140,7 +151,8 @@
       el.onmouseenter = () => document.querySelector(`.sc[data-id="${l.id}"]`)?.classList.add('hov'); el.onmouseleave = () => document.querySelector(`.sc[data-id="${l.id}"]`)?.classList.remove('hov');
       PINS.push({ id: l.id, m: new mapboxgl.Marker({ element: el }).setLngLat([l.lng, l.lat]).addTo(M) }); b.extend([l.lng, l.lat]);
     });
-    if (PINS.length) M.fitBounds(b, { padding: 70, maxZoom: 15.5, duration: 600 });
+    if (PINS.length > 1) M.fitBounds(b, { padding: { top: 80, bottom: 80, left: innerWidth > 980 ? 460 : 40, right: 60 }, maxZoom: 15.5, duration: 900 });
+    else if (PINS.length === 1) M.flyTo({ center: PINS[0].m.getLngLat(), zoom: 15.2, pitch: 60, offset: [innerWidth > 980 ? 180 : 0, 0], duration: 1400 });
   }
   function hl(id, on) { const p = PINS.find((x) => x.id === id); if (p) p.m.getElement().classList.toggle('on', on); }
   window.GZSEARCH = { search, unmount: () => { if (M) { M.remove(); M = null; } PINS = []; } };

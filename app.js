@@ -1099,6 +1099,7 @@ async function guestStart() {
 }
 // переход со страницы объявления Inserat: …/#gz=<id> → лента, перелёт к дому, карточка
 async function gzDeepLink() {
+  if (location.hash === '#guest') { history.replaceState(null, '', location.pathname + location.search); return; }
   const h = location.hash.match(/^#gz=([0-9a-f-]{36})$/); if (!h) return;
   const g = (S.mkGroups || []).find(x => x.mid === 'g' + h[1]);
   if (!g) {
@@ -2568,7 +2569,7 @@ function confirmBox(btn, msg) { if (btn.dataset.armed) { delete btn.dataset.arme
 
 buildFilterUI();
 sb.auth.onAuthStateChange((ev, session) => {
-  if (!session) { if (/^#gz=/.test(location.hash) || S.guest) { if (!S.started) { S.started = true; guestStart(); } return; } if (!S.kickedNote) showGate(true); return; }
+  if (!session) { if (/^#(gz=|guest)/.test(location.hash) || S.guest) { if (!S.started) { S.started = true; guestStart(); } return; } if (!S.kickedNote) showGate(true); return; }
   S.email = session.user?.email || '';
   if (S.started) return; S.started = true;
   setTimeout(async () => {
